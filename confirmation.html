@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-page-type="confirmation">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order confirmed — Nordtrail</title>
+<script src="assets/js/cs-loader.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main class="container section">
+  <div id="ok" class="card hidden">
+    <h1>✅ Thanks — your order is confirmed</h1>
+    <p>Order number <b id="o-id"></b>. A confirmation was "sent" to <span class="pii" id="o-email"></span>.</p>
+    <table class="t" id="o-items"></table>
+    <div style="max-width:320px;margin-left:auto;margin-top:12px">
+      <div class="summary-line"><span>Shipping</span><span id="o-ship"></span></div>
+      <div class="summary-line"><span>Tax</span><span id="o-tax"></span></div>
+      <div class="summary-line total"><span>Total paid</span><span id="o-total"></span></div>
+    </div>
+    <div class="alert info small" style="margin-top:16px">
+      <b>Practice note:</b> this page pushes <code>purchase</code> to the dataLayer <u>every time it loads</u> — exactly like many real sites.
+      Reload it and watch the Inspector. Your Contentsquare transaction must still be sent only <b>once</b> per order ID.
+    </div>
+    <div class="row" style="margin-top:12px">
+      <a class="btn" href="app.html?view=orders">Track my order</a>
+      <a class="btn ghost" href="shop.html">Keep shopping</a>
+      <button class="btn ghost" id="nps-btn">Rate your experience</button>
+    </div>
+  </div>
+  <div id="none" class="card hidden"><h1>No recent order</h1><p class="muted">Place an order through the checkout first.</p><a class="btn" href="shop.html">Shop</a></div>
+
+  <div class="modal" id="nps" role="dialog"><div class="box"><button class="close" data-close-modal="nps">✕</button>
+    <h3>How likely are you to recommend us? (0–10)</h3>
+    <div class="chips" id="nps-scores"></div>
+    <textarea id="nps-comment" rows="3" style="width:100%;margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:8px" placeholder="Tell us why (optional)"></textarea>
+    <button class="btn" id="nps-send" style="margin-top:10px">Send</button>
+  </div></div>
+</main>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+window.pageInit = function () {
+  var o = null; try { o = JSON.parse(sessionStorage.getItem("nt_last_order")); } catch (e) {}
+  if (!o || (NT.qs("order") && NT.qs("order") !== o.id)) { NT.$("#none").classList.remove("hidden"); return; }
+  NT.$("#ok").classList.remove("hidden");
+  NT.$("#o-id").textContent = o.id; NT.$("#o-email").textContent = o.email;
+  NT.$("#o-items").innerHTML = "<tr><th>Item</th><th>Variant</th><th>Qty</th><th>Price</th></tr>" + o.items.map(function (i) { return "<tr><td>" + NT.esc(i.item_name) + "</td><td>" + NT.esc(i.item_variant) + "</td><td>" + i.quantity + "</td><td>" + NT.money(i.price * i.quantity) + "</td></tr>"; }).join("");
+  NT.$("#o-ship").textContent = NT.money(o.shipping); NT.$("#o-tax").textContent = NT.money(o.tax); NT.$("#o-total").textContent = NT.money(o.revenue);
+
+  var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+  NT.dl("purchase", {
+    page_load_type: nav ? nav.type : "unknown", // "reload" on refresh — a classic duplicate-transaction trap
+    ecommerce: { transaction_id: o.id, value: o.revenue, tax: o.tax, shipping: o.shipping, currency: o.currency, coupon: o.coupon || undefined, payment_type: o.payment, items: o.items }
+  });
+
+  var scores = NT.$("#nps-scores"), pick = null;
+  scores.innerHTML = Array.from({ length: 11 }, function (_, i) { return '<button class="chip" data-s="' + i + '">' + i + '</button>'; }).join("");
+  scores.onclick = function (e) { var b = e.target.closest("[data-s]"); if (!b) return; pick = +b.dataset.s; NT.$$(".chip", scores).forEach(function (c) { c.classList.toggle("on", c === b); }); };
+  NT.$("#nps-btn").onclick = function () { NT.openModal("nps", "NPS survey"); };
+  NT.$("#nps-send").onclick = function () {
+    if (pick === null) { NT.toast("Pick a score", "error"); return; }
+    NT.dl("survey_submit", { survey_id: "post-purchase-nps", score: pick, has_comment: !!NT.$("#nps-comment").value.trim() });
+    NT.closeModal("nps"); NT.toast("Thanks for the feedback!");
+  };
+  setTimeout(function () { if (!sessionStorage.getItem("nt_nps_shown")) { sessionStorage.setItem("nt_nps_shown", "1"); NT.openModal("nps", "NPS survey (auto)"); } }, 6000);
+};
+</script>
+</body>
+</html>

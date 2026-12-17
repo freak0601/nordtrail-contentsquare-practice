@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en" data-page-type="checkout">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkout — Nordtrail</title>
+<script src="assets/js/cs-loader.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main class="container section">
+  <h1>Checkout</h1>
+  <p class="alert info small">Practice checkout — <b>never enter real personal or card data</b>. Test card: <code>4242 4242 4242 4242</code> (approved) · <code>4000 0000 0000 0002</code> (declined). Any future expiry, any 3-digit CVC.</p>
+
+  <!-- Steps live on ONE url; the step is in the hash (#contact, #shipping...). No page reload between steps. -->
+  <div class="steps" id="steps"></div>
+
+  <div id="empty" class="card hidden"><h3>Your cart is empty</h3><a href="shop.html" class="btn">Shop</a> <button class="btn ghost" id="sample">Load sample cart</button></div>
+
+  <div class="checkout" id="co">
+    <form id="co-form" novalidate>
+      <!-- STEP 1 -->
+      <section class="card" data-step="contact">
+        <h2>1. Contact</h2>
+        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" class="pii" autocomplete="off"><div class="err"></div></div>
+        <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" class="pii" autocomplete="off"><div class="err"></div></div>
+        <label class="small"><input type="checkbox" name="marketing"> Email me trail news</label>
+        <p class="small muted">Have an account? <a href="account.html?next=checkout.html">Sign in</a></p>
+        <button type="button" class="btn" data-next="shipping">Continue to shipping</button>
+      </section>
+      <!-- STEP 2 -->
+      <section class="card hidden" data-step="shipping">
+        <h2>2. Shipping address</h2>
+        <div class="grid grid-2">
+          <div class="field"><label>First name</label><input name="first" class="pii"><div class="err"></div></div>
+          <div class="field"><label>Last name</label><input name="last" class="pii"><div class="err"></div></div>
+        </div>
+        <div class="field"><label>Address</label><input name="address" class="pii"><div class="err"></div></div>
+        <div class="grid grid-3">
+          <div class="field"><label>City</label><input name="city"><div class="err"></div></div>
+          <div class="field"><label>ZIP</label><input name="zip" inputmode="numeric" class="pii"><div class="err"></div></div>
+          <div class="field"><label>Country</label><select name="country"><option value="">Select…</option><option>United States</option><option>United Arab Emirates</option><option>India</option><option>United Kingdom</option><option>Germany</option></select><div class="err"></div></div>
+        </div>
+        <label class="small"><input type="checkbox" name="billingSame" checked> Billing address same as shipping</label>
+        <div id="billing" class="hidden" style="margin-top:10px"><div class="field"><label>Billing address</label><input name="billingAddress" class="pii"><div class="err"></div></div></div>
+        <div class="row" style="margin-top:10px"><button type="button" class="btn ghost" data-next="contact">Back</button><button type="button" class="btn" data-next="delivery">Continue to delivery</button></div>
+      </section>
+      <!-- STEP 3 -->
+      <section class="card hidden" data-step="delivery">
+        <h2>3. Delivery</h2>
+        <div class="field inline-choices" id="delivery-opts">
+          <label><input type="radio" name="delivery" value="standard"> Standard — 3–5 days</label>
+          <label><input type="radio" name="delivery" value="express"> Express — next day (+$15)</label>
+          <label><input type="radio" name="delivery" value="pickup"> Pick-up point — free</label>
+        </div>
+        <div class="err" id="delivery-err"></div>
+        <div class="field"><label>Delivery instructions (optional)</label><textarea name="instructions" rows="2" maxlength="140"></textarea></div>
+        <div class="row"><button type="button" class="btn ghost" data-next="shipping">Back</button><button type="button" class="btn" data-next="payment">Continue to payment</button></div>
+      </section>
+      <!-- STEP 4 -->
+      <section class="card hidden" data-step="payment">
+        <h2>4. Payment</h2>
+        <div class="inline-choices" style="margin-bottom:12px">
+          <label><input type="radio" name="method" value="card" checked> Card</label>
+          <label><input type="radio" name="method" value="paypal"> PayPal (simulated)</label>
+          <label><input type="radio" name="method" value="cod"> Cash on delivery</label>
+        </div>
+        <div id="card-fields">
+          <div class="field"><label>Name on card</label><input name="cardName" class="pii" autocomplete="off"><div class="err"></div></div>
+          <div class="field"><label>Card number</label><input name="cardNumber" class="pii sensitive" inputmode="numeric" autocomplete="off" placeholder="4242 4242 4242 4242"><div class="err"></div></div>
+          <div class="grid grid-2">
+            <div class="field"><label>Expiry (MM/YY)</label><input name="exp" class="sensitive" autocomplete="off" placeholder="12/29"><div class="err"></div></div>
+            <div class="field"><label>CVC</label><input name="cvc" class="sensitive" autocomplete="off" inputmode="numeric" maxlength="4"><div class="err"></div></div>
+          </div>
+        </div>
+        <div id="pay-error" class="alert error hidden"></div>
+        <div class="row"><button type="button" class="btn ghost" data-next="delivery">Back</button><button type="button" class="btn" data-next="review">Review order</button></div>
+      </section>
+      <!-- STEP 5 -->
+      <section class="card hidden" data-step="review">
+        <h2>5. Review & place order</h2>
+        <div id="review-box" class="small"></div>
+        <label class="small" style="display:block;margin:12px 0"><input type="checkbox" name="terms"> I agree to the (fictional) terms</label>
+        <div class="err" id="terms-err"></div>
+        <div class="row"><button type="button" class="btn ghost" data-next="payment">Back</button><button type="submit" class="btn accent" id="place-order">Place order</button></div>
+      </section>
+    </form>
+
+    <aside class="card" style="align-self:start">
+      <h3>Summary</h3>
+      <div id="co-items" class="small"></div>
+      <div class="summary-line"><span>Subtotal</span><span id="c-sub"></span></div>
+      <div class="summary-line"><span>Discount</span><span id="c-disc"></span></div>
+      <div class="summary-line"><span>Shipping</span><span id="c-ship"></span></div>
+      <div class="summary-line"><span>Tax (8%)</span><span id="c-tax"></span></div>
+      <div class="summary-line total"><span>Total</span><span id="c-total"></span></div>
+    </aside>
+  </div>
+</main>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+window.pageInit = function () {
+  var STEPS = ["contact", "shipping", "delivery", "payment", "review"];
+  var f = NT.$("#co-form"), done = {}, promo = NT.ls("nt_promo"), started = false;
+  var u = NT.user.get();
+  if (u) { f.email.value = u.email; f.first.value = u.firstName; f.last.value = u.lastName; }
+  f.delivery.value = NT.ls("nt_ship") || "";
+
+  function totals() {
+    var sub = NT.cart.subtotal(), disc = promo ? sub * promo.pct / 100 : 0, d = f.delivery.value;
+    var ship = d === "express" ? 15 : d === "pickup" ? 0 : (sub - disc >= 150 ? 0 : 7.95);
+    var tax = (sub - disc) * 0.08;
+    return { sub: sub, disc: disc, ship: ship, tax: tax, total: sub - disc + ship + tax };
+  }
+  function summary() {
+    var t = totals();
+    NT.$("#co-items").innerHTML = NT.cart.items().map(function (i) { return '<div class="summary-line"><span>' + i.qty + '× ' + NT.esc(i.name) + '</span><span>' + NT.money(i.qty * i.price) + '</span></div>'; }).join("");
+    NT.$("#c-sub").textContent = NT.money(t.sub); NT.$("#c-disc").textContent = promo ? "−" + NT.money(t.disc) : "—";
+    NT.$("#c-ship").textContent = t.ship ? NT.money(t.ship) : "Free"; NT.$("#c-tax").textContent = NT.money(t.tax); NT.$("#c-total").textContent = NT.money(t.total);
+  }
+  function setErr(name, msg) {
+    var el = f[name], fld = el.closest ? el.closest(".field") : null;
+    if (fld) { fld.classList.toggle("invalid", !!msg); fld.querySelector(".err").textContent = msg || ""; }
+    if (msg) NT.dl("form_error", { form_id: "checkout", step: current(), field: name, error_message: msg });
+    return !msg;
+  }
+  var digits = function (s) { return (s || "").replace(/\D/g, ""); };
+  var validators = {
+    contact: function () {
+      return [setErr("email", /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value.trim()) ? "" : "Enter a valid email"),
+              setErr("phone", digits(f.phone.value).length >= 7 ? "" : "Enter a phone number")].every(Boolean);
+    },
+    shipping: function () {
+      var r = [setErr("first", f.first.value.trim() ? "" : "Required"), setErr("last", f.last.value.trim() ? "" : "Required"),
+        setErr("address", f.address.value.trim().length > 4 ? "" : "Enter your street address"), setErr("city", f.city.value.trim() ? "" : "Required"),
+        setErr("zip", /^\w{3,10}$/.test(f.zip.value.trim()) ? "" : "Invalid ZIP"), setErr("country", f.country.value ? "" : "Choose a country")];
+      if (!f.billingSame.checked) r.push(setErr("billingAddress", f.billingAddress.value.trim() ? "" : "Required"));
+      return r.every(Boolean);
+    },
+    delivery: function () {
+      var ok = !!f.delivery.value; NT.$("#delivery-err").textContent = ok ? "" : "Choose a delivery option";
+      if (!ok) NT.dl("form_error", { form_id: "checkout", step: "delivery", field: "delivery", error_message: "Choose a delivery option" });
+      return ok;
+    },
+    payment: function () {
+      if (f.method.value !== "card") return true;
+      var exp = /^(\d{2})\/(\d{2})$/.exec(f.exp.value.trim()), expOk = exp && +exp[1] >= 1 && +exp[1] <= 12 && new Date(2000 + +exp[2], +exp[1]) > new Date();
+      return [setErr("cardName", f.cardName.value.trim() ? "" : "Required"), setErr("cardNumber", digits(f.cardNumber.value).length === 16 ? "" : "Card number must be 16 digits"),
+              setErr("exp", expOk ? "" : "Invalid or past expiry"), setErr("cvc", /^\d{3,4}$/.test(f.cvc.value) ? "" : "3 or 4 digits")].every(Boolean);
+    },
+    review: function () { return true; }
+  };
+  function current() { var h = location.hash.replace("#", ""); return STEPS.indexOf(h) > -1 ? h : "contact"; }
+  function show(step, fromHash) {
+    // don't allow skipping ahead to unfinished steps
+    var idx = STEPS.indexOf(step);
+    for (var i = 0; i < idx; i++) if (!done[STEPS[i]]) { step = STEPS[i]; break; }
+    NT.$$("[data-step]").forEach(function (s) { s.classList.toggle("hidden", s.dataset.step !== step); });
+    NT.$("#steps").innerHTML = STEPS.map(function (s, i) { return '<span class="' + (s === step ? "on" : done[s] ? "done" : "") + '">' + (i + 1) + ". " + s[0].toUpperCase() + s.slice(1) + "</span>"; }).join("");
+    if (location.hash !== "#" + step) history.replaceState(null, "", "#" + step);
+    if (step === "review") renderReview();
+    // virtual page view for each step (your SPA / artificial pageview exercise)
+    NT.dl("virtual_page_view", { virtual_path: "/checkout/" + step, virtual_title: "Checkout - " + step, checkout_step: idx + 1 });
+    window.scrollTo(0, 0);
+  }
+  function renderReview() {
+    var t = totals();
+    NT.$("#review-box").innerHTML = '<p><b>Contact:</b> <span class="pii">' + NT.esc(f.email.value) + '</span></p><p><b>Ship to:</b> <span class="pii">' + NT.esc(f.first.value + " " + f.last.value + ", " + f.address.value) + '</span>, ' + NT.esc(f.city.value + ", " + f.country.value) + '</p><p><b>Delivery:</b> ' + f.delivery.value + '</p><p><b>Payment:</b> ' + (f.method.value === "card" ? "Card ending " + digits(f.cardNumber.value).slice(-4) : f.method.value) + '</p><p><b>Total:</b> ' + NT.money(t.total) + '</p>';
+  }
+
+  f.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-next]"); if (!b) return;
+    var cur = current(), target = b.dataset.next, forward = STEPS.indexOf(target) > STEPS.indexOf(cur);
+    if (forward) {
+      if (!validators[cur]()) { NT.toast("Please fix the highlighted fields", "error"); return; }
+      done[cur] = true;
+      if (cur === "shipping") NT.dl("add_shipping_info", { ecommerce: { currency: NT.CURRENCY, value: totals().total, shipping_tier: f.delivery.value || "tbd" } });
+      if (cur === "payment") NT.dl("add_payment_info", { ecommerce: { currency: NT.CURRENCY, value: totals().total, payment_type: f.method.value } });
+    }
+    show(target);
+  });
+  f.addEventListener("focusin", function (e) { if (!started && e.target.name) { started = true; NT.dl("form_start", { form_id: "checkout", first_field: e.target.name }); } });
+  f.addEventListener("change", function (e) {
+    if (e.target.name === "billingSame") NT.$("#billing").classList.toggle("hidden", e.target.checked);
+    if (e.target.name === "delivery") { NT.ls("nt_ship", e.target.value); summary(); NT.dl("shipping_method_select", { shipping_tier: e.target.value, location: "checkout" }); }
+    if (e.target.name === "method") { NT.$("#card-fields").classList.toggle("hidden", e.target.value !== "card"); NT.dl("payment_method_select", { payment_type: e.target.value }); }
+  });
+  f.cardNumber.addEventListener("input", function () { var d = digits(this.value).slice(0, 16); this.value = d.replace(/(\d{4})(?=\d)/g, "$1 "); });
+  window.addEventListener("hashchange", function () { show(current(), true); });
+
+  f.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!f.terms.checked) { NT.$("#terms-err").textContent = "Please accept the terms"; NT.dl("form_error", { form_id: "checkout", step: "review", field: "terms", error_message: "terms_not_accepted" }); return; }
+    NT.$("#terms-err").textContent = "";
+    var btn = NT.$("#place-order"); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Processing…';
+    setTimeout(function () {
+      if (f.method.value === "card" && digits(f.cardNumber.value) === "4000000000000002") {
+        btn.disabled = false; btn.textContent = "Place order";
+        done.payment = false; show("payment");
+        var pe = NT.$("#pay-error"); pe.textContent = "Your card was declined. Please use a different card."; pe.classList.remove("hidden");
+        NT.dl("payment_failed", { payment_type: "card", reason: "card_declined" });
+        NT.dl("ui_error", { error_type: "payment", error_message: "Card declined", component: "checkout_payment" });
+        return;
+      }
+      var t = totals(), id = "NT" + Date.now().toString().slice(-8) + NT.uid("").slice(0, 3);
+      var order = {
+        id: id, revenue: +t.total.toFixed(2), tax: +t.tax.toFixed(2), shipping: +t.ship.toFixed(2), currency: NT.CURRENCY,
+        coupon: promo ? promo.code : "", payment: f.method.value, delivery: f.delivery.value, email: f.email.value,
+        items: NT.cart.items().map(function (i) { return { item_id: i.sku, item_name: i.name, item_category: i.category, item_variant: i.color + " / " + i.size, price: i.price, quantity: i.qty }; })
+      };
+      sessionStorage.setItem("nt_last_order", JSON.stringify(order));
+      var orders = NT.ls("nt_orders") || []; orders.unshift({ id: id, date: new Date().toISOString(), total: order.revenue, items: order.items.length, status: "Processing" }); NT.ls("nt_orders", orders);
+      NT.cart.clear(); NT.ls("nt_promo", null);
+      location.href = "confirmation.html?order=" + id;
+    }, 1200);
+  });
+
+  NT.$("#sample").onclick = function () { NT.cart.add(CATALOG.get("NT-JK-001"), { size: "M" }); NT.closeMiniCart(); location.reload(); };
+  if (!NT.cart.count()) { NT.$("#co").classList.add("hidden"); NT.$("#empty").classList.remove("hidden"); return; }
+  summary(); show(current());
+};
+</script>
+</body>
+</html>

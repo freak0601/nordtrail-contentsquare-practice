@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en" data-page-type="content">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Journal: Planning your first multi-day hike — Nordtrail</title>
+<script src="assets/js/cs-loader.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main class="container">
+  <div class="article">
+    <aside class="toc card" id="toc">
+      <b>On this page</b>
+      <a href="#route">1. Choose a route</a>
+      <a href="#gear">2. Pack the right gear</a>
+      <a href="#video">3. Watch: the trail film</a>
+      <a href="#map">4. Find a trailhead</a>
+      <a href="#food">5. Food & water</a>
+      <a href="#safety">6. Safety</a>
+      <a href="#widget">7. Embedded widgets</a>
+      <div class="small muted" style="margin-top:12px">Read time: <span id="read-time"></span> · <span id="read-progress">0%</span></div>
+    </aside>
+
+    <article class="prose" id="article">
+      <span class="badge">Guides</span>
+      <h1>Planning your first multi-day hike</h1>
+      <p class="muted small">By the Nordtrail team · <span class="pii">Author contact: editor@nordtrail.test</span></p>
+      <div class="row" style="margin-bottom:16px">
+        <a class="btn sm ghost" href="https://twitter.com/intent/tweet?text=Nordtrail%20guide" target="_blank" rel="noopener" data-share="x">Share on X</a>
+        <a class="btn sm ghost" href="https://www.linkedin.com/sharing/share-offsite/?url=https://example.com" target="_blank" rel="noopener" data-share="linkedin">Share on LinkedIn</a>
+        <button class="btn sm ghost" id="copy-link">Copy link</button>
+      </div>
+
+      <h2 id="route">1. Choose a route</h2>
+      <p>Start with a loop of two or three days with reliable water and at least one bail-out point. Elevation gain matters more than distance: 800 m of climbing feels like an extra 8 km on flat ground.</p>
+      <p>Check the season. Snow can linger on north-facing passes well into summer, and river crossings swell after afternoon melt. Local ranger stations are the best source for current conditions.</p>
+      <p>Tell someone your plan — route, campsites, and the time you will call when you are out. Leave a written copy with them.</p>
+      <div class="lazy-block" data-lazy="route-photo">Loading photo…</div>
+
+      <h2 id="gear">2. Pack the right gear</h2>
+      <p>The "big three" — shelter, sleep system and pack — make up most of your base weight. Get those right before worrying about grams elsewhere.</p>
+      <ul><li>Shelter: a 2-person tent for space, or 1-person to save weight. <a href="product.html?id=NT-TN-001">See the Basecamp 2P</a>.</li><li>Pack: 50–65 L for 3 nights. <a href="product.html?id=NT-BP-002">Expedition 65L</a>.</li><li>Layers: a shell, an insulating layer, and merino next to skin.</li></ul>
+      <p>Download our <a href="downloads/gear-checklist.csv" download>gear checklist (CSV)</a> or the <a href="downloads/size-guide.pdf" download>size guide (PDF)</a>.</p>
+      <pre class="code"><code id="code-sample">base_weight_kg = tent + sleep_system + pack + clothes
+target: under 9 kg for a 3-night trip</code></pre>
+      <button class="btn sm ghost" id="copy-code">Copy snippet</button>
+      <div class="lazy-block" data-lazy="gear-photo">Loading photo…</div>
+
+      <h2 id="video">3. Watch: the trail film</h2>
+      <p>A 20-second test film (native HTML5 video — play, pause, seek and finish it to fire the video events).</p>
+      <video id="blog-video" controls preload="metadata" style="width:100%;border-radius:12px"><source src="assets/media/trail-film.mp4" type="video/mp4"></video>
+
+      <h2 id="map">4. Find a trailhead</h2>
+      <p>This map is a <b>cross-origin iframe</b> (OpenStreetMap). Your Contentsquare tag on this page cannot see inside it — check what Session Replay and heatmaps show for this area.</p>
+      <iframe title="Trailhead map" src="https://www.openstreetmap.org/export/embed.html?bbox=55.13%2C25.07%2C55.30%2C25.22&amp;layer=mapnik" style="width:100%;height:320px;border:1px solid var(--line);border-radius:12px" loading="lazy"></iframe>
+
+      <h2 id="food">5. Food & water</h2>
+      <p>Plan 3,000–4,000 kcal per day on the trail. Calorie-dense foods — nuts, nut butters, hard cheese, tortillas — keep weight down. Treat all water from natural sources.</p>
+      <p>Pack meals by day in labelled bags so you are not digging around at camp. Carry one emergency meal you never plan to eat.</p>
+      <div class="lazy-block" data-lazy="food-photo">Loading photo…</div>
+      <p>Cook away from your tent and store food out of reach of animals. Many parks require a bear canister — check before you go.</p>
+
+      <h2 id="safety">6. Safety</h2>
+      <details data-faq="first-aid"><summary>What goes in a first-aid kit?</summary><p>Blister care, bandages, tape, pain relief, antihistamine, any personal medication, and an emergency blanket.</p></details>
+      <details data-faq="navigation"><summary>Do I need a GPS?</summary><p>Carry a paper map and compass and know how to use them. A phone app is a backup, not a plan.</p></details>
+      <details data-faq="weather"><summary>What if the weather turns?</summary><p>Turn back early. The mountain will be there next weekend.</p></details>
+
+      <h2 id="widget">7. Embedded widgets</h2>
+      <p><b>Same-origin iframe</b> — a "trail newsletter" widget served from this site (<code>iframe-widget.html</code>). Same-origin iframes can be tracked if the tag is set up for them.</p>
+      <iframe id="same-origin-frame" title="Newsletter widget" src="iframe-widget.html" style="width:100%;height:230px;border:1px solid var(--line);border-radius:12px"></iframe>
+      <p style="margin-top:20px"><b>Shadow DOM</b> — the poll below is a web component with a shadow root. Check whether its clicks and text appear in replay and in zoning.</p>
+      <nt-poll></nt-poll>
+
+      <div class="card" style="margin-top:28px;text-align:center" id="helpful">
+        <b>Was this guide helpful?</b>
+        <div class="row" style="justify-content:center;margin-top:8px"><button class="btn sm" data-helpful="yes">👍 Yes</button><button class="btn sm ghost" data-helpful="no">👎 No</button></div>
+      </div>
+    </article>
+  </div>
+
+  <!-- Newsletter pop-in: opens once per session at ~60% scroll -->
+  <div class="modal" id="popin" role="dialog"><div class="box"><button class="close" data-close-modal="popin">✕</button>
+    <h3>Get the weekly trail report</h3><p class="muted">Routes, gear tests and conditions. No spam.</p>
+    <form id="popin-form" class="row" novalidate><input name="email" class="pii" placeholder="you@example.com" style="flex:1;padding:10px;border:1px solid var(--line);border-radius:8px"><button class="btn">Subscribe</button></form>
+    <div class="err" id="popin-err"></div>
+  </div></div>
+</main>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+// ---- Shadow DOM web component (poll) ----
+customElements.define("nt-poll", class extends HTMLElement {
+  connectedCallback() {
+    var root = this.attachShadow({ mode: "open" });
+    root.innerHTML = '<style>.w{border:1px solid #e2ded4;border-radius:12px;padding:16px;background:#fff;font-family:system-ui}button{margin:4px;padding:8px 14px;border-radius:999px;border:1px solid #1f5c4a;background:#fff;color:#1f5c4a;cursor:pointer}button.on{background:#1f5c4a;color:#fff}</style>' +
+      '<div class="w"><b>Poll (inside shadow DOM):</b> what trip are you planning?<div id="opts"></div><p id="out" style="color:#5f6b66;font-size:.9rem"></p></div>';
+    var opts = ["Day hike", "Overnight", "Multi-day", "Thru-hike"], box = root.getElementById("opts");
+    box.innerHTML = opts.map(function (o) { return "<button>" + o + "</button>"; }).join("");
+    box.addEventListener("click", function (e) {
+      if (e.target.tagName !== "BUTTON") return;
+      Array.prototype.forEach.call(box.children, function (b) { b.classList.toggle("on", b === e.target); });
+      root.getElementById("out").textContent = "Thanks — you picked " + e.target.textContent;
+      NT.dl("poll_vote", { poll_id: "trip-type", answer: e.target.textContent, component: "shadow_dom" });
+    });
+  }
+});
+
+window.pageInit = function () {
+  var words = NT.$("#article").innerText.split(/\s+/).length;
+  NT.$("#read-time").textContent = Math.max(1, Math.round(words / 220)) + " min";
+  NT.dl("content_view", { content_type: "article", content_id: "first-multi-day-hike", content_category: "Guides", word_count: words });
+
+  // TOC active section + section reached events
+  var heads = NT.$$("#article h2"), reached = {};
+  var obs = new IntersectionObserver(function (en) {
+    en.forEach(function (x) {
+      if (!x.isIntersecting) return;
+      NT.$$("#toc a").forEach(function (a) { a.classList.toggle("on", a.getAttribute("href") === "#" + x.target.id); });
+      if (!reached[x.target.id]) { reached[x.target.id] = 1; NT.dl("content_section_view", { section_id: x.target.id }); }
+    });
+  }, { rootMargin: "0px 0px -60% 0px" });
+  heads.forEach(function (h) { obs.observe(h); });
+  NT.$("#toc").addEventListener("click", function (e) { var a = e.target.closest("a"); if (a) NT.dl("toc_click", { section_id: a.getAttribute("href").slice(1) }); });
+
+  // read progress + pop-in at 60%
+  window.addEventListener("scroll", function () {
+    var a = NT.$("#article"), r = a.getBoundingClientRect(), pct = Math.max(0, Math.min(100, Math.round((innerHeight - r.top) / r.height * 100)));
+    NT.$("#read-progress").textContent = pct + "%";
+    if (pct >= 60 && !sessionStorage.getItem("nt_popin")) { sessionStorage.setItem("nt_popin", "1"); NT.openModal("popin", "Newsletter pop-in"); }
+  }, { passive: true });
+  NT.$("#popin-form").onsubmit = function (e) {
+    e.preventDefault(); var v = this.email.value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { NT.$("#popin-err").textContent = "Enter a valid email"; NT.dl("form_error", { form_id: "popin-form", field: "email", error_message: "invalid_email" }); return; }
+    NT.closeModal("popin"); NT.toast("Subscribed!"); NT.dl("newsletter_signup", { location: "blog_popin" });
+  };
+
+  // lazy-loaded blocks (content that appears late — check heatmap/zoning coverage)
+  var lazy = new IntersectionObserver(function (en) {
+    en.forEach(function (x) {
+      if (!x.isIntersecting) return; lazy.unobserve(x.target);
+      setTimeout(function () { x.target.classList.add("loaded"); x.target.textContent = "📷 " + x.target.dataset.lazy + " (lazy-loaded)"; }, 800);
+    });
+  });
+  NT.$$(".lazy-block").forEach(function (b) { lazy.observe(b); });
+
+  // share & copy
+  NT.$$("[data-share]").forEach(function (a) { a.addEventListener("click", function () { NT.dl("share", { method: a.dataset.share, content_id: "first-multi-day-hike" }); }); });
+  NT.$("#copy-link").onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject()).then(function () { NT.toast("Link copied"); }, function () { NT.toast("Copy not allowed here", "error"); }); NT.dl("share", { method: "copy_link" }); };
+  NT.$("#copy-code").onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(NT.$("#code-sample").textContent) : Promise.reject()).then(function () { NT.toast("Copied"); }, function () { NT.toast("Copy not allowed here", "error"); }); NT.dl("copy_snippet", { snippet_id: "base-weight" }); };
+  document.addEventListener("copy", function () { var s = String(window.getSelection() || ""); if (s) NT.dl("text_copy", { length: s.length }); });
+
+  // helpful
+  NT.$("#helpful").onclick = function (e) { var b = e.target.closest("[data-helpful]"); if (!b) return; this.innerHTML = "<b>Thanks for the feedback!</b>"; NT.dl("content_feedback", { helpful: b.dataset.helpful }); };
+  NT.$$("details[data-faq]").forEach(function (d) { d.addEventListener("toggle", function () { NT.dl("faq_toggle", { faq_id: d.dataset.faq, state: d.open ? "open" : "close" }); }); });
+
+  // video
+  var v = NT.$("#blog-video"), m = {};
+  v.addEventListener("play", function () { NT.dl("video_play", { video_title: "Trail film (blog)", video_current_time: Math.round(v.currentTime) }); });
+  v.addEventListener("pause", function () { if (!v.ended) NT.dl("video_pause", { video_title: "Trail film (blog)", video_current_time: Math.round(v.currentTime) }); });
+  v.addEventListener("seeked", function () { NT.dl("video_seek", { video_title: "Trail film (blog)", video_current_time: Math.round(v.currentTime) }); });
+  v.addEventListener("ended", function () { NT.dl("video_complete", { video_title: "Trail film (blog)" }); });
+  v.addEventListener("timeupdate", function () { var pct = v.currentTime / v.duration * 100; [25, 50, 75].forEach(function (k) { if (pct >= k && !m[k]) { m[k] = 1; NT.dl("video_progress", { video_title: "Trail film (blog)", video_percent: k }); } }); });
+
+  // messages from the same-origin iframe widget
+  window.addEventListener("message", function (e) { if (e.origin === location.origin && e.data && e.data.nt) NT.dl("iframe_message", e.data); });
+};
+</script>
+</body>
+</html>

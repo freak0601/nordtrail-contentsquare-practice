@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" data-page-type="iframe-widget">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Newsletter widget (iframe)</title>
+<!-- The loader runs here too, so the tag loads INSIDE the iframe. That is the setup you need for same-origin iframe tracking. -->
+<script src="assets/js/cs-loader.js"></script>
+<style>
+  body{font-family:system-ui,sans-serif;margin:0;padding:16px;background:#e8efe9;color:#1d2321}
+  input,select{padding:9px;border:1px solid #cfd8d2;border-radius:8px;width:100%;box-sizing:border-box;margin:4px 0 8px}
+  button{padding:9px 16px;border:none;border-radius:999px;background:#1f5c4a;color:#fff;cursor:pointer;font-weight:600}
+  .err{color:#c0392b;font-size:.85rem}
+</style>
+</head>
+<body>
+  <b>📬 Trail newsletter (inside a same-origin iframe)</b>
+  <form id="f" novalidate>
+    <input name="email" class="pii" placeholder="Email address" aria-label="Email">
+    <select name="region" aria-label="Region"><option value="">Your region…</option><option>Middle East</option><option>Europe</option><option>Asia</option><option>Americas</option></select>
+    <button>Join</button> <span class="err" id="e"></span>
+  </form>
+  <p id="done" style="display:none">✅ You're in! (simulated)</p>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  var f = document.getElementById("f");
+  function send(o) { o.nt = true; o.source = "iframe-widget"; window.dataLayer.push(o); if (parent !== window) parent.postMessage(o, location.origin); }
+  f.addEventListener("focusin", function once() { send({ event: "form_start", form_id: "iframe-newsletter" }); f.removeEventListener("focusin", once); });
+  f.onsubmit = function (e) {
+    e.preventDefault();
+    var bad = !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value.trim()) ? "invalid_email" : !f.region.value ? "region_required" : "";
+    if (bad) { document.getElementById("e").textContent = bad === "invalid_email" ? "Enter a valid email" : "Pick a region"; send({ event: "form_error", form_id: "iframe-newsletter", error_message: bad }); return; }
+    f.style.display = "none"; document.getElementById("done").style.display = "block";
+    send({ event: "newsletter_signup", location: "iframe_widget", region: f.region.value });
+  };
+</script>
+</body>
+</html>

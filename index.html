@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en" data-page-type="home">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nordtrail — Outdoor gear (Contentsquare practice store)</title>
+<script src="assets/js/cs-loader.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main class="container">
+
+  <!-- HERO: A/B test. Variant is random per browser (localStorage nt_ab_hero). -->
+  <section class="hero" id="hero">
+    <div>
+      <span class="badge" id="hero-badge" style="background:rgba(255,255,255,.2);color:#fff"></span>
+      <h1 id="hero-title"></h1>
+      <p id="hero-copy"></p>
+      <div class="row">
+        <a class="btn accent" id="hero-cta" href="shop.html" data-track="hero_cta_primary"></a>
+        <a class="btn secondary" href="blog.html" data-track="hero_cta_secondary">Read the trail guide</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Promo carousel: auto-rotates, arrows + dots. Good for zoning on dynamic elements. -->
+  <section class="section">
+    <div class="carousel" id="promo-carousel" aria-roledescription="carousel">
+      <div class="carousel-track">
+        <a class="slide promo" href="shop.html?cat=tents" data-promo-id="PROMO-TENTS" data-promo-name="Tent season" style="background:linear-gradient(120deg,#6b4c9a,#3b2a5a);text-decoration:none"><h3>Tent season is here</h3><p>Up to 20% off backpacking tents.</p><span class="btn sm secondary">Shop tents</span></a>
+        <a class="slide promo" href="shop.html?cat=footwear" data-promo-id="PROMO-BOOTS" data-promo-name="Boot fitting" style="background:linear-gradient(120deg,#3d5a80,#1b2a40);text-decoration:none"><h3>Free boot fitting guide</h3><p>Find your size before you buy.</p><span class="btn sm secondary">Shop footwear</span></a>
+        <a class="slide promo" href="shop.html?sale=1" data-promo-id="PROMO-SALE" data-promo-name="Winter sale" style="background:linear-gradient(120deg,#a4501a,#5a2a0a);text-decoration:none"><h3>Winter sale</h3><p>Selected jackets and packs reduced.</p><span class="btn sm secondary">See the sale</span></a>
+      </div>
+      <button class="arrow prev" aria-label="Previous slide">‹</button>
+      <button class="arrow next" aria-label="Next slide">›</button>
+      <div class="dots"></div>
+    </div>
+  </section>
+
+  <!-- Category tiles -->
+  <section>
+    <h2>Shop by category</h2>
+    <div class="grid grid-4" id="cat-tiles"></div>
+  </section>
+
+  <!-- Product rail: "Best sellers" list -->
+  <section class="section">
+    <div class="row" style="justify-content:space-between"><h2>Best sellers</h2><a href="shop.html" data-track="best_sellers_view_all">View all →</a></div>
+    <div class="grid grid-4" id="best-sellers"></div>
+  </section>
+
+  <!-- Below-the-fold content: tests exposure/scroll metrics -->
+  <section class="section grid grid-3">
+    <div class="card"><h3>🚚 Free shipping</h3><p class="muted">On orders over $150. <span class="fake-link" id="ship-details">Details</span> (this "link" does nothing — a dead-click candidate).</p></div>
+    <div class="card"><h3>↩️ 60-day returns</h3><p class="muted">Changed your mind? <a href="https://example.com/returns" target="_blank" rel="noopener">Read the policy</a> (outbound).</p></div>
+    <div class="card"><h3>📏 Size guide</h3><p class="muted"><a href="downloads/size-guide.pdf" download>Download the PDF</a> (file download).</p></div>
+  </section>
+
+  <!-- Accordion FAQ -->
+  <section class="section">
+    <h2>FAQ</h2>
+    <details data-faq="shipping"><summary>How long does shipping take?</summary><p>3–5 working days. Express is next day.</p></details>
+    <details data-faq="warranty"><summary>Is there a warranty?</summary><p>All Nordtrail gear has a 2-year warranty.</p></details>
+    <details data-faq="stores"><summary>Do you have physical stores?</summary><p>No — Nordtrail is fictional. It only exists for analytics practice.</p></details>
+  </section>
+
+  <!-- Chat widget button (opens a modal) -->
+  <button class="btn" id="chat-btn" style="position:fixed;right:20px;bottom:20px;z-index:45" data-track="chat_open">💬 Need help?</button>
+  <div class="modal" id="chat-modal" role="dialog"><div class="box"><button class="close" data-close-modal="chat-modal">✕</button>
+    <h3>Chat with Trail Support</h3><p class="muted small">Simulated chat — messages go nowhere.</p>
+    <div id="chat-log" class="card" style="min-height:120px;margin-bottom:10px"><p><b>Bot:</b> Hi! Ask me about sizes, shipping or returns.</p></div>
+    <form id="chat-form" class="row"><input name="msg" style="flex:1;padding:10px;border:1px solid var(--line);border-radius:8px" placeholder="Type a message"><button class="btn sm">Send</button></form>
+  </div></div>
+
+</main>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+window.pageInit = function () {
+  // --- Hero A/B variant
+  var v = NT.abVariant, hero = NT.$("#hero");
+  hero.classList.add("var-" + v);
+  var copy = v === "A"
+    ? { badge: "New season", title: "Gear built for the long way round", body: "Shells, packs and tents tested on real trails.", cta: "Shop new arrivals" }
+    : { badge: "Winter sale", title: "Up to 25% off cold-weather gear", body: "Limited time. While stocks last.", cta: "Shop the sale" };
+  NT.$("#hero-badge").textContent = copy.badge; NT.$("#hero-title").textContent = copy.title;
+  NT.$("#hero-copy").textContent = copy.body; NT.$("#hero-cta").textContent = copy.cta;
+  if (v === "B") NT.$("#hero-cta").href = "shop.html?sale=1";
+  NT.dl("experiment_impression", { experiment_id: "EXP-HERO-01", experiment_name: "Homepage hero copy", variant: v });
+
+  // --- Category tiles
+  NT.$("#cat-tiles").innerHTML = Object.keys(CATALOG.categories).slice(0, 4).map(function (c) {
+    var cat = CATALOG.categories[c];
+    return '<a class="tile" href="shop.html?cat=' + c + '" style="background:' + cat.color + '" data-track="home_tile_' + c + '">' + cat.label + '</a>';
+  }).join("");
+
+  // --- Best sellers
+  var best = CATALOG.products.slice().sort(function (a, b) { return b.reviews - a.reviews; }).slice(0, 8);
+  NT.$("#best-sellers").innerHTML = best.map(function (p, i) { return NT.productCard(p, "Home - Best sellers", i); }).join("");
+  NT.trackListView("Home - Best sellers", best);
+
+  // --- Carousel
+  var track = NT.$(".carousel-track"), slides = NT.$$(".slide"), dots = NT.$(".dots"), idx = 0, timer;
+  dots.innerHTML = slides.map(function (_, i) { return '<button aria-label="Go to slide ' + (i + 1) + '"></button>'; }).join("");
+  var seen = {};
+  function go(i, how) {
+    idx = (i + slides.length) % slides.length;
+    track.style.transform = "translateX(-" + idx * 100 + "%)";
+    NT.$$("button", dots).forEach(function (d, j) { d.classList.toggle("on", j === idx); });
+    var s = slides[idx];
+    if (!seen[s.dataset.promoId]) { seen[s.dataset.promoId] = 1; NT.dl("view_promotion", { ecommerce: { promotion_id: s.dataset.promoId, promotion_name: s.dataset.promoName, creative_slot: "home_carousel_" + (idx + 1) } }); }
+    if (how) NT.dl("carousel_interaction", { carousel_id: "promo-carousel", action: how, slide_index: idx + 1 });
+  }
+  function auto() { clearInterval(timer); timer = setInterval(function () { go(idx + 1); }, 5000); }
+  NT.$(".carousel .prev").onclick = function () { go(idx - 1, "prev"); auto(); };
+  NT.$(".carousel .next").onclick = function () { go(idx + 1, "next"); auto(); };
+  NT.$$("button", dots).forEach(function (d, j) { d.onclick = function () { go(j, "dot"); auto(); }; });
+  NT.$("#promo-carousel").addEventListener("mouseenter", function () { clearInterval(timer); });
+  NT.$("#promo-carousel").addEventListener("mouseleave", auto);
+  slides.forEach(function (s, i) { s.addEventListener("click", function () { NT.dl("select_promotion", { ecommerce: { promotion_id: s.dataset.promoId, promotion_name: s.dataset.promoName, creative_slot: "home_carousel_" + (i + 1) } }); }); });
+  go(0); auto();
+
+  // --- FAQ accordion
+  NT.$$("details[data-faq]").forEach(function (d) { d.addEventListener("toggle", function () { NT.dl("faq_toggle", { faq_id: d.dataset.faq, state: d.open ? "open" : "close" }); }); });
+
+  // --- Chat modal
+  NT.$("#chat-btn").onclick = function () { NT.openModal("chat-modal", "Support chat"); };
+  NT.$("#chat-form").onsubmit = function (e) {
+    e.preventDefault(); var m = this.msg.value.trim(); if (!m) return;
+    var log = NT.$("#chat-log");
+    log.insertAdjacentHTML("beforeend", "<p><b>You:</b> " + NT.esc(m) + "</p>");
+    this.reset();
+    NT.dl("chat_message_sent", { message_length: m.length });
+    setTimeout(function () { log.insertAdjacentHTML("beforeend", "<p><b>Bot:</b> Thanks! A human would answer here.</p>"); }, 700);
+  };
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+/* =====================================================================
+   CONTENTSQUARE LOADER — the ONLY file you must edit to go live.
+   Loaded in <head> of every page, before anything else.
+   ===================================================================== */
+window.CS_PRACTICE = {
+  // 1) Paste your tag ID from Contentsquare (Console > Tracking setup).
+  //    The tag URL looks like //t.contentsquare.net/uxa/XXXXXXXXXXXXX.js — paste only the XXXX part.
+  TAG_ID: "",
+
+  // 2) OPTIONAL: deploy through GTM instead (practise the Contentsquare GTM templates).
+  //    If you set this, leave TAG_ID empty so the tag isn't loaded twice.
+  GTM_ID: "",            // e.g. "GTM-ABC1234"
+
+  // 3) Consent gating. true = nothing loads until the visitor clicks "Accept" on the banner.
+  REQUIRE_CONSENT: true,
+
+  // 4) Reference implementation (assets/js/cs-solutions.js). Leave OFF while you practise,
+  //    switch it on from the Lab page to compare your work with a known-good version.
+  //    Lab page toggle writes localStorage "cs_solutions" = "on" | "off".
+  SOLUTIONS_DEFAULT: false
+};
+
+(function () {
+  var cfg = window.CS_PRACTICE;
+  window._uxa = window._uxa || [];
+  window.dataLayer = window.dataLayer || [];
+
+  function consentState() {
+    try { return localStorage.getItem("nt_consent"); } catch (e) { return null; } // "granted" | "denied" | null
+  }
+  function solutionsOn() {
+    try {
+      var v = localStorage.getItem("cs_solutions");
+      return v ? v === "on" : cfg.SOLUTIONS_DEFAULT;
+    } catch (e) { return cfg.SOLUTIONS_DEFAULT; }
+  }
+  function addScript(src, cb) {
+    var s = document.createElement("script");
+    s.async = false; s.src = src;
+    if (cb) s.onload = cb;
+    s.onerror = function(){ console.warn("[loader] failed to load", src); };
+    document.head.appendChild(s);
+  }
+  function basePath() { // works from any page depth
+    var me = document.currentScript && document.currentScript.src;
+    return me ? me.replace(/cs-loader\.js.*$/, "") : "assets/js/";
+  }
+  var BASE = basePath();
+  var loaded = false;
+
+  function loadAll() {
+    if (loaded) return; loaded = true;
+    window.__csLoaderStatus = "loading";
+
+    // --- Reference implementation runs BEFORE the tag so pre-load commands
+    //     (setPIISelectors, custom vars, excludeURLforReplay...) are queued in time.
+    if (solutionsOn()) addScript(BASE + "cs-solutions.js");
+
+    // --- EXERCISE 1: this is the standard "main tag" pattern. Read it, then
+    //     compare with the Custom HTML snippet in the Contentsquare docs.
+    if (cfg.TAG_ID) {
+      if (typeof window.CS_CONF === "undefined") {
+        addScript("https://t.contentsquare.net/uxa/" + cfg.TAG_ID + ".js", function(){ window.__csLoaderStatus = "tag-loaded"; });
+      }
+    }
+
+    // --- Optional GTM container
+    if (cfg.GTM_ID) {
+      window.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+      addScript("https://www.googletagmanager.com/gtm.js?id=" + cfg.GTM_ID);
+    }
+    if (!cfg.TAG_ID && !cfg.GTM_ID) window.__csLoaderStatus = "no-tag-id";
+  }
+
+  window.__csLoadAll = loadAll; // core.js calls this when consent is granted
+
+  if (!cfg.REQUIRE_CONSENT || consentState() === "granted") loadAll();
+  else window.__csLoaderStatus = consentState() === "denied" ? "blocked-by-consent" : "waiting-for-consent";
+})();

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en" data-page-type="app">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Hub — Nordtrail</title>
+<script src="assets/js/cs-loader.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main class="container">
+  <div class="alert info small" style="margin-top:20px">
+    <b>Single-page app.</b> Navigation below uses <code>history.pushState</code> — the URL changes (<code>?view=…</code>) but the page never reloads,
+    so the Contentsquare tag only sends ONE natural pageview. Your job: make every view count. <span id="guest-note"></span>
+  </div>
+  <div class="app">
+    <nav class="app-nav card" id="app-nav">
+      <a href="?view=dashboard" data-view="dashboard">📊 Dashboard</a>
+      <a href="?view=orders" data-view="orders">📦 Orders</a>
+      <a href="?view=wishlist" data-view="wishlist">♥ Wishlist</a>
+      <a href="?view=settings" data-view="settings">⚙️ Settings</a>
+      <a href="?view=support" data-view="support">🛟 Support</a>
+    </nav>
+    <section id="view" class="card" style="min-height:420px" aria-live="polite"></section>
+  </div>
+
+  <div class="modal" id="confirm-delete" role="dialog"><div class="box"><button class="close" data-close-modal="confirm-delete">✕</button>
+    <h3>Delete your account?</h3><p class="muted">This is a practice site — nothing is deleted. Type <b>DELETE</b> to confirm.</p>
+    <input id="del-input" style="padding:10px;border:1px solid var(--line);border-radius:8px;width:100%">
+    <div class="row" style="margin-top:12px"><button class="btn danger" id="del-go">Delete account</button><button class="btn ghost" data-close-modal="confirm-delete">Cancel</button></div>
+  </div></div>
+</main>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+window.pageInit = function () {
+  var u = NT.user.get();
+  NT.$("#guest-note").innerHTML = u ? "" : 'You are browsing as a guest — <a href="account.html?next=app.html">sign in</a> to see "your" data.';
+  var view = NT.$("#view");
+
+  // fake order history (+ real orders placed through checkout)
+  var statuses = ["Delivered", "Delivered", "Shipped", "Processing", "Returned", "Cancelled"];
+  var fake = Array.from({ length: 42 }, function (_, i) { return { id: "NT" + (88000000 + i * 137), date: new Date(Date.now() - (i + 1) * 6 * 864e5).toISOString(), total: +(40 + (i * 37) % 400 + 0.99).toFixed(2), items: 1 + i % 4, status: statuses[i % statuses.length] }; });
+  function allOrders() { return (NT.ls("nt_orders") || []).concat(fake); }
+
+  var routes = {
+    dashboard: function () {
+      var o = allOrders(), spent = o.reduce(function (a, x) { return a + x.total; }, 0);
+      view.innerHTML = '<h2>Dashboard</h2><div class="grid grid-3"><div class="card"><div class="muted small">Orders</div><div class="kpi">' + o.length + '</div></div><div class="card"><div class="muted small">Total spent</div><div class="kpi">' + NT.money(spent) + '</div></div><div class="card"><div class="muted small">Loyalty points</div><div class="kpi">' + Math.round(spent) + '</div></div></div>' +
+        '<h3 style="margin-top:24px">Spend by month</h3><div class="bars" id="bars"></div><div class="row small muted" style="justify-content:space-between"><span>Jan</span><span>Jun</span><span>Dec</span></div>' +
+        '<div class="row" style="margin-top:20px"><a class="btn" href="?view=orders" data-view="orders">See orders</a><button class="btn ghost" id="refresh-kpis">↻ Refresh (slow)</button></div>';
+      NT.$("#bars").innerHTML = Array.from({ length: 12 }, function (_, i) { return '<div title="Month ' + (i + 1) + '" style="height:' + (20 + (i * 53) % 100) + '%"></div>'; }).join("");
+      NT.$("#refresh-kpis").onclick = function () { var b = this; b.innerHTML = '<span class="spinner"></span> Loading…'; b.disabled = true; NT.dl("ui_click", { click_name: "dashboard_refresh" }); setTimeout(function () { b.textContent = "↻ Refresh (slow)"; b.disabled = false; NT.toast("Up to date"); }, 3500); };
+    },
+    orders: function () {
+      var sortKey = "date", dir = -1, shown = 10;
+      view.innerHTML = '<div class="row" style="justify-content:space-between"><h2>Orders</h2><input id="order-filter" placeholder="Filter by order # or status" style="padding:8px;border:1px solid var(--line);border-radius:8px"></div><table class="t"><thead><tr><th data-sort="id">Order</th><th data-sort="date">Date</th><th data-sort="items">Items</th><th data-sort="total">Total</th><th data-sort="status">Status</th></tr></thead><tbody id="ob"></tbody></table><p class="muted small" id="o-foot">Scroll the page to load more (infinite scroll).</p><div id="sentinel" style="height:1px"></div>';
+      function rows() {
+        var term = (NT.$("#order-filter").value || "").toLowerCase();
+        var list = allOrders().filter(function (o) { return !term || (o.id + " " + o.status).toLowerCase().indexOf(term) > -1; })
+          .sort(function (a, b) { return (a[sortKey] > b[sortKey] ? 1 : -1) * dir; });
+        NT.$("#ob").innerHTML = list.slice(0, shown).map(function (o) { return '<tr><td><a href="?view=order&id=' + o.id + '" data-view="order">' + o.id + '</a></td><td>' + new Date(o.date).toLocaleDateString() + '</td><td>' + o.items + '</td><td>' + NT.money(o.total) + '</td><td><span class="badge ' + (o.status === "Cancelled" || o.status === "Returned" ? "warn" : "") + '">' + o.status + '</span></td></tr>'; }).join("");
+        NT.$("#o-foot").textContent = shown >= list.length ? "All " + list.length + " orders loaded." : "Showing " + Math.min(shown, list.length) + " of " + list.length + " — scroll for more.";
+        return list.length;
+      }
+      NT.$("thead").onclick = function (e) { var th = e.target.closest("[data-sort]"); if (!th) return; dir = sortKey === th.dataset.sort ? -dir : 1; sortKey = th.dataset.sort; rows(); NT.dl("table_sort", { table: "orders", sort_by: sortKey, direction: dir > 0 ? "asc" : "desc" }); };
+      var ft; NT.$("#order-filter").oninput = function () { clearTimeout(ft); var v = this.value; ft = setTimeout(function () { var n = rows(); NT.dl("table_filter", { table: "orders", term_length: v.length, results: n }); }, 400); };
+      var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting && NT.$("#ob")) { var before = shown; shown += 10; var total = rows(); if (before < total) NT.dl("infinite_scroll_load", { table: "orders", rows_shown: Math.min(shown, total) }); } });
+      io.observe(NT.$("#sentinel")); routes._cleanup = function () { io.disconnect(); };
+      rows();
+    },
+    order: function (params) {
+      var o = allOrders().filter(function (x) { return x.id === params.get("id"); })[0];
+      if (!o) { view.innerHTML = '<h2>Order not found</h2><p class="muted">That order number does not exist.</p><a href="?view=orders" data-view="orders">Back to orders</a>'; NT.dl("ui_error", { error_type: "not_found", error_message: "Order not found", component: "spa_order" }); return; }
+      view.innerHTML = '<a href="?view=orders" data-view="orders">← All orders</a><h2>Order ' + o.id + '</h2><p>Placed ' + new Date(o.date).toDateString() + ' · ' + o.items + ' items · <b>' + NT.money(o.total) + '</b></p><p>Status: <span class="badge">' + o.status + '</span></p>' +
+        '<div class="row"><button class="btn" id="track">Track parcel</button>' + (o.status === "Delivered" ? '<button class="btn ghost" id="return">Start a return</button>' : '') + '</div><div id="track-out" class="small" style="margin-top:12px"></div>';
+      NT.$("#track").onclick = function () { NT.$("#track-out").innerHTML = '<span class="spinner"></span>'; fetch("api/tracking/" + o.id).catch(function () {}).finally(function () { NT.$("#track-out").textContent = "📍 Out for delivery — arriving today (simulated)."; NT.dl("order_track", { order_id: o.id }); }); };
+      var r = NT.$("#return"); if (r) r.onclick = function () { NT.dl("return_start", { order_id: o.id }); NT.toast("Return label created (simulated)"); };
+    },
+    wishlist: function () {
+      var items = NT.wishlist.all().map(CATALOG.get).filter(Boolean);
+      view.innerHTML = '<h2>Wishlist</h2>' + (items.length ? '<div class="grid grid-3">' + items.map(function (p, i) { return NT.productCard(p, "Hub - Wishlist", i); }).join("") + '</div>' : '<p class="muted">Nothing saved yet. Tap ♡ on any product.</p><a class="btn" href="shop.html">Browse products</a>');
+    },
+    settings: function () {
+      var s = NT.ls("nt_settings") || { emails: true, sms: false, lang: "en", units: "metric" };
+      view.innerHTML = '<h2>Settings</h2><form id="settings-form">' +
+        '<div class="row" style="justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)"><span>Email notifications</span><label class="switch"><input type="checkbox" name="emails"' + (s.emails ? " checked" : "") + '><span></span></label></div>' +
+        '<div class="row" style="justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)"><span>SMS alerts</span><label class="switch"><input type="checkbox" name="sms"' + (s.sms ? " checked" : "") + '><span></span></label></div>' +
+        '<div class="field" style="margin-top:12px"><label>Language</label><select name="lang"><option value="en">English</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="de">Deutsch</option></select></div>' +
+        '<div class="field"><label>Units</label><div class="inline-choices"><label><input type="radio" name="units" value="metric"> Metric</label><label><input type="radio" name="units" value="imperial"> Imperial</label></div></div>' +
+        '<div class="row"><button class="btn">Save settings</button><button type="button" class="btn danger" id="delete-acc">Delete account</button></div></form>';
+      var f = NT.$("#settings-form"); f.lang.value = s.lang; f.units.value = s.units;
+      f.addEventListener("change", function (e) { if (e.target.type === "checkbox") NT.dl("setting_toggle", { setting: e.target.name, value: e.target.checked }); });
+      f.onsubmit = function (e) { e.preventDefault(); var ns = { emails: f.emails.checked, sms: f.sms.checked, lang: f.lang.value, units: f.units.value }; NT.ls("nt_settings", ns); NT.toast("Settings saved"); NT.dl("settings_save", ns); };
+      NT.$("#delete-acc").onclick = function () { NT.openModal("confirm-delete", "Delete account confirm"); };
+    },
+    support: function () {
+      view.innerHTML = '<h2>Support</h2><div class="grid grid-2"><div><h3>Open a ticket</h3><form id="ticket" novalidate><div class="field"><label>Topic</label><select name="topic"><option value="">Choose…</option><option>Order issue</option><option>Product question</option><option>Returns</option><option>Website bug</option></select><div class="err"></div></div><div class="field"><label>Order number (optional)</label><input name="order"></div><div class="field"><label>Describe the issue</label><textarea name="desc" rows="4"></textarea><div class="err"></div></div><button class="btn">Submit ticket</button></form></div>' +
+        '<div><h3>Common questions</h3><details><summary>Where is my order?</summary><p>Check <a href="?view=orders" data-view="orders">Orders</a>.</p></details><details><summary>How do I return an item?</summary><p>Open a delivered order and click "Start a return".</p></details><details><summary>Can I change my address?</summary><p>Only before the order ships.</p></details></div></div>';
+      var t = NT.$("#ticket");
+      t.onsubmit = function (e) {
+        e.preventDefault(); var ok = true;
+        [["topic", !!t.topic.value, "Choose a topic"], ["desc", t.desc.value.trim().length >= 15, "15+ characters please"]].forEach(function (r) { var fld = t[r[0]].closest(".field"); fld.classList.toggle("invalid", !r[1]); fld.querySelector(".err").textContent = r[1] ? "" : r[2]; if (!r[1]) { ok = false; NT.dl("form_error", { form_id: "support-ticket", field: r[0], error_message: r[2] }); } });
+        if (!ok) return; var id = NT.uid("TCK-"); NT.dl("support_ticket_submit", { topic: t.topic.value, ticket_id: id }); view.innerHTML = '<h2>Ticket ' + id + ' created</h2><p>We will reply by email within 24h (simulated).</p><a href="?view=dashboard" data-view="dashboard">Back to dashboard</a>';
+      };
+    }
+  };
+
+  function render(push) {
+    var params = new URLSearchParams(location.search), name = params.get("view") || "dashboard";
+    if (!routes[name]) name = "dashboard";
+    if (routes._cleanup) { routes._cleanup(); routes._cleanup = null; }
+    routes[name](params);
+    NT.$$("#app-nav a").forEach(function (a) { a.classList.toggle("on", a.dataset.view === (name === "order" ? "orders" : name)); });
+    document.title = name[0].toUpperCase() + name.slice(1) + " — My Hub — Nordtrail";
+    // every view = one virtual page view (route_change_type tells you HOW it happened)
+    NT.dl("virtual_page_view", { virtual_path: location.pathname + location.search, virtual_title: document.title, spa_view: name, route_change_type: push });
+  }
+
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest("a[data-view]"); if (!a) return;
+    e.preventDefault(); history.pushState({}, "", a.getAttribute("href")); render("pushState"); window.scrollTo(0, 0);
+  });
+  window.addEventListener("popstate", function () { render("popstate"); });
+  NT.$("#del-go").onclick = function () {
+    if (NT.$("#del-input").value !== "DELETE") { NT.toast("Type DELETE to confirm", "error"); NT.dl("form_error", { form_id: "delete-account", field: "confirm", error_message: "mismatch" }); return; }
+    NT.closeModal("confirm-delete"); NT.dl("account_delete_confirm", {}); NT.toast("Account deleted (not really)");
+  };
+  render("initial_load");
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en" data-page-type="plp">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shop all — Nordtrail</title>
+<script src="assets/js/cs-loader.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main class="container section">
+  <nav class="small muted" aria-label="Breadcrumb"><a href="index.html">Home</a> / <span id="crumb">Shop</span></nav>
+  <h1 id="plp-title">All products</h1>
+  <div class="shop">
+    <!-- FILTERS: every change rewrites the URL with replaceState (?cat=&color=&max=&sort=) -->
+    <aside class="filters card" id="filters">
+      <div class="row" style="justify-content:space-between"><b>Filters</b><button class="link-btn small" id="clear-filters">Clear all</button></div>
+      <h4>Category</h4><div id="f-cat"></div>
+      <h4>Max price: <span id="price-out"></span></h4>
+      <input type="range" id="f-price" min="30" max="400" step="10" value="400" style="width:100%">
+      <h4>Colour</h4><div class="swatches" id="f-color"></div>
+      <h4>Other</h4>
+      <label><input type="checkbox" id="f-sale"> On sale</label>
+      <label><input type="checkbox" id="f-rating"> 4.5★ and up</label>
+    </aside>
+
+    <section>
+      <div class="toolbar">
+        <span id="result-count" class="muted"></span>
+        <div class="row">
+          <label class="small">Sort
+            <select id="sort">
+              <option value="featured">Featured</option>
+              <option value="price_asc">Price: low to high</option>
+              <option value="price_desc">Price: high to low</option>
+              <option value="rating">Top rated</option>
+              <option value="reviews">Most reviewed</option>
+            </select>
+          </label>
+          <button class="btn sm ghost" id="view-grid" aria-pressed="true">▦ Grid</button>
+          <button class="btn sm ghost" id="view-list" aria-pressed="false">☰ List</button>
+        </div>
+      </div>
+      <div class="grid grid-3" id="plp-grid"></div>
+      <div id="no-results" class="card hidden" style="text-align:center"><h3>No products match those filters</h3><p class="muted">Try removing a filter.</p><button class="btn" id="nr-clear">Clear filters</button></div>
+      <div style="text-align:center;margin-top:24px"><button class="btn secondary" id="load-more">Load more</button></div>
+    </section>
+  </div>
+</main>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+window.pageInit = function () {
+  var PAGE = 6, shown = PAGE, state = {
+    cat: NT.qs("cat") || "", color: NT.qs("color") || "", max: +(NT.qs("max") || 400),
+    sale: NT.qs("sale") === "1", rating: NT.qs("rating") === "1", sort: NT.qs("sort") || "featured"
+  };
+
+  NT.$("#f-cat").innerHTML = '<label><input type="radio" name="cat" value=""> All</label>' + Object.keys(CATALOG.categories).map(function (c) {
+    return '<label><input type="radio" name="cat" value="' + c + '"> ' + CATALOG.categories[c].label + ' <span class="muted small">(' + CATALOG.byCategory(c).length + ')</span></label>';
+  }).join("");
+  NT.$("#f-color").innerHTML = Object.keys(CATALOG.colorHex).map(function (c) {
+    return '<button class="swatch" title="' + c + '" data-color="' + c + '" style="background:' + CATALOG.colorHex[c] + '"></button>';
+  }).join("");
+
+  function syncControls() {
+    NT.$$('input[name=cat]').forEach(function (r) { r.checked = r.value === state.cat; });
+    NT.$("#f-price").value = state.max; NT.$("#price-out").textContent = NT.money(state.max);
+    NT.$$(".swatch").forEach(function (s) { s.classList.toggle("on", s.dataset.color === state.color); });
+    NT.$("#f-sale").checked = state.sale; NT.$("#f-rating").checked = state.rating; NT.$("#sort").value = state.sort;
+    var title = state.cat ? CATALOG.categories[state.cat].label : (state.sale ? "Sale" : "All products");
+    NT.$("#plp-title").textContent = title; NT.$("#crumb").textContent = title;
+    document.title = title + " — Nordtrail";
+  }
+  function writeUrl() {
+    var p = new URLSearchParams();
+    if (state.cat) p.set("cat", state.cat); if (state.color) p.set("color", state.color);
+    if (state.max < 400) p.set("max", state.max); if (state.sale) p.set("sale", "1");
+    if (state.rating) p.set("rating", "1"); if (state.sort !== "featured") p.set("sort", state.sort);
+    history.replaceState(null, "", "shop.html" + (p.toString() ? "?" + p : ""));
+  }
+  function results() {
+    var r = CATALOG.products.filter(function (p) {
+      return (!state.cat || p.category === state.cat) && (!state.color || p.colors.indexOf(state.color) > -1) &&
+        p.price <= state.max && (!state.sale || p.compareAt) && (!state.rating || p.rating >= 4.5);
+    });
+    var s = { price_asc: function (a, b) { return a.price - b.price; }, price_desc: function (a, b) { return b.price - a.price; }, rating: function (a, b) { return b.rating - a.rating; }, reviews: function (a, b) { return b.reviews - a.reviews; } }[state.sort];
+    return s ? r.sort(s) : r;
+  }
+  function listName() { return "PLP - " + (state.cat ? CATALOG.categories[state.cat].label : state.sale ? "Sale" : "All"); }
+  function render(trackList) {
+    var r = results(), vis = r.slice(0, shown);
+    NT.$("#plp-grid").innerHTML = vis.map(function (p, i) { return NT.productCard(p, listName(), i); }).join("");
+    NT.$("#result-count").textContent = r.length + " products";
+    NT.$("#no-results").classList.toggle("hidden", r.length > 0);
+    NT.$("#load-more").classList.toggle("hidden", shown >= r.length);
+    if (r.length === 0) NT.dl("plp_no_results", { filters: JSON.stringify(state) });
+    if (trackList && vis.length) NT.trackListView(listName(), vis);
+  }
+  function changed(kind, value) {
+    shown = PAGE; syncControls(); writeUrl(); render(true);
+    NT.dl("filter_apply", { filter_type: kind, filter_value: String(value), result_count: results().length });
+  }
+
+  document.addEventListener("change", function (e) {
+    if (e.target.name === "cat") { state.cat = e.target.value; changed("category", state.cat || "all"); }
+    if (e.target.id === "f-sale") { state.sale = e.target.checked; changed("sale", state.sale); }
+    if (e.target.id === "f-rating") { state.rating = e.target.checked; changed("rating", state.rating); }
+    if (e.target.id === "f-price") { state.max = +e.target.value; changed("max_price", state.max); }
+    if (e.target.id === "sort") { state.sort = e.target.value; shown = PAGE; writeUrl(); render(true); NT.dl("sort_change", { sort_by: state.sort }); }
+  });
+  NT.$("#f-price").addEventListener("input", function () { NT.$("#price-out").textContent = NT.money(this.value); });
+  NT.$("#f-color").addEventListener("click", function (e) { var s = e.target.closest(".swatch"); if (!s) return; state.color = state.color === s.dataset.color ? "" : s.dataset.color; changed("color", state.color || "none"); });
+  function clearAll() { state = { cat: "", color: "", max: 400, sale: false, rating: false, sort: "featured" }; changed("clear_all", "all"); }
+  NT.$("#clear-filters").onclick = clearAll; NT.$("#nr-clear").onclick = clearAll;
+  NT.$("#load-more").onclick = function () {
+    var before = shown; shown += PAGE; render(false);
+    var added = results().slice(before, shown);
+    NT.dl("load_more", { page: Math.ceil(shown / PAGE), items_loaded: added.length });
+    if (added.length) NT.trackListView(listName(), added);
+  };
+  function setView(list) {
+    NT.$("#plp-grid").classList.toggle("list-view", list); NT.$("#plp-grid").classList.toggle("grid-3", !list);
+    NT.$("#view-list").setAttribute("aria-pressed", list); NT.$("#view-grid").setAttribute("aria-pressed", !list);
+  }
+  NT.$("#view-grid").onclick = function () { setView(false); NT.dl("view_toggle", { view: "grid" }); };
+  NT.$("#view-list").onclick = function () { setView(true); NT.dl("view_toggle", { view: "list" }); };
+
+  syncControls(); render(true);
+};
+</script>
+</body>
+</html>

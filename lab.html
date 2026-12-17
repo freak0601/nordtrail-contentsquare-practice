@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en" data-page-type="lab">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab Guide — Contentsquare practice</title>
+<script src="assets/js/cs-loader.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main class="container section">
+  <h1>🧪 Contentsquare Lab Guide</h1>
+  <p class="muted">Work through these in order. Tick each one when you've <b>verified it inside Contentsquare</b>, not just in the browser. Progress is saved in this browser.</p>
+
+  <div class="grid grid-3">
+    <div class="card"><h3>Status</h3><div id="status" class="small"></div></div>
+    <div class="card"><h3>Answer key</h3>
+      <p class="small muted">Loads <code>cs-solutions.js</code> before the tag, so you can see a working implementation. Keep it OFF while you practise.</p>
+      <div class="row"><label class="switch"><input type="checkbox" id="sol-toggle"><span></span></label><b id="sol-label"></b></div>
+      <p class="small muted">Reloads the page when you change it.</p>
+    </div>
+    <div class="card"><h3>Reset</h3>
+      <div class="row">
+        <button class="btn sm ghost" id="reset-consent-btn">Reset consent</button>
+        <button class="btn sm ghost" id="reset-tx">Forget sent orders</button>
+        <button class="btn sm ghost" id="reset-ab">Re-roll A/B variant</button>
+        <button class="btn sm danger" id="reset-all">Wipe all site data</button>
+      </div>
+      <p class="small muted" style="margin-top:8px">Progress: <b id="progress"></b></p>
+    </div>
+  </div>
+
+  <div class="alert info small" style="margin-top:20px">
+    <b>Before you start:</b> the Contentsquare Free plan gives you a 15-day Growth trial that <u>starts when the tag is installed</u> — get the site hosted and read Module 0 first, so you don't burn trial days on setup.
+    Some exercises (Error Analysis, Revenue/Merchandising, Product Analytics) depend on modules your plan may not include; the commands still run, but the reports may be missing. Check your plan in the console.
+  </div>
+
+  <div id="modules"></div>
+
+  <h2 style="margin-top:40px" id="dictionary">dataLayer event dictionary</h2>
+  <p class="muted small">Everything the site pushes. Open the ⚡ Inspector (bottom-left) on any page to watch them live.</p>
+  <table class="t" id="dict"></table>
+</main>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+var MODULES = [
+ { id: "setup", title: "Module 0 · Setup & tag installation", ex: [
+  { id: "0.1", t: "Create the project", where: "Contentsquare console", task: "Sign up (Free plan), create a project, and add the domain where you'll host this site. Copy the tag ID from the tracking-code screen.", verify: "You have a tag URL like //t.contentsquare.net/uxa/XXXX.js." },
+  { id: "0.2", t: "Host the site", where: "Netlify Drop / GitHub Pages / Vercel", task: "Upload this folder. Use an HTTPS URL on the domain you registered in the project. Don't practise on localhost or file:// — you want real collection.", verify: "index.html loads on your public URL with no console errors." },
+  { id: "0.3", t: "Install the main tag", where: "assets/js/cs-loader.js", task: "Paste your tag ID into TAG_ID, redeploy, open the site and click <b>Accept all</b> on the cookie banner.", verify: "Inspector → Status shows <code>tag-loaded</code>. Network tab shows requests to contentsquare.net hosts. The Contentsquare Tracking Setup Assistant (Chrome extension) detects the tag.", hint: "window._uxa = window._uxa || [];\nif (typeof CS_CONF === 'undefined') {\n  var mt = document.createElement('script');\n  mt.async = true;\n  mt.src = '//t.contentsquare.net/uxa/YOUR_TAG_ID.js';\n  document.head.appendChild(mt);\n}" },
+  { id: "0.4", t: "(Alt) Install through GTM", where: "cs-loader.js → GTM_ID", task: "Clear TAG_ID, set GTM_ID, and deploy the tag with the Contentsquare GTM template instead. Fire it on the consent_update (granted) event and on page_view when consent = granted.", verify: "Same checks as 0.3, plus GTM Preview shows the tag firing exactly once per page." }
+ ]},
+ { id: "pv", title: "Module 1 · Pageviews: natural, artificial, SPA", ex: [
+  { id: "1.1", t: "Checkout steps live in the hash", where: "checkout.html", task: "All five steps are one URL with #contact, #shipping… Send the natural pageview with the hash turned into a query (?__step) and send an artificial pageview on each later step (dataLayer: virtual_page_view).", verify: "In Session Replay the page list shows /checkout.html?__shipping, ?__payment etc. A funnel can use each step.", hint: "// before the tag loads\n_uxa.push(['setPath', location.pathname + location.hash.replace('#','?__'), {lifespan:'onNextPageviewOnly'}]);\n// on each later step\n_uxa.push(['trackPageview', location.pathname + location.hash.replace('#','?__')]);" },
+  { id: "1.2", t: "Single-page app", where: "app.html", task: "Views change with pushState (?view=orders). Send an artificial pageview per view, but NOT for route_change_type = initial_load (the natural pageview already covers it). Test back/forward too.", verify: "One session shows dashboard → orders → order → settings as separate pageviews, with no duplicate dashboard at the start." },
+  { id: "1.3", t: "Modals and pop-ins", where: "blog.html (pop-in at 60% scroll), quick view on any product card, NPS on confirmation", task: "Decide which modals deserve an artificial pageview. For those, send one on modal_open and send the base URL again on modal_close so later clicks aren't attributed to the modal.", verify: "Zoning on the pop-in works as its own page. Explain to yourself what this does to pageview counts and bounce — that trade-off is an interview question." },
+  { id: "1.4", t: "Steps with NO URL change", where: "forms.html → survey", task: "The survey changes steps without touching the URL. Choose between artificial pageviews, page events and custom vars to tell steps apart, and justify the choice.", verify: "You can build a segment of 'sessions that reached survey step 3'." },
+  { id: "1.5", t: "Filtered listing URLs", where: "shop.html (filters rewrite ?cat=&color=&sort=)", task: "Plan how filtered URLs should map: one 'PLP' page group or one per category? Implement it in the console mapping (not the tag).", verify: "Zoning on PLP aggregates all filter combinations you intended to group." }
+ ]},
+ { id: "map", title: "Module 2 · Mapping, zoning & heatmaps (console work)", ex: [
+  { id: "2.1", t: "Build the site mapping", where: "Contentsquare console", task: "Create page groups: Home, PLP, PDP, Search, Cart, Checkout steps, Confirmation, Account, Journal, Forms, Hub views, Bug Lab, 404. Use URL rules plus the page_type custom var.", verify: "No significant traffic falls into 'unmapped'." },
+  { id: "2.2", t: "Zone the home and PDP", where: "index.html, product.html", task: "Zone the hero, carousel, tiles, best-seller rail, FAQ; on PDP the gallery, colour/size chips, Add to cart, sticky ATC, tabs, delivery checker.", verify: "Click rate, attractiveness and conversion per zone are populated after a few sessions of your own clicking." },
+  { id: "2.3", t: "Compare the A/B hero", where: "index.html (variant in localStorage nt_ab_hero)", task: "Use the A/B custom var or dynamic var to compare zoning for variant A vs B. Re-roll your variant on this page and browse again.", verify: "Zoning comparison mode shows both variants side by side." },
+  { id: "2.4", t: "Dynamic and late content", where: "home carousel, mini-cart drawer, blog lazy blocks", task: "Find out how heatmaps and zoning treat content that's hidden, animated or loaded late. Which elements show no data, and why?", verify: "You can explain each gap (hidden state, APV, lazy load)." }
+ ]},
+ { id: "cv", title: "Module 3 · Custom variables", ex: [
+  { id: "3.1", t: "Plan your index table first", where: "on paper", task: "Indexes 1–20 are a shared, finite resource. Write the plan: 1 page_type (page), 2 login_status (visit), 3 user_tier (visit), 4 ab_hero_variant (visit), 5 cart_state (page). Never reuse an index for something else.", verify: "Plan is written down before you push anything." },
+  { id: "3.2", t: "Send them before the tag", where: "every page", task: "Push the custom vars before the tag loads so they ride on the first pageview.", verify: "Session Replay → session details show the values; you can segment by login_status.", hint: "_uxa.push(['setCustomVariable', 1, 'page_type', document.documentElement.dataset.pageType, 'page']);\n_uxa.push(['setCustomVariable', 2, 'login_status', isLoggedIn ? 'logged_in' : 'guest', 'visit']);" },
+  { id: "3.3", t: "Update on login without reload", where: "account.html (demo@nordtrail.test / trail123)", task: "On the login event, update login_status and user_tier. Work out WHEN the new value is actually recorded (hint: it needs a subsequent pageview).", verify: "A session that logs in mid-way can be segmented correctly from the next pageview onward." }
+ ]},
+ { id: "dv", title: "Module 4 · Dynamic variables", ex: [
+  { id: "4.1", t: "Search term and result count", where: "search.html (try 'tent', 'jaket', 'xyz')", task: "Send the term and the number of results on the search event.", verify: "Segment 'sessions with search_results = 0' and watch them in replay.", hint: "_uxa.push(['trackDynamicVariable', {key: 'search_term', value: term}]);\n_uxa.push(['trackDynamicVariable', {key: 'search_results', value: count}]);" },
+  { id: "4.2", t: "Experiment variant", where: "index.html → experiment_impression", task: "Send key AB_EXP-HERO-01 with the variant.", verify: "Filter sessions by variant." },
+  { id: "4.3", t: "Payment method", where: "checkout.html → payment step", task: "Send the chosen payment method.", verify: "Compare conversion by payment method." }
+ ]},
+ { id: "pe", title: "Module 5 · Page events", ex: [
+  { id: "5.1", t: "Map key interactions to page events", where: "all pages", task: "Add to cart, filter use, PDP tab change, form start/lead, video play/complete, downloads, outbound clicks, promo code result. Keep names low-cardinality ('PLP filter - color', not 'PLP filter - Forest').", verify: "Events appear in the session timeline in replay and as segment conditions." },
+  { id: "5.2", t: "User identifier (safely)", where: "account.html", task: "On login send the internal user ID (U-10023) as a user identifier page event. Never an email or phone.", verify: "You can find your own sessions by that identifier.", hint: "_uxa.push(['trackPageEvent', '@user-identifier@' + userId]);" }
+ ]},
+ { id: "ec", title: "Module 6 · Ecommerce", ex: [
+  { id: "6.1", t: "Add to cart", where: "PLP, PDP, quick view, cart +/−", task: "Send ec:cart:add with merchant and SKU on every add_to_cart.", verify: "Cart adds show up against the sessions/pages where they happened." },
+  { id: "6.2", t: "Transaction", where: "checkout → confirmation.html (card 4242 4242 4242 4242)", task: "Create, add items, send. Revenue as a 2-decimal value, currency as an ISO code, ID ≤ 40 chars.", verify: "Revenue and conversion rate appear on your mapping; numbers match the order total on screen.", hint: "_uxa.push(['ec:transaction:create', {id: orderId, revenue: '123.45', currency: 'USD'}]);\n_uxa.push(['ec:transaction:items:add', {id: orderId, name, price, quantity, sku, category, merchant}]);\n_uxa.push(['ec:transaction:send']);" },
+  { id: "6.3", t: "Don't double count on reload", where: "confirmation.html", task: "The page pushes purchase on EVERY load. Reload it 3 times. Make sure Contentsquare still gets one transaction per order ID.", verify: "Inspector shows 3 purchase dataLayer pushes but only one ec:transaction:send." },
+  { id: "6.4", t: "Declined payment path", where: "checkout (card 4000 0000 0000 0002)", task: "Make the decline visible in Contentsquare (custom error and/or page event) so you can build a 'payment failed' segment.", verify: "You can watch the replay of the decline and see the error." }
+ ]},
+ { id: "err", title: "Module 7 · Errors", ex: [
+  { id: "7.1", t: "JavaScript errors", where: "bug-lab.html §3", task: "Trigger TypeError, ReferenceError, unhandled rejection and console.error.", verify: "Find which ones Error Analysis captured, and how they link to replays. Is console.error there?" },
+  { id: "7.2", t: "API errors", where: "bug-lab.html §4, product delivery checker, forms simulated 500", task: "Trigger GET/POST/XHR 404s and the external 500.", verify: "Each appears with method, URL and status. Note which ones you could act on." },
+  { id: "7.3", t: "Custom (business) errors", where: "form_error and ui_error events everywhere", task: "Map them to trackError with up to 5 category pairs (keys/values ≤ 30 chars).", verify: "Filter errors by type = form_validation vs payment vs promo.", hint: "_uxa.push(['trackError', 'Promo code invalid', {type: 'promo', component: 'promo_form', page: 'cart'}]);" },
+  { id: "7.4", t: "PII in API URLs", where: "bug-lab.html §4 'PII in URL'", task: "Mask the email in /api/users/&lt;email&gt;/orders before it's collected.", verify: "The error URL shows CS_ANONYMIZED_… instead of the email.", hint: "_uxa.push(['networkRequest:maskUrls', ['api/users/:user_email/orders']]);" }
+ ]},
+ { id: "consent", title: "Module 8 · Privacy & consent", ex: [
+  { id: "8.1", t: "Consent gating", where: "any page (Reset consent above)", task: "With REQUIRE_CONSENT = true, confirm nothing from Contentsquare loads before Accept. Decline and confirm it never loads.", verify: "Network tab: zero contentsquare.net requests before consent." },
+  { id: "8.2", t: "Consent withdrawal", where: "footer → Change cookie consent → Decline", task: "When a visitor who had accepted declines, stop collection for them.", verify: "After optout, no new collection requests are sent.", hint: "_uxa.push(['optout']);" },
+  { id: "8.3", t: "Mask personal data in replay", where: "checkout, account, forms, footer newsletter (all fields with class pii / sensitive)", task: "Fill the checkout with fake data, then watch the replay. Mask what leaked — with setPIISelectors (before the tag) or data-cs-mask attributes.", verify: "Replay shows asterisks for name/email/address/card; before/after replays prove it.", hint: "_uxa.push(['setPIISelectors', {PIISelectors: ['.pii, .sensitive']}]);\n// or in HTML: <input data-cs-mask>" },
+  { id: "8.4", t: "Exclude a page from replay", where: "account.html", task: "Keep the account area out of Session Replay entirely.", verify: "Sessions that visit account.html have no replay for that page.", hint: "_uxa.push(['excludeURLforReplay', '/account\\\\.html']);" }
+ ]},
+ { id: "replay", title: "Module 9 · Replay, frustration & forms", ex: [
+  { id: "9.1", t: "Frustration signals", where: "bug-lab.html §1, §2, §8, §10, §11", task: "Rage-click, dead-click, hit the stuck spinner, the tiny targets and the hidden CTA (try on a phone too).", verify: "Find those sessions using frustration filters only, without knowing the time." },
+  { id: "9.2", t: "Form analysis", where: "forms.html, checkout.html, bug-lab §9", task: "Make the form fail repeatedly, hesitate on the long country list, abandon it, and refill the wiping form.", verify: "Field-level drop-off, hesitation time and refill rate show the problem fields." },
+  { id: "9.3", t: "Speed & Web Vitals", where: "bug-lab.html §6", task: "Freeze the main thread, inject the layout shift, bloat the DOM.", verify: "Find the effect in speed/Web Vitals reporting for the Bug Lab page group." }
+ ]},
+ { id: "embed", title: "Module 10 · Iframes, shadow DOM & embeds", ex: [
+  { id: "10.1", t: "Same-origin iframe", where: "blog.html §7 (iframe-widget.html)", task: "The tag also loads inside the iframe. Check what replay and zoning show for the widget, and what extra setup iframes need.", verify: "You can explain what's visible inside the frame and what isn't." },
+  { id: "10.2", t: "Cross-origin iframe", where: "blog.html §4 (OpenStreetMap)", task: "Interact with the map, then look at replay and heatmaps.", verify: "You can explain why it's a black box." },
+  { id: "10.3", t: "Shadow DOM", where: "blog.html §7 poll", task: "Vote in the poll. Check replay fidelity and whether zoning can target the buttons.", verify: "Note what's supported for your tag version." }
+ ]},
+ { id: "pa", title: "Module 11 · Product Analytics (only if your plan has it)", ex: [
+  { id: "11.1", t: "Event tracking with properties", where: "cs-solutions.js → ENABLE_PRODUCT_ANALYTICS", task: "Send key events with trackEvent {name, properties} and identify the user on login.", verify: "Events and properties are queryable in Product Analytics.", hint: "_uxa.push(['trackEvent', {name: 'add_to_cart', properties: {item_id: 'NT-JK-001', value: 189}}]);\n_uxa.push(['identify', 'U-10023']);" }
+ ]},
+ { id: "qa", title: "Module 12 · Job-ready: rebuild & QA", ex: [
+  { id: "12.1", t: "Rebuild everything in GTM", where: "your GTM container", task: "Turn the answer key off and rebuild modules 1–8 in GTM: dataLayer variables, custom-event triggers, Contentsquare templates or Custom HTML. Respect consent.", verify: "Inspector shows the same _uxa commands as the answer key." },
+  { id: "12.2", t: "Write a QA checklist", where: "your notes", task: "For each command: page, trigger, expected payload, how you verified (Inspector, Tracking Setup Assistant, Network, console report).", verify: "Someone else could QA the implementation from your checklist alone." },
+  { id: "12.3", t: "Answer a real question", where: "Contentsquare console", task: "After 20+ of your own sessions, answer: 'Why do people abandon checkout?' using zoning, journeys, errors and replays together.", verify: "A one-page insight with evidence — the thing employers actually pay for." }
+ ]}
+];
+
+var DICT = [
+ ["page_view", "every page", "page_type, page_path, login_status, user_id, cart_value, ab_hero_variant, consent"],
+ ["virtual_page_view", "checkout steps, app.html views", "virtual_path, virtual_title, checkout_step / spa_view, route_change_type"],
+ ["view_item_list / select_item", "home, shop, search, PDP recs, hub wishlist", "ecommerce.item_list_name, items[]"],
+ ["view_item", "product.html, quick view", "ecommerce.items[], view_type"],
+ ["add_to_cart / remove_from_cart", "cards, PDP, cart", "ecommerce.value, items[]"],
+ ["view_cart / begin_checkout", "cart.html", "ecommerce.value, coupon, items[]"],
+ ["add_shipping_info / add_payment_info", "checkout.html", "ecommerce.shipping_tier / payment_type"],
+ ["purchase", "confirmation.html (every load!)", "ecommerce.transaction_id, value, tax, shipping, currency, items[], page_load_type"],
+ ["payment_failed", "checkout.html", "reason"],
+ ["view_promotion / select_promotion", "home carousel", "ecommerce.promotion_id, promotion_name, creative_slot"],
+ ["experiment_impression", "index.html", "experiment_id, variant"],
+ ["search / search_suggestion_click", "header search, search.html", "search_term, search_results"],
+ ["filter_apply / sort_change / load_more / view_toggle / plp_no_results", "shop.html", "filter_type, filter_value, result_count, sort_by"],
+ ["variant_select / gallery_interaction / tab_change / delivery_check", "product.html", "variant_type, variant_value, tab_name"],
+ ["form_start / form_error / form_submit_error / generate_lead / form_abandon", "forms, checkout, account, review, iframe", "form_id, field, error_message"],
+ ["ui_error", "cart promo, delivery, payment, login, bug lab", "error_type, error_message, component"],
+ ["js_error / asset_error", "anywhere", "error_message, error_source"],
+ ["login / login_failed / sign_up / logout / membership_upgrade", "account.html", "method, user_id, user_tier"],
+ ["consent_banner_view / consent_update", "every page", "consent_analytics, previous"],
+ ["modal_open / modal_close / mini_cart_open", "everywhere", "modal_id, modal_name"],
+ ["video_play / video_pause / video_progress / video_seek / video_complete", "product.html, blog.html", "video_title, video_percent"],
+ ["file_download / outbound_click / share / text_copy", "everywhere / blog", "file_name, link_url, method"],
+ ["scroll_depth / content_view / content_section_view / toc_click", "all / blog", "percent_scrolled, section_id"],
+ ["newsletter_signup / survey_step_view / survey_submit / poll_vote", "footer, blog, forms, confirmation", "location, survey_id, step, score"],
+ ["table_sort / table_filter / infinite_scroll_load / setting_toggle / settings_save / support_ticket_submit", "app.html", "table, sort_by, setting"],
+ ["page_not_found", "404.html", "requested_path, referrer"],
+ ["rage_click_detected / lab_trigger / visibility_change / user_idle / hover_reveal", "bug-lab.html", "lab, element, state"],
+ ["ui_click", "anything with data-track", "click_name, click_text"]
+];
+
+window.pageInit = function () {
+  var done = NT.ls("nt_lab_done") || {}, total = 0;
+  NT.$("#modules").innerHTML = MODULES.map(function (m) {
+    return '<h2 style="margin-top:36px" id="' + m.id + '">' + m.title + '</h2>' + m.ex.map(function (e) {
+      total++;
+      return '<div class="card ex ' + (done[e.id] ? "done" : "") + '" style="margin-bottom:12px" data-ex="' + e.id + '">' +
+        '<h3><label><input type="checkbox" ' + (done[e.id] ? "checked" : "") + ' data-done="' + e.id + '"> ' + e.id + ' · ' + e.t + '</label></h3>' +
+        '<p class="where muted">📍 ' + e.where + '</p><p>' + e.task + '</p><p class="small"><b>✅ Verify:</b> ' + e.verify + '</p>' +
+        (e.hint ? '<details><summary>Hint (code)</summary><pre class="code"><code>' + NT.esc(e.hint) + '</code></pre></details>' : '') + '</div>';
+    }).join("");
+  }).join("");
+  function progress() { var n = Object.keys(done).filter(function (k) { return done[k]; }).length; NT.$("#progress").textContent = n + " / " + total + " exercises"; }
+  NT.$("#modules").addEventListener("change", function (e) {
+    var id = e.target.dataset.done; if (!id) return;
+    done[id] = e.target.checked; NT.ls("nt_lab_done", done);
+    e.target.closest(".ex").classList.toggle("done", e.target.checked); progress();
+    NT.dl("lab_exercise_toggle", { exercise_id: id, done: e.target.checked });
+  });
+  progress();
+
+  NT.$("#dict").innerHTML = "<tr><th>Event(s)</th><th>Where</th><th>Key parameters</th></tr>" + DICT.map(function (r) { return "<tr><td><code>" + r[0].split(" / ").join("</code> <code>") + "</code></td><td class='small'>" + r[1] + "</td><td class='small'>" + r[2] + "</td></tr>"; }).join("");
+
+  function status() {
+    var cfg = window.CS_PRACTICE, s = (function () { try { return localStorage.getItem("cs_solutions"); } catch (e) { return null; } })();
+    var on = s ? s === "on" : cfg.SOLUTIONS_DEFAULT;
+    NT.$("#sol-toggle").checked = on; NT.$("#sol-label").textContent = on ? "ON" : "OFF";
+    var c = NT.context().consent;
+    NT.$("#status").innerHTML = "Tag ID: <b>" + (cfg.TAG_ID || "not set") + "</b><br>GTM: <b>" + (cfg.GTM_ID || "not set") + "</b><br>Loader: <b>" + window.__csLoaderStatus + "</b><br>Consent: <b>" + c + "</b><br>A/B variant: <b>" + NT.abVariant + "</b><br>Logged in: <b>" + (NT.user.get() ? "yes" : "no") + "</b>";
+  }
+  status(); setTimeout(status, 1500);
+  NT.$("#sol-toggle").onchange = function () { try { localStorage.setItem("cs_solutions", this.checked ? "on" : "off"); } catch (e) {} location.reload(); };
+  NT.$("#reset-consent-btn").onclick = function () { try { localStorage.removeItem("nt_consent"); } catch (e) {} location.reload(); };
+  NT.$("#reset-tx").onclick = function () { try { localStorage.removeItem("cs_sent_tx"); } catch (e) {} NT.toast("Sent-transaction memory cleared"); };
+  NT.$("#reset-ab").onclick = function () { NT.ls("nt_ab_hero", null); NT.toast("Variant cleared — visit the home page to get a new one"); };
+  NT.$("#reset-all").onclick = function () { if (!confirm("Wipe cart, user, consent, lab progress and all practice data?")) return; try { localStorage.clear(); sessionStorage.clear(); } catch (e) {} location.reload(); };
+  if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+};
+</script>
+</body>
+</html>

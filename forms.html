@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en" data-page-type="forms">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact & group trips — Nordtrail</title>
+<script src="assets/js/cs-loader.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main class="container section">
+  <h1>Contact & group trip enquiry</h1>
+  <p class="muted">Every input type in one form — made for Form Analysis, hesitation, refills and error practice.</p>
+
+  <div class="grid grid-2" style="align-items:start">
+    <form id="enquiry" class="card" novalidate>
+      <h2>Group trip enquiry</h2>
+      <div class="grid grid-2">
+        <div class="field"><label for="fullname">Full name *</label><input id="fullname" name="fullname" class="pii" autocomplete="off"><div class="err"></div></div>
+        <div class="field"><label for="company">Company</label><input id="company" name="company"><div class="err"></div></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="field"><label for="f-email">Email *</label><input id="f-email" name="email" type="email" class="pii" autocomplete="off"><div class="err"></div></div>
+        <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" class="pii" autocomplete="off"><div class="err"></div></div>
+      </div>
+      <div class="field"><label for="country">Country * (long list — hesitation candidate)</label><select id="country" name="country"></select><div class="err"></div></div>
+      <div class="field"><label>Trip type *</label>
+        <div class="inline-choices"><label><input type="radio" name="trip" value="day"> Day hike</label><label><input type="radio" name="trip" value="weekend"> Weekend</label><label><input type="radio" name="trip" value="week"> Week-long</label><label><input type="radio" name="trip" value="custom"> Custom</label></div><div class="err"></div></div>
+      <div class="field"><label>Interests</label>
+        <div class="inline-choices"><label><input type="checkbox" name="interests" value="camping"> Camping</label><label><input type="checkbox" name="interests" value="climbing"> Climbing</label><label><input type="checkbox" name="interests" value="photography"> Photography</label><label><input type="checkbox" name="interests" value="wildlife"> Wildlife</label></div></div>
+      <div class="grid grid-2">
+        <div class="field"><label for="start">Preferred start date *</label><input id="start" name="start" type="date"><div class="err"></div></div>
+        <div class="field"><label for="size">Group size: <output id="size-out">6</output></label><input id="size" name="size" type="range" min="2" max="30" value="6"></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="field"><label for="budget">Budget per person (USD)</label><input id="budget" name="budget" type="number" min="0" step="50" placeholder="e.g. 500"><div class="err"></div></div>
+        <div class="field"><label for="time">Best time to call</label><input id="time" name="time" type="time"></div>
+      </div>
+      <div class="field"><label for="website">Website</label><input id="website" name="website" type="url" placeholder="https://"><div class="err"></div></div>
+      <div class="field"><label for="msg">Message * <span class="muted small" id="msg-count">0/500</span></label><textarea id="msg" name="message" rows="4" maxlength="500"></textarea><div class="err"></div></div>
+      <div class="field"><label for="file">Attach an itinerary (optional, max 2 MB)</label><input id="file" name="file" type="file" accept=".pdf,.doc,.docx,.jpg,.png"><div class="err"></div></div>
+      <div class="field"><label for="color">Pick a team colour</label><input id="color" name="color" type="color" value="#1f5c4a" style="height:42px;width:80px"></div>
+      <label class="small"><input type="checkbox" name="gdpr"> I agree to be contacted about this enquiry *</label><div class="err" id="gdpr-err"></div>
+      <hr style="border:none;border-top:1px dashed var(--line);margin:16px 0">
+      <label class="small"><input type="checkbox" id="sim-500"> Simulate a server error on submit (tests API error + error message)</label>
+      <div class="alert error hidden" id="enq-server-err"></div>
+      <div class="alert success hidden" id="enq-ok"></div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="enq-submit">Send enquiry</button><button type="reset" class="btn ghost">Reset</button></div>
+    </form>
+
+    <div>
+      <!-- Multi-step survey: steps change WITHOUT any URL change -->
+      <form id="survey" class="card" novalidate>
+        <h2>Quick survey <span class="muted small" id="sv-step">(1/3)</span></h2>
+        <p class="small muted">The URL never changes between steps. How would you tell the steps apart in Contentsquare?</p>
+        <div data-sv="1"><div class="field"><label>How often do you hike?</label><select name="freq"><option value="">Choose…</option><option>Weekly</option><option>Monthly</option><option>A few times a year</option><option>Never (yet)</option></select><div class="err"></div></div></div>
+        <div data-sv="2" class="hidden"><div class="field"><label>What stops you from hiking more?</label><div class="inline-choices"><label><input type="radio" name="barrier" value="time"> Time</label><label><input type="radio" name="barrier" value="gear"> Gear cost</label><label><input type="radio" name="barrier" value="company"> No one to go with</label><label><input type="radio" name="barrier" value="knowledge"> Don't know where</label></div><div class="err"></div></div></div>
+        <div data-sv="3" class="hidden"><div class="field"><label>Anything else?</label><textarea name="other" rows="3"></textarea></div></div>
+        <div class="row"><button type="button" class="btn ghost" id="sv-back">Back</button><button type="button" class="btn" id="sv-next">Next</button></div>
+        <div class="alert success hidden" id="sv-done">Thanks for completing the survey!</div>
+      </form>
+
+      <div class="card" style="margin-top:20px">
+        <h3>Callback request (inline validation on blur)</h3>
+        <form id="callback" novalidate>
+          <div class="field"><label>Phone (digits only, 10)</label><input name="phone" class="pii" inputmode="numeric"><div class="err"></div></div>
+          <button class="btn sm">Request callback</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+window.pageInit = function () {
+  var countries = ["Afghanistan","Albania","Algeria","Argentina","Australia","Austria","Bahrain","Bangladesh","Belgium","Brazil","Canada","Chile","China","Colombia","Croatia","Czechia","Denmark","Egypt","Estonia","Finland","France","Germany","Greece","Hungary","Iceland","India","Indonesia","Ireland","Israel","Italy","Japan","Jordan","Kenya","Kuwait","Latvia","Lebanon","Lithuania","Malaysia","Mexico","Morocco","Nepal","Netherlands","New Zealand","Nigeria","Norway","Oman","Pakistan","Peru","Philippines","Poland","Portugal","Qatar","Romania","Saudi Arabia","Singapore","Slovenia","South Africa","South Korea","Spain","Sri Lanka","Sweden","Switzerland","Thailand","Turkey","United Arab Emirates","United Kingdom","United States","Vietnam"];
+  NT.$("#country").innerHTML = '<option value="">Select country…</option>' + countries.map(function (c) { return "<option>" + c + "</option>"; }).join("");
+
+  var f = NT.$("#enquiry"), started = false, submitted = false;
+  NT.$("#size").oninput = function () { NT.$("#size-out").textContent = this.value; };
+  NT.$("#msg").oninput = function () { NT.$("#msg-count").textContent = this.value.length + "/500"; };
+  f.addEventListener("focusin", function (e) { if (!started && e.target.name) { started = true; NT.dl("form_start", { form_id: "enquiry", first_field: e.target.name }); } });
+
+  function setErr(el, msg) {
+    var fld = el.closest(".field") || el.parentElement; fld.classList.toggle("invalid", !!msg);
+    var er = fld.querySelector(".err"); if (er) er.textContent = msg || "";
+    if (msg) NT.dl("form_error", { form_id: "enquiry", field: el.name, error_message: msg });
+    return !msg;
+  }
+  var rules = {
+    fullname: function (v) { return v.trim().length >= 2 ? "" : "Enter your full name"; },
+    email: function (v) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim()) ? "" : "Enter a valid email"; },
+    phone: function (v) { return !v || v.replace(/\D/g, "").length >= 7 ? "" : "Phone looks too short"; },
+    country: function (v) { return v ? "" : "Select a country"; },
+    start: function (v) { return v && new Date(v) > new Date() ? "" : "Pick a future date"; },
+    budget: function (v) { return !v || +v >= 100 ? "" : "Minimum budget is $100"; },
+    website: function (v) { return !v || /^https?:\/\/\S+\.\S+/.test(v) ? "" : "Enter a full URL starting with http(s)://"; },
+    message: function (v) { return v.trim().length >= 20 ? "" : "Tell us a bit more (20+ characters)"; }
+  };
+  // validate on blur (inline) for text-like fields
+  f.addEventListener("focusout", function (e) { var r = rules[e.target.name]; if (r && e.target.value) setErr(e.target, r(e.target.value)); });
+  NT.$("#file").onchange = function () { var fl = this.files[0]; if (fl) { setErr(this, fl.size > 2e6 ? "File is larger than 2 MB" : ""); NT.dl("file_upload_select", { form_id: "enquiry", file_type: fl.name.split(".").pop(), file_size_kb: Math.round(fl.size / 1024) }); } };
+
+  f.onsubmit = function (e) {
+    e.preventDefault();
+    var ok = Object.keys(rules).map(function (k) { return setErr(f[k], rules[k](f[k].value)); }).every(Boolean);
+    var tripOk = !!f.querySelector("input[name=trip]:checked");
+    var tripFld = f.querySelector("input[name=trip]").closest(".field"); tripFld.querySelector(".err").textContent = tripOk ? "" : "Choose a trip type";
+    if (!tripOk) { ok = false; NT.dl("form_error", { form_id: "enquiry", field: "trip", error_message: "Choose a trip type" }); }
+    NT.$("#gdpr-err").textContent = f.gdpr.checked ? "" : "Consent is required"; if (!f.gdpr.checked) { ok = false; NT.dl("form_error", { form_id: "enquiry", field: "gdpr", error_message: "consent_required" }); }
+    if (!ok) { NT.toast("Please fix the errors", "error"); var first = f.querySelector(".invalid input,.invalid select,.invalid textarea"); if (first) first.focus(); return; }
+    var btn = NT.$("#enq-submit"); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Sending…';
+    NT.$("#enq-server-err").classList.add("hidden");
+    var sim = NT.$("#sim-500").checked;
+    // a real POST — on a static host this returns 404/405, which Contentsquare can record as an API error
+    fetch(sim ? "api/enquiry-will-fail" : "api/enquiry", { method: "POST", body: JSON.stringify({ trip: f.trip.value }) }).catch(function () {}).finally(function () {
+      setTimeout(function () {
+        btn.disabled = false; btn.textContent = "Send enquiry";
+        if (sim) {
+          var box = NT.$("#enq-server-err"); box.textContent = "Something went wrong on our side (error 500). Your enquiry was not sent."; box.classList.remove("hidden");
+          NT.dl("form_submit_error", { form_id: "enquiry", status: 500 });
+          NT.dl("ui_error", { error_type: "server", error_message: "Enquiry submit failed (500)", component: "enquiry_form" });
+          return;
+        }
+        submitted = true;
+        NT.dl("generate_lead", { form_id: "enquiry", trip_type: f.trip.value, group_size: +f.size.value, interests: NT.$$("input[name=interests]:checked").map(function (c) { return c.value; }).join("|") });
+        var okBox = NT.$("#enq-ok"); okBox.textContent = "Thanks! We'll reply within 2 working days. Reference " + NT.uid("ENQ-"); okBox.classList.remove("hidden");
+        f.reset(); started = false;
+      }, 900);
+    });
+  };
+  f.addEventListener("reset", function () { NT.dl("form_reset", { form_id: "enquiry" }); });
+  window.addEventListener("pagehide", function () { if (started && !submitted) NT.dl("form_abandon", { form_id: "enquiry" }); });
+
+  // survey (no URL change)
+  var step = 1, sv = NT.$("#survey");
+  function showSv() {
+    NT.$$("[data-sv]").forEach(function (d) { d.classList.toggle("hidden", +d.dataset.sv !== step); });
+    NT.$("#sv-step").textContent = "(" + step + "/3)"; NT.$("#sv-back").disabled = step === 1; NT.$("#sv-next").textContent = step === 3 ? "Finish" : "Next";
+    NT.dl("survey_step_view", { survey_id: "hiking-habits", step: step });
+  }
+  NT.$("#sv-back").onclick = function () { step--; showSv(); };
+  NT.$("#sv-next").onclick = function () {
+    if (step === 1 && !sv.freq.value) { var e1 = sv.freq.closest(".field"); e1.classList.add("invalid"); e1.querySelector(".err").textContent = "Pick one"; NT.dl("form_error", { form_id: "survey", field: "freq", error_message: "required" }); return; }
+    if (step === 2 && !sv.querySelector("input[name=barrier]:checked")) { sv.querySelector("[data-sv='2'] .err").textContent = "Pick one"; NT.dl("form_error", { form_id: "survey", field: "barrier", error_message: "required" }); return; }
+    if (step === 3) { NT.$("#sv-done").classList.remove("hidden"); NT.$$("[data-sv], #sv-back, #sv-next").forEach(function (x) { x.classList.add("hidden"); }); NT.dl("survey_submit", { survey_id: "hiking-habits", frequency: sv.freq.value, barrier: sv.barrier.value }); return; }
+    NT.$$("#survey .field").forEach(function (x) { x.classList.remove("invalid"); var er = x.querySelector(".err"); if (er) er.textContent = ""; });
+    step++; showSv();
+  };
+  showSv();
+
+  // callback form with on-blur validation
+  var cb = NT.$("#callback");
+  cb.phone.addEventListener("blur", function () { var ok = /^\d{10}$/.test(this.value); var fld = this.closest(".field"); fld.classList.toggle("invalid", !ok && !!this.value); fld.querySelector(".err").textContent = !ok && this.value ? "Exactly 10 digits, no spaces" : ""; if (!ok && this.value) NT.dl("form_error", { form_id: "callback", field: "phone", error_message: "invalid_phone" }); });
+  cb.onsubmit = function (e) { e.preventDefault(); if (!/^\d{10}$/.test(cb.phone.value)) { var fl = cb.phone.closest(".field"); fl.classList.add("invalid"); fl.querySelector(".err").textContent = cb.phone.value ? "Exactly 10 digits, no spaces" : "Required"; NT.dl("form_error", { form_id: "callback", field: "phone", error_message: cb.phone.value ? "invalid_phone" : "required" }); return; } NT.toast("We'll call you (not really)"); NT.dl("generate_lead", { form_id: "callback" }); cb.reset(); };
+};
+</script>
+</body>
+</html>

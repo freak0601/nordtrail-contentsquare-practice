@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en" data-page-type="bug-lab">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bug Lab — Nordtrail</title>
+<script src="assets/js/cs-loader.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main class="container section">
+  <h1>🐞 Bug Lab</h1>
+  <p class="muted">Every UX problem Contentsquare is built to catch, on demand. Trigger them, then find them in Session Replay, Error Analysis, frustration scoring and Speed/Web Vitals reports.</p>
+
+  <div class="grid grid-2">
+    <!-- 1 -->
+    <div class="card lab-card"><h3>1 · Rage clicks</h3>
+      <p class="small muted">Click this 5+ times quickly. It never responds.</p>
+      <button class="btn accent" id="rage-btn">Apply my discount</button>
+      <p class="small muted" style="margin-top:10px">Same idea, but a carousel arrow that looks active and isn't:</p>
+      <button class="btn ghost" id="broken-next">Next ›</button>
+    </div>
+    <!-- 2 -->
+    <div class="card lab-card"><h3>2 · Dead clicks</h3>
+      <p>Read our <span class="fake-link" id="dead-1">delivery terms</span> before ordering. (Looks like a link. Isn't.)</p>
+      <div class="looks-clickable" id="dead-2">🏔️ Explore the Summit collection</div>
+      <p class="small muted">Dashed box looks like a card link — no handler at all.</p>
+    </div>
+    <!-- 3 -->
+    <div class="card lab-card"><h3>3 · JavaScript errors</h3>
+      <div class="row">
+        <button class="btn sm" id="js-type">TypeError</button>
+        <button class="btn sm" id="js-ref">ReferenceError</button>
+        <button class="btn sm" id="js-promise">Unhandled rejection</button>
+        <button class="btn sm" id="js-console">console.error only</button>
+      </div>
+      <p class="small muted">Uncaught errors are what Error Analysis collects automatically. The last button is not an exception — check whether it shows up.</p>
+    </div>
+    <!-- 4 -->
+    <div class="card lab-card"><h3>4 · API / network errors</h3>
+      <div class="row">
+        <button class="btn sm" id="api-404">fetch GET → 404</button>
+        <button class="btn sm" id="api-post">fetch POST → 404/405</button>
+        <button class="btn sm" id="api-xhr">XHR GET → 404</button>
+        <button class="btn sm" id="api-500">External → 500</button>
+        <button class="btn sm" id="api-pii">404 with PII in URL</button>
+      </div>
+      <div class="small" id="api-out" style="margin-top:8px"></div>
+      <p class="small muted">"External → 500" calls httpbin.org; if that service is down you'll get a network error instead. "PII in URL" puts a fake email in the request path — practise <code>networkRequest:maskUrls</code>.</p>
+    </div>
+    <!-- 5 -->
+    <div class="card lab-card"><h3>5 · Custom (business) errors</h3>
+      <p class="small muted">Errors the user sees but the browser doesn't consider errors. Each pushes <code>ui_error</code> to the dataLayer — map it to <code>trackError</code>.</p>
+      <div class="row">
+        <button class="btn sm" data-uierr="stock">Out-of-stock at checkout</button>
+        <button class="btn sm" data-uierr="address">Address not deliverable</button>
+        <button class="btn sm" data-uierr="session">Session expired</button>
+      </div>
+      <div id="ui-err-box"></div>
+    </div>
+    <!-- 6 -->
+    <div class="card lab-card"><h3>6 · Performance & Web Vitals</h3>
+      <div class="row">
+        <button class="btn sm" id="long-task">Freeze 800 ms (bad INP)</button>
+        <button class="btn sm" id="cls">Inject banner (layout shift)</button>
+        <button class="btn sm" id="heavy-dom">Add 3,000 nodes</button>
+      </div>
+      <div id="perf-out" class="small" style="margin-top:8px"></div>
+      <div id="dom-dump" style="max-height:120px;overflow:auto;font-size:10px"></div>
+    </div>
+    <!-- 7 -->
+    <div class="card lab-card"><h3>7 · Broken assets & links</h3>
+      <img src="assets/img/does-not-exist.jpg" alt="Broken product image" style="width:120px;height:90px;background:#eee;border-radius:8px" id="broken-img">
+      <p><a href="old-collection.html" id="broken-link">Old collection page</a> → lands on the 404 page.</p>
+    </div>
+    <!-- 8 -->
+    <div class="card lab-card"><h3>8 · Stuck states</h3>
+      <button class="btn" id="spinner-btn">Load more reviews</button>
+      <div id="spin-out" style="margin-top:8px"></div>
+      <p class="small muted">The spinner never resolves. Users usually click again, then leave.</p>
+    </div>
+    <!-- 9 -->
+    <div class="card lab-card"><h3>9 · Form that wipes your input</h3>
+      <form id="wipe-form" novalidate>
+        <div class="field"><label>Name</label><input name="n" class="pii"></div>
+        <div class="field"><label>Email</label><input name="e" class="pii"></div>
+        <div class="field"><label>Coupon (must be 8 chars)</label><input name="c"></div>
+        <button class="btn sm">Submit</button>
+      </form>
+      <p class="small muted">On any error, every field is cleared — look for "refill" behaviour in Form Analysis.</p>
+    </div>
+    <!-- 10 -->
+    <div class="card lab-card"><h3>10 · Tiny tap targets & hover-only UI</h3>
+      <div class="row"><button style="padding:1px 3px;font-size:10px" id="tiny-1">x</button><button style="padding:1px 3px;font-size:10px" id="tiny-2">i</button><span class="small muted">← try these on a phone</span></div>
+      <div class="nav-item" style="position:relative;display:inline-block;margin-top:12px"><span class="badge" style="cursor:default">Hover me for shipping info</span><div class="mega" style="min-width:240px;display:none" id="hover-tip">Ships in 2–4 days. Only visible on hover — mobile users never see it.</div></div>
+    </div>
+    <!-- 11 -->
+    <div class="card lab-card"><h3>11 · Excessive scrolling / hidden CTA</h3>
+      <div style="height:160px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:10px" id="scroll-box">
+        <p>Terms you have to scroll through…</p><p style="height:500px" class="muted">(long text)</p><button class="btn sm" id="hidden-cta">I accept</button>
+      </div>
+    </div>
+    <!-- 12 -->
+    <div class="card lab-card"><h3>12 · Tab switching & idle</h3>
+      <p class="small muted">Switch to another browser tab and come back. A <code>visibility_change</code> event is pushed each time. Stay idle for 30 s to get <code>user_idle</code>.</p>
+      <div id="vis-out" class="small"></div>
+    </div>
+  </div>
+</main>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+window.pageInit = function () {
+  // 1 rage
+  var rc = 0, rt;
+  NT.$("#rage-btn").onclick = function () { rc++; clearTimeout(rt); rt = setTimeout(function () { if (rc >= 3) NT.dl("rage_click_detected", { element: "rage-btn", clicks: rc }); rc = 0; }, 1000); };
+  NT.$("#broken-next").onclick = function () { /* intentionally does nothing */ };
+  // 3 js errors (thrown async so they are truly uncaught)
+  NT.$("#js-type").onclick = function () { setTimeout(function () { var cart = null; cart.items.push("tent"); }); };
+  NT.$("#js-ref").onclick = function () { setTimeout(function () { calculateShipping(); }); };
+  NT.$("#js-promise").onclick = function () { Promise.reject(new Error("Inventory service timed out")); };
+  NT.$("#js-console").onclick = function () { console.error("Price mismatch between PDP and cart (logged, not thrown)"); NT.toast("console.error sent"); };
+  // 4 api errors
+  var out = NT.$("#api-out");
+  function show(label, p) { out.innerHTML = '<span class="spinner"></span> ' + label; p.then(function (s) { out.textContent = label + " → " + s; }, function (e) { out.textContent = label + " → network error (" + e.message + ")"; }); }
+  NT.$("#api-404").onclick = function () { show("GET api/products/NT-XX-999", fetch("api/products/NT-XX-999").then(function (r) { return r.status; })); NT.dl("lab_trigger", { lab: "api_get_404" }); };
+  NT.$("#api-post").onclick = function () { show("POST api/cart", fetch("api/cart", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sku: "NT-JK-001", qty: 1 }) }).then(function (r) { return r.status; })); NT.dl("lab_trigger", { lab: "api_post_error" }); };
+  NT.$("#api-xhr").onclick = function () { show("XHR api/stock", new Promise(function (res, rej) { var x = new XMLHttpRequest(); x.open("GET", "api/stock?sku=NT-BP-002"); x.onload = function () { res(x.status); }; x.onerror = function () { rej(new Error("xhr failed")); }; x.send(); })); NT.dl("lab_trigger", { lab: "api_xhr_404" }); };
+  NT.$("#api-500").onclick = function () { show("GET httpbin.org/status/500", fetch("https://httpbin.org/status/500").then(function (r) { return r.status; })); NT.dl("lab_trigger", { lab: "api_external_500" }); };
+  NT.$("#api-pii").onclick = function () { show("GET api/users/<email>/orders", fetch("api/users/dana.demo@nordtrail.test/orders").then(function (r) { return r.status; })); NT.dl("lab_trigger", { lab: "api_pii_in_url" }); };
+  // 5 custom errors
+  var msgs = { stock: "Sorry, Ridgeline Shell Jacket (M) just sold out.", address: "We can't deliver to this address.", session: "Your session expired. Please sign in again." };
+  NT.$$("[data-uierr]").forEach(function (b) { b.onclick = function () { var k = b.dataset.uierr; NT.$("#ui-err-box").innerHTML = '<div class="alert error">' + msgs[k] + '</div>'; NT.dl("ui_error", { error_type: k, error_message: msgs[k], component: "bug_lab" }); }; });
+  // 6 perf
+  NT.$("#long-task").onclick = function () { var t = performance.now(); while (performance.now() - t < 800) {} NT.$("#perf-out").textContent = "Main thread was blocked for 800 ms."; NT.dl("lab_trigger", { lab: "long_task" }); };
+  NT.$("#cls").onclick = function () { var b = document.createElement("div"); b.className = "alert info"; b.style.height = "120px"; b.textContent = "Surprise banner that pushed everything down (layout shift)."; NT.$("main").insertBefore(b, NT.$("main").firstChild); NT.dl("lab_trigger", { lab: "layout_shift" }); };
+  NT.$("#heavy-dom").onclick = function () { var frag = document.createDocumentFragment(); for (var i = 0; i < 3000; i++) { var s = document.createElement("span"); s.textContent = i + " "; frag.appendChild(s); } NT.$("#dom-dump").appendChild(frag); NT.dl("lab_trigger", { lab: "heavy_dom" }); };
+  // 7 broken image
+  NT.$("#broken-img").addEventListener("error", function () { NT.dl("asset_error", { asset_type: "image", asset_url: this.getAttribute("src") }); });
+  // 8 stuck spinner
+  NT.$("#spinner-btn").onclick = function () { NT.$("#spin-out").innerHTML = '<span class="spinner"></span> Loading reviews…'; NT.dl("lab_trigger", { lab: "stuck_spinner" }); };
+  // 9 wipe form
+  NT.$("#wipe-form").onsubmit = function (e) { e.preventDefault(); if (this.c.value.length !== 8) { this.reset(); NT.toast("Invalid coupon. Please start again.", "error"); NT.dl("form_error", { form_id: "wipe-form", field: "c", error_message: "invalid_coupon_all_fields_cleared" }); } else { NT.toast("Submitted"); NT.dl("form_submit", { form_id: "wipe-form" }); } };
+  // 10 hover-only tooltip
+  var tipHost = NT.$("#hover-tip").parentElement;
+  tipHost.addEventListener("mouseenter", function () { NT.$("#hover-tip").style.display = "block"; NT.dl("hover_reveal", { element: "shipping_tooltip" }); });
+  tipHost.addEventListener("mouseleave", function () { NT.$("#hover-tip").style.display = "none"; });
+  NT.$("#tiny-1").onclick = NT.$("#tiny-2").onclick = function () { NT.dl("ui_click", { click_name: "tiny_target_" + this.id }); };
+  // 11 hidden cta
+  NT.$("#hidden-cta").onclick = function () { NT.toast("Accepted"); NT.dl("ui_click", { click_name: "hidden_cta_accept" }); };
+  // 12 visibility + idle
+  document.addEventListener("visibilitychange", function () { NT.dl("visibility_change", { state: document.visibilityState }); NT.$("#vis-out").textContent = "Last: " + document.visibilityState + " at " + new Date().toLocaleTimeString(); });
+  var idle; function resetIdle() { clearTimeout(idle); idle = setTimeout(function () { NT.dl("user_idle", { seconds: 30 }); }, 30000); }
+  ["mousemove", "keydown", "scroll", "touchstart"].forEach(function (ev) { document.addEventListener(ev, resetIdle, { passive: true }); }); resetIdle();
+};
+</script>
+</body>
+</html>

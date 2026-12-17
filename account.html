@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en" data-page-type="account">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Account — Nordtrail</title>
+<script src="assets/js/cs-loader.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main class="container section">
+  <!-- LOGGED OUT -->
+  <div id="logged-out" class="grid grid-2">
+    <div class="card">
+      <h2>Sign in</h2>
+      <p class="small muted">Demo account: <code>demo@nordtrail.test</code> / <code>trail123</code>. Wrong password 3× locks the form for 30 s.</p>
+      <form id="login-form" novalidate>
+        <div class="field"><label>Email</label><input name="email" type="email" class="pii" autocomplete="off"><div class="err"></div></div>
+        <div class="field"><label>Password</label><input name="password" type="password" autocomplete="off"><div class="err"></div></div>
+        <label class="small"><input type="checkbox" name="remember"> Remember me</label>
+        <div class="alert error hidden" id="login-error"></div>
+        <div class="row" style="margin-top:10px"><button class="btn" id="login-btn">Sign in</button><button type="button" class="link-btn" id="forgot">Forgot password?</button></div>
+      </form>
+      <div class="row" style="margin-top:16px"><button class="btn ghost sm" id="sso-google">Continue with Google (fake)</button><button class="btn ghost sm" id="sso-apple">Continue with Apple (fake)</button></div>
+    </div>
+    <div class="card">
+      <h2>Create account</h2>
+      <form id="signup-form" novalidate>
+        <div class="grid grid-2">
+          <div class="field"><label>First name</label><input name="first" class="pii"><div class="err"></div></div>
+          <div class="field"><label>Last name</label><input name="last" class="pii"><div class="err"></div></div>
+        </div>
+        <div class="field"><label>Email</label><input name="email" type="email" class="pii" autocomplete="off"><div class="err"></div></div>
+        <div class="field"><label>Password</label><input name="password" type="password" autocomplete="new-password"><div class="strength"><i id="pw-bar"></i></div><div class="err"></div></div>
+        <div class="field"><label>Date of birth</label><input name="dob" type="date" class="pii"><div class="err"></div></div>
+        <label class="small"><input type="checkbox" name="terms"> I accept the terms</label><div class="err" id="su-terms-err"></div>
+        <button class="btn" style="margin-top:8px">Create account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- LOGGED IN -->
+  <div id="logged-in" class="hidden">
+    <div class="row" style="justify-content:space-between"><h1>Hi, <span id="hello"></span></h1><button class="btn ghost" id="logout">Sign out</button></div>
+    <div class="grid grid-3">
+      <div class="card"><h3>Profile</h3><p class="pii">Name: <span id="pf-name"></span></p><p class="pii">Email: <span id="pf-email"></span></p><p class="pii">Member ID: <span id="pf-id"></span></p><p>Tier: <span class="badge" id="pf-tier"></span></p></div>
+      <div class="card"><h3>Orders</h3><p class="muted">See and track orders in your hub.</p><a class="btn" href="app.html?view=orders">Open My Hub</a></div>
+      <div class="card"><h3>Loyalty</h3><p class="muted">Upgrade to Gold to get free express shipping.</p><button class="btn accent" id="upgrade">Upgrade to Gold</button></div>
+    </div>
+  </div>
+
+  <div class="modal" id="forgot-modal" role="dialog"><div class="box"><button class="close" data-close-modal="forgot-modal">✕</button>
+    <h3>Reset password</h3><form id="forgot-form" novalidate><div class="field"><label>Email</label><input name="email" class="pii"><div class="err"></div></div><button class="btn">Send reset link</button></form>
+  </div></div>
+</main>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+window.pageInit = function () {
+  var fails = 0, lockedUntil = 0;
+  function view() {
+    var u = NT.user.get();
+    NT.$("#logged-out").classList.toggle("hidden", !!u); NT.$("#logged-in").classList.toggle("hidden", !u);
+    if (u) {
+      NT.$("#hello").textContent = u.firstName; NT.$("#pf-name").textContent = u.firstName + " " + u.lastName;
+      NT.$("#pf-email").textContent = u.email; NT.$("#pf-id").textContent = u.id; NT.$("#pf-tier").textContent = u.tier;
+      NT.$("#upgrade").classList.toggle("hidden", u.tier === "Gold");
+    }
+    NT.$("#account-link").textContent = u ? "Hi, " + u.firstName : "Sign in";
+  }
+  function err(form, name, msg) {
+    var fld = form[name].closest(".field"); fld.classList.toggle("invalid", !!msg); fld.querySelector(".err").textContent = msg || "";
+    if (msg) NT.dl("form_error", { form_id: form.id, field: name, error_message: msg });
+    return !msg;
+  }
+  function loginAs(u, method) {
+    NT.user.login(u);
+    NT.dl("login", { method: method, user_id: u.id, user_tier: u.tier });
+    var next = NT.qs("next");
+    if (next && /^[a-z-]+\.html$/.test(next)) { location.href = next; return; }
+    view(); NT.toast("Signed in");
+  }
+
+  NT.$("#login-form").onsubmit = function (e) {
+    e.preventDefault(); var f = this, box = NT.$("#login-error");
+    if (Date.now() < lockedUntil) { box.textContent = "Too many attempts. Try again in " + Math.ceil((lockedUntil - Date.now()) / 1000) + "s."; box.classList.remove("hidden"); return; }
+    var ok = [err(f, "email", /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value.trim()) ? "" : "Enter a valid email"), err(f, "password", f.password.value ? "" : "Enter your password")].every(Boolean);
+    if (!ok) return;
+    var btn = NT.$("#login-btn"); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
+    setTimeout(function () {
+      btn.disabled = false; btn.textContent = "Sign in";
+      if (f.email.value.trim().toLowerCase() === "demo@nordtrail.test" && f.password.value === "trail123") {
+        fails = 0; box.classList.add("hidden");
+        loginAs({ id: "U-10023", firstName: "Dana", lastName: "Demo", email: "demo@nordtrail.test", tier: "Standard" }, "email");
+      } else {
+        fails++;
+        box.textContent = fails >= 3 ? "Account temporarily locked after 3 failed attempts." : "Email or password is incorrect.";
+        box.classList.remove("hidden");
+        if (fails >= 3) { lockedUntil = Date.now() + 30000; fails = 0; }
+        NT.dl("login_failed", { method: "email", attempt: fails || 3, reason: "bad_credentials" });
+        NT.dl("ui_error", { error_type: "auth", error_message: box.textContent, component: "login_form" });
+      }
+    }, 700);
+  };
+  NT.$("#sso-google").onclick = function () { loginAs({ id: "U-20456", firstName: "Gita", lastName: "Google", email: "gita@nordtrail.test", tier: "Gold" }, "google"); };
+  NT.$("#sso-apple").onclick = function () { NT.toast("Apple sign-in popup was blocked (simulated)", "error"); NT.dl("login_failed", { method: "apple", reason: "popup_blocked" }); };
+
+  var pw = NT.$("#signup-form").password;
+  pw.addEventListener("input", function () {
+    var v = pw.value, s = (v.length >= 8) + /[A-Z]/.test(v) + /\d/.test(v) + /[^\w]/.test(v);
+    var bar = NT.$("#pw-bar"); bar.style.width = (s * 25) + "%"; bar.style.background = s < 2 ? "var(--danger)" : s < 4 ? "var(--accent)" : "var(--ok)";
+  });
+  NT.$("#signup-form").addEventListener("focusin", function once() { NT.dl("form_start", { form_id: "signup-form" }); this.removeEventListener("focusin", once); });
+  NT.$("#signup-form").onsubmit = function (e) {
+    e.preventDefault(); var f = this;
+    var ok = [err(f, "first", f.first.value.trim() ? "" : "Required"), err(f, "last", f.last.value.trim() ? "" : "Required"),
+      err(f, "email", /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value.trim()) ? (f.email.value.trim().toLowerCase() === "demo@nordtrail.test" ? "An account with this email already exists" : "") : "Enter a valid email"),
+      err(f, "password", f.password.value.length >= 8 ? "" : "At least 8 characters"),
+      err(f, "dob", f.dob.value && new Date(f.dob.value) < new Date(Date.now() - 18 * 365.25 * 864e5) ? "" : "You must be 18 or older")].every(Boolean);
+    var t = NT.$("#su-terms-err"); t.textContent = f.terms.checked ? "" : "Please accept the terms"; if (!f.terms.checked) { ok = false; NT.dl("form_error", { form_id: "signup-form", field: "terms", error_message: "terms_not_accepted" }); }
+    if (!ok) return;
+    var u = { id: NT.uid("U-"), firstName: f.first.value.trim(), lastName: f.last.value.trim(), email: f.email.value.trim(), tier: "Standard" };
+    NT.dl("sign_up", { method: "email", user_id: u.id });
+    loginAs(u, "email_signup");
+  };
+  NT.$("#forgot").onclick = function () { NT.openModal("forgot-modal", "Forgot password"); };
+  NT.$("#forgot-form").onsubmit = function (e) {
+    e.preventDefault(); var f = this;
+    if (!err(f, "email", /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value.trim()) ? "" : "Enter a valid email")) return;
+    NT.closeModal("forgot-modal"); NT.toast("If that email exists, a link is on its way"); NT.dl("password_reset_request", {});
+  };
+  NT.$("#logout").onclick = function () { var u = NT.user.get(); NT.user.logout(); NT.dl("logout", { user_id: u && u.id }); view(); };
+  NT.$("#upgrade").onclick = function () { var u = NT.user.get(); u.tier = "Gold"; NT.user.login(u); NT.dl("membership_upgrade", { user_id: u.id, new_tier: "Gold" }); view(); NT.toast("Welcome to Gold!"); };
+  view();
+};
+</script>
+</body>
+</html>

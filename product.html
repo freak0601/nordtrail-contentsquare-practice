@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en" data-page-type="pdp">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product — Nordtrail</title>
+<script src="assets/js/cs-loader.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main class="container">
+  <nav class="small muted" style="margin-top:20px" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a id="crumb-cat" href="shop.html"></a> / <span id="crumb-name"></span></nav>
+
+  <div class="pdp" id="pdp">
+    <div>
+      <div class="gallery-main" id="gallery-main"><img id="main-img" alt=""></div>
+      <div class="thumbs" id="thumbs"></div>
+    </div>
+    <div>
+      <span class="badge" id="p-cat"></span>
+      <h1 id="p-name"></h1>
+      <div class="small"><span class="stars" id="p-stars"></span> <a href="#reviews" id="review-link"></a></div>
+      <p style="font-size:1.6rem;font-weight:800;margin:10px 0" id="p-price"></p>
+      <p class="muted small">SKU <span id="p-sku"></span> · Ships in 2–4 days</p>
+
+      <div class="opt-group"><b>Colour: <span id="color-label"></span></b><div class="chips" id="colors" style="margin-top:8px"></div></div>
+      <div class="opt-group"><b>Size</b> <button class="link-btn small" id="size-guide-btn">Size guide</button><div class="chips" id="sizes" style="margin-top:8px"></div><div class="err" id="size-err"></div></div>
+      <div class="opt-group row">
+        <div class="qty"><button id="qty-minus" aria-label="Decrease">−</button><input id="qty" value="1" inputmode="numeric" aria-label="Quantity"><button id="qty-plus" aria-label="Increase">+</button></div>
+        <button class="btn accent" id="atc" style="flex:1">Add to cart</button>
+        <button class="btn ghost" id="pdp-wish">♡</button>
+      </div>
+      <div class="alert info hidden" id="oos-msg">This size is out of stock. <button class="link-btn" id="notify-me">Notify me</button></div>
+
+      <!-- Delivery checker: postcode input + simulated API (errors on purpose) -->
+      <div class="card" style="margin-top:16px">
+        <b>Check delivery</b>
+        <form class="row" id="delivery-form" style="margin-top:8px">
+          <input name="zip" placeholder="ZIP / postcode" style="flex:1;padding:9px;border:1px solid var(--line);border-radius:8px">
+          <button class="btn sm">Check</button>
+        </form>
+        <div id="delivery-out" class="small" style="margin-top:8px"></div>
+        <p class="small muted">Try <code>10001</code> (ok), <code>99999</code> (service error), or letters (validation error).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABS: client-side, no reload — candidate for artificial pageviews / custom vars -->
+  <div class="tabs" role="tablist">
+    <button class="on" data-tab="desc" role="tab">Description</button>
+    <button data-tab="specs" role="tab">Specs</button>
+    <button data-tab="reviews" role="tab" id="reviews">Reviews</button>
+    <button data-tab="qa" role="tab">Q&amp;A</button>
+  </div>
+  <div class="tab-panel" data-panel="desc"><p id="p-desc"></p><video id="pdp-video" controls preload="metadata" width="560" style="max-width:100%;border-radius:12px" poster=""><source src="assets/media/trail-film.mp4" type="video/mp4"></video></div>
+  <div class="tab-panel hidden" data-panel="specs"><table class="t" id="specs"></table></div>
+  <div class="tab-panel hidden" data-panel="reviews"><div id="review-list"></div><button class="btn secondary" id="write-review">Write a review</button></div>
+  <div class="tab-panel hidden" data-panel="qa"><details><summary>Is it waterproof?</summary><p>Water-resistant to 10,000mm.</p></details><details><summary>Can I machine wash it?</summary><p>Yes, at 30°C.</p></details></div>
+
+  <section class="section">
+    <h2>You might also like</h2>
+    <div class="grid grid-4" id="recs"></div>
+  </section>
+
+  <div class="modal" id="size-guide" role="dialog"><div class="box"><button class="close" data-close-modal="size-guide">✕</button>
+    <h3>Size guide</h3><table class="t"><tr><th>Size</th><th>Chest (cm)</th><th>Waist (cm)</th></tr><tr><td>S</td><td>88–96</td><td>74–82</td></tr><tr><td>M</td><td>96–104</td><td>82–90</td></tr><tr><td>L</td><td>104–112</td><td>90–98</td></tr><tr><td>XL</td><td>112–120</td><td>98–106</td></tr></table>
+    <p class="small"><a href="downloads/size-guide.pdf" download>Download full guide (PDF)</a></p></div></div>
+
+  <div class="modal" id="review-modal" role="dialog"><div class="box"><button class="close" data-close-modal="review-modal">✕</button>
+    <h3>Write a review</h3>
+    <form id="review-form" novalidate>
+      <div class="field"><label>Rating</label><select name="rating"><option value="">Choose…</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select><div class="err"></div></div>
+      <div class="field"><label>Title</label><input name="title"><div class="err"></div></div>
+      <div class="field"><label>Review (min 20 characters)</label><textarea name="body" rows="4"></textarea><div class="err"></div></div>
+      <div class="field"><label>Display name</label><input name="name" class="pii"><div class="err"></div></div>
+      <button class="btn">Submit review</button>
+    </form></div></div>
+</main>
+
+<div class="sticky-atc" id="sticky-atc"><div><b id="s-name"></b> · <span id="s-price"></span></div><button class="btn accent sm" id="s-atc">Add to cart</button></div>
+
+<script src="assets/js/products.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+window.pageInit = function () {
+  var p = CATALOG.get(NT.qs("id")) || CATALOG.products[0];
+  var sel = { color: p.colors[0], size: p.sizes.length === 1 ? p.sizes[0] : null, img: 0 };
+  document.title = p.name + " — Nordtrail";
+
+  NT.$("#crumb-cat").textContent = CATALOG.categories[p.category].label; NT.$("#crumb-cat").href = "shop.html?cat=" + p.category;
+  NT.$("#crumb-name").textContent = p.name; NT.$("#p-cat").textContent = CATALOG.categories[p.category].label;
+  NT.$("#p-name").textContent = p.name; NT.$("#p-sku").textContent = p.sku;
+  NT.$("#p-stars").textContent = "★★★★★".slice(0, Math.round(p.rating)) + " " + p.rating;
+  NT.$("#review-link").textContent = p.reviews + " reviews";
+  NT.$("#p-price").innerHTML = NT.money(p.price) + (p.compareAt ? ' <s class="muted" style="font-size:1rem">' + NT.money(p.compareAt) + '</s>' : '');
+  NT.$("#p-desc").textContent = "The " + p.name + " is part of the Nordtrail " + CATALOG.categories[p.category].label.toLowerCase() + " range. Designed for multi-day trips, tested in wind and rain, and backed by a 2-year warranty.";
+  NT.$("#s-name").textContent = p.name; NT.$("#s-price").textContent = NT.money(p.price);
+  NT.$("#specs").innerHTML = [["Weight", (300 + p.price * 2) + " g"], ["Material", "Recycled nylon"], ["Colours", p.colors.join(", ")], ["Sizes", p.sizes.join(", ")], ["SKU", p.sku]].map(function (r) { return "<tr><th>" + r[0] + "</th><td>" + r[1] + "</td></tr>"; }).join("");
+
+  // view_item
+  NT.dl("view_item", { ecommerce: { currency: NT.CURRENCY, value: p.price, items: [CATALOG.toItem(p)] } });
+
+  // gallery
+  function gallery() {
+    NT.$("#main-img").src = p.images[sel.img];
+    NT.$("#thumbs").innerHTML = p.images.map(function (src, i) { return '<button class="' + (i === sel.img ? "on" : "") + '" data-img="' + i + '"><img src="' + src + '" alt=""></button>'; }).join("");
+  }
+  NT.$("#thumbs").onclick = function (e) { var b = e.target.closest("[data-img]"); if (!b) return; sel.img = +b.dataset.img; gallery(); NT.dl("gallery_interaction", { action: "thumb_click", image_index: sel.img + 1 }); };
+  var gm = NT.$("#gallery-main");
+  gm.onclick = function () { gm.classList.toggle("zoom"); NT.dl("gallery_interaction", { action: gm.classList.contains("zoom") ? "zoom_in" : "zoom_out" }); };
+  gm.onmouseleave = function () { gm.classList.remove("zoom"); };
+
+  // variants
+  function chips() {
+    NT.$("#color-label").textContent = sel.color;
+    NT.$("#colors").innerHTML = p.colors.map(function (c) { return '<button class="chip ' + (c === sel.color ? "on" : "") + '" data-color="' + c + '">' + c + '</button>'; }).join("");
+    NT.$("#sizes").innerHTML = p.sizes.map(function (s) { var oos = p.oos.indexOf(s) > -1; return '<button class="chip ' + (s === sel.size ? "on " : "") + (oos ? "oos" : "") + '" data-size="' + s + '" data-oos="' + oos + '">' + s + '</button>'; }).join("");
+    var isOos = sel.size && p.oos.indexOf(sel.size) > -1;
+    NT.$("#oos-msg").classList.toggle("hidden", !isOos);
+    NT.$("#atc").disabled = !!isOos; NT.$("#atc").textContent = isOos ? "Out of stock" : "Add to cart";
+  }
+  NT.$("#colors").onclick = function (e) { var b = e.target.closest("[data-color]"); if (!b) return; sel.color = b.dataset.color; chips(); NT.dl("variant_select", { variant_type: "color", variant_value: sel.color }); };
+  NT.$("#sizes").onclick = function (e) { var b = e.target.closest("[data-size]"); if (!b) return; sel.size = b.dataset.size; NT.$("#size-err").textContent = ""; chips(); NT.dl("variant_select", { variant_type: "size", variant_value: sel.size, in_stock: b.dataset.oos !== "true" }); };
+  NT.$("#notify-me").onclick = function () { NT.toast("We'll email you (not really)"); NT.dl("back_in_stock_request", { item_id: p.sku, size: sel.size }); };
+
+  // qty
+  var q = NT.$("#qty");
+  NT.$("#qty-minus").onclick = function () { q.value = Math.max(1, (+q.value || 1) - 1); };
+  NT.$("#qty-plus").onclick = function () { q.value = Math.min(10, (+q.value || 1) + 1); };
+
+  // add to cart with validation
+  function addToCart(source) {
+    if (!sel.size) {
+      NT.$("#size-err").textContent = "Please select a size.";
+      NT.dl("form_error", { form_id: "pdp-atc", field: "size", error_message: "size_required" });
+      NT.$("#sizes").scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    NT.cart.add(p, { color: sel.color, size: sel.size, qty: Math.max(1, +q.value || 1), list: "PDP" });
+    NT.dl("ui_click", { click_name: "atc_" + source });
+  }
+  NT.$("#atc").onclick = function () { addToCart("main"); };
+  NT.$("#s-atc").onclick = function () { addToCart("sticky"); };
+  var wished = NT.wishlist.all().indexOf(p.sku) > -1; NT.$("#pdp-wish").textContent = wished ? "♥" : "♡";
+  NT.$("#pdp-wish").onclick = function () { var on = NT.wishlist.toggle(p.sku); this.textContent = on ? "♥" : "♡"; };
+
+  // sticky ATC after scrolling past the main button
+  var atcBtn = NT.$("#atc");
+  new IntersectionObserver(function (en) { NT.$("#sticky-atc").classList.toggle("show", !en[0].isIntersecting && en[0].boundingClientRect.top < 0); }).observe(atcBtn);
+
+  // tabs
+  NT.$(".tabs").onclick = function (e) {
+    var b = e.target.closest("[data-tab]"); if (!b) return;
+    NT.$$(".tabs button").forEach(function (x) { x.classList.toggle("on", x === b); });
+    NT.$$(".tab-panel").forEach(function (pnl) { pnl.classList.toggle("hidden", pnl.dataset.panel !== b.dataset.tab); });
+    NT.dl("tab_change", { tab_name: b.dataset.tab, tab_group: "pdp" });
+  };
+  NT.$("#review-link").onclick = function (e) { e.preventDefault(); NT.$('[data-tab="reviews"]').click(); NT.$(".tabs").scrollIntoView({ behavior: "smooth" }); };
+
+  // reviews
+  var names = ["Asha", "Ben", "Carla", "Dev", "Elif"];
+  NT.$("#review-list").innerHTML = names.map(function (n, i) {
+    return '<div class="card" style="margin-bottom:10px"><b>' + "★★★★★".slice(0, 5 - (i % 3)) + '</b> <span class="muted small">by ' + n + '</span><p>Solid piece of kit — ' + ["kept me dry", "fits true to size", "a bit heavy", "great value", "would buy again"][i] + '.</p><button class="btn sm ghost" data-helpful="' + i + '">👍 Helpful</button></div>';
+  }).join("");
+  NT.$("#review-list").onclick = function (e) { var b = e.target.closest("[data-helpful]"); if (!b) return; b.disabled = true; b.textContent = "👍 Thanks!"; NT.dl("review_helpful", { review_index: +b.dataset.helpful }); };
+  NT.$("#write-review").onclick = function () { NT.openModal("review-modal", "Write review"); NT.dl("form_start", { form_id: "review-form" }); };
+  NT.$("#review-form").onsubmit = function (e) {
+    e.preventDefault(); var f = this, ok = true;
+    function chk(name, cond, msg) { var fld = f[name].closest(".field"); fld.classList.toggle("invalid", !cond); fld.querySelector(".err").textContent = cond ? "" : msg; if (!cond) { ok = false; NT.dl("form_error", { form_id: "review-form", field: name, error_message: msg }); } }
+    chk("rating", !!f.rating.value, "Pick a rating"); chk("title", f.title.value.trim().length > 2, "Add a title");
+    chk("body", f.body.value.trim().length >= 20, "At least 20 characters"); chk("name", !!f.name.value.trim(), "Add a display name");
+    if (!ok) return;
+    NT.dl("review_submit", { item_id: p.sku, rating: +f.rating.value });
+    NT.closeModal("review-modal"); f.reset(); NT.toast("Review submitted for moderation");
+  };
+
+  // size guide modal
+  NT.$("#size-guide-btn").onclick = function () { NT.openModal("size-guide", "Size guide"); };
+
+  // delivery checker: simulates an API with validation + service errors
+  NT.$("#delivery-form").onsubmit = function (e) {
+    e.preventDefault(); var z = this.zip.value.trim(), out = NT.$("#delivery-out");
+    if (!/^\d{5}$/.test(z)) { out.innerHTML = '<span style="color:var(--danger)">Enter a 5-digit ZIP code.</span>'; NT.dl("form_error", { form_id: "delivery-check", field: "zip", error_message: "invalid_zip" }); return; }
+    out.innerHTML = '<span class="spinner"></span> Checking…';
+    // real network call -> 404 on a static host (shows up as an API error in Contentsquare Error Analysis)
+    fetch("api/delivery-estimate?zip=" + z).catch(function () {}).finally(function () {
+      setTimeout(function () {
+        if (z === "99999") { out.innerHTML = '<span style="color:var(--danger)">Delivery service unavailable. Try again later.</span>'; NT.dl("ui_error", { error_type: "service", error_message: "Delivery service unavailable", component: "delivery_checker" }); }
+        else { out.innerHTML = "✅ Delivers to " + z + " by <b>" + new Date(Date.now() + 3 * 864e5).toDateString() + "</b>"; NT.dl("delivery_check", { zip_prefix: z.slice(0, 2), result: "ok" }); }
+      }, 600);
+    });
+  };
+
+  // video tracking (HTML5 events)
+  var v = NT.$("#pdp-video"), milestones = {};
+  v.addEventListener("play", function () { NT.dl("video_play", { video_title: "Trail film", video_current_time: Math.round(v.currentTime) }); });
+  v.addEventListener("pause", function () { if (!v.ended) NT.dl("video_pause", { video_title: "Trail film", video_current_time: Math.round(v.currentTime) }); });
+  v.addEventListener("ended", function () { NT.dl("video_complete", { video_title: "Trail film" }); });
+  v.addEventListener("timeupdate", function () { var pct = v.currentTime / v.duration * 100; [25, 50, 75].forEach(function (m) { if (pct >= m && !milestones[m]) { milestones[m] = 1; NT.dl("video_progress", { video_title: "Trail film", video_percent: m }); } }); });
+
+  // recommendations
+  var recs = CATALOG.products.filter(function (x) { return x.category === p.category && x.sku !== p.sku; }).slice(0, 4);
+  NT.$("#recs").innerHTML = recs.map(function (r, i) { return NT.productCard(r, "PDP - Recommendations", i); }).join("");
+  new IntersectionObserver(function (en, obs) { if (en[0].isIntersecting) { NT.trackListView("PDP - Recommendations", recs); obs.disconnect(); } }).observe(NT.$("#recs"));
+
+  gallery(); chips();
+};
+</script>
+</body>
+</html>

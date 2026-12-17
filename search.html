@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" data-page-type="search">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Search — Nordtrail</title>
+<script src="assets/js/cs-loader.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main class="container section">
+  <h1 id="s-title">Search</h1>
+  <p class="muted" id="s-count"></p>
+  <div class="row" id="did-you-mean"></div>
+  <div class="grid grid-4" id="s-results"></div>
+  <div class="card hidden" id="s-empty" style="text-align:center">
+    <h3>No results</h3><p class="muted">Try one of these popular searches:</p>
+    <div class="row" style="justify-content:center" id="popular"></div>
+  </div>
+</main>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+window.pageInit = function () {
+  var q = (NT.qs("q") || "").trim(), res = CATALOG.search(q);
+  NT.$("#s-title").textContent = q ? 'Results for "' + q + '"' : "Search";
+  document.title = (q ? q + " — " : "") + "Search — Nordtrail";
+  NT.$("#s-count").textContent = q ? res.length + " products" : "Use the search box in the header.";
+  NT.$("#s-results").innerHTML = res.map(function (p, i) { return NT.productCard(p, "Search results", i); }).join("");
+  NT.$("#s-empty").classList.toggle("hidden", !q || res.length > 0);
+  NT.$("#popular").innerHTML = ["jacket", "tent", "boot", "headlamp", "socks"].map(function (t) { return '<a class="btn sm ghost" href="search.html?q=' + t + '" data-track="popular_search_' + t + '">' + t + '</a>'; }).join("");
+  // typo helper — "Did you mean" for a few common misspellings
+  var fixes = { jaket: "jacket", tnet: "tent", boots: "boot", backpak: "backpack", headlight: "headlamp" };
+  if (!res.length && fixes[q.toLowerCase()]) NT.$("#did-you-mean").innerHTML = 'Did you mean <a href="search.html?q=' + fixes[q.toLowerCase()] + '" data-track="did_you_mean">' + fixes[q.toLowerCase()] + '</a>?';
+  if (q) NT.dl("search", { search_term: q, search_results: res.length, search_type: "site" });
+  if (res.length) NT.trackListView("Search results", res);
+};
+</script>
+</body>
+</html>

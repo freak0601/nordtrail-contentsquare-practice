@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" data-page-type="404">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page not found — Nordtrail</title>
+<!-- Netlify, GitHub Pages and Vercel serve this file for any missing URL. Relative paths: works for missing URLs at the site root (any host, incl. GitHub Pages project sites). -->
+<script src="assets/js/cs-loader.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main class="container section" style="text-align:center">
+  <h1>404 — this trail doesn't exist</h1>
+  <p class="muted">The page <code id="bad-url"></code> was moved or never existed.</p>
+  <div class="row" style="justify-content:center"><a class="btn" href="index.html">Back to home</a><a class="btn ghost" href="shop.html">Shop all</a></div>
+</main>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+window.pageInit = function () {
+  NT.$("#bad-url").textContent = location.pathname;
+  NT.dl("page_not_found", { requested_path: location.pathname, referrer: document.referrer || "(none)" });
+};
+</script>
+</body>
+</html>
