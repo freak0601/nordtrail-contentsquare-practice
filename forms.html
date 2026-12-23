@@ -44,7 +44,7 @@
       <label class="small"><input type="checkbox" id="sim-500"> Simulate a server error on submit (tests API error + error message)</label>
       <div class="alert error hidden" id="enq-server-err"></div>
       <div class="alert success form-success hidden" id="enq-ok" role="status"></div>
-      <div class="row" style="margin-top:12px"><button class="btn" id="enq-submit">Send enquiry</button><button type="reset" class="btn ghost">Reset</button></div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="enq-submit">Send enquiry</button><button type="reset" class="btn ghost" data-action="form-reset">Reset</button></div>
     </form>
 
     <div>
@@ -63,7 +63,7 @@
         <h3>Callback request (inline validation on blur)</h3>
         <form id="callback" novalidate>
           <div class="field"><label>Phone (digits only, 10)</label><input name="phone" class="pii" inputmode="numeric"><div class="err field-error" role="alert"></div></div>
-          <button class="btn sm">Request callback</button>
+          <button class="btn sm" data-action="callback-request">Request callback</button>
         </form>
       </div>
     </div>

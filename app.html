@@ -8,7 +8,8 @@
 </head>
 <body>
 <main class="container">
-  <div class="alert info small" style="margin-top:20px">
+  <h1 style="margin-top:24px">My Hub</h1>
+  <div class="alert info small" style="margin-top:12px">
     <b>Single-page app.</b> Navigation below uses <code>history.pushState</code> — the URL changes (<code>?view=…</code>) but the page never reloads,
     so the Contentsquare tag only sends ONE natural pageview. Your job: make every view count. <span id="guest-note"></span>
   </div>
@@ -53,7 +54,7 @@ window.pageInit = function () {
     },
     orders: function () {
       var sortKey = "date", dir = -1, shown = 10;
-      view.innerHTML = '<div class="row" style="justify-content:space-between"><h2>Orders</h2><input id="order-filter" placeholder="Filter by order # or status" style="padding:8px;border:1px solid var(--line);border-radius:8px"></div><table class="t"><thead><tr><th data-sort="id">Order</th><th data-sort="date">Date</th><th data-sort="items">Items</th><th data-sort="total">Total</th><th data-sort="status">Status</th></tr></thead><tbody id="ob"></tbody></table><p class="muted small" id="o-foot">Scroll the page to load more (infinite scroll).</p><div id="sentinel" style="height:1px"></div>';
+      view.innerHTML = '<div class="row" style="justify-content:space-between"><h2>Orders</h2><input id="order-filter" aria-label="Filter orders" placeholder="Filter by order # or status" style="padding:8px;border:1px solid var(--line);border-radius:8px"></div><table class="t"><thead><tr><th data-sort="id">Order</th><th data-sort="date">Date</th><th data-sort="items">Items</th><th data-sort="total">Total</th><th data-sort="status">Status</th></tr></thead><tbody id="ob"></tbody></table><p class="muted small" id="o-foot">Scroll the page to load more (infinite scroll).</p><div id="sentinel" style="height:1px"></div>';
       function rows() {
         var term = (NT.$("#order-filter").value || "").toLowerCase();
         var list = allOrders().filter(function (o) { return !term || (o.id + " " + o.status).toLowerCase().indexOf(term) > -1; })

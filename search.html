@@ -22,8 +22,9 @@
 <script>
 window.pageInit = function () {
   var q = (NT.qs("q") || "").trim(), res = CATALOG.search(q);
-  NT.$("#s-title").textContent = q ? 'Results for "' + q + '"' : "Search";
-  document.title = (q ? q + " — " : "") + "Search — Nordtrail";
+  // the visitor's own words are shown masked (they can type anything, including an email) and never put in the title raw
+  NT.$("#s-title").innerHTML = q ? 'Results for "<span class="pii" data-cs-mask>' + NT.esc(q) + '</span>"' : "Search";
+  document.title = (q ? NT.redact(q) + " — " : "") + "Search — Nordtrail";
   NT.$("#s-count").textContent = q ? res.length + " products" : "Use the search box in the header.";
   NT.$("#s-results").innerHTML = res.map(function (p, i) { return NT.productCard(p, "Search results", i); }).join("");
   NT.$("#s-empty").classList.toggle("hidden", !q || res.length > 0);
@@ -31,7 +32,7 @@ window.pageInit = function () {
   // typo helper — "Did you mean" for a few common misspellings
   var fixes = { jaket: "jacket", tnet: "tent", boots: "boot", backpak: "backpack", headlight: "headlamp" };
   if (!res.length && fixes[q.toLowerCase()]) NT.$("#did-you-mean").innerHTML = 'Did you mean <a href="search.html?q=' + fixes[q.toLowerCase()] + '" data-track="did_you_mean">' + fixes[q.toLowerCase()] + '</a>?';
-  if (q) NT.dl("search", { search_term: q, search_results: res.length, search_type: "site" });
+  if (q) NT.dl("search", { search_term: NT.redact(q), search_results: res.length, search_type: "site" });
   if (res.length) NT.trackListView("Search results", res);
 };
 </script>

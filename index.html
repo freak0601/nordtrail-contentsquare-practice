@@ -6,6 +6,8 @@
 <meta name="description" content="Jackets, backpacks, boots, tents and accessories tested on real trails. Free shipping over $150 and 60-day returns.">
 <script src="assets/js/cs-loader.js"></script>
 <link rel="stylesheet" href="assets/css/style.css">
+<script>/* start loading the hero image early (it is the largest element on screen) for returning visitors whose A/B variant is known */
+(function(){try{var v=(localStorage.getItem("nt_ab_hero")||"").replace(/"/g,"");if(v!=="A"&&v!=="B")return;var l=document.createElement("link");l.rel="preload";l.as="image";l.href="assets/img/lifestyle/hero-"+v.toLowerCase()+(innerWidth<=900?"-800":"")+".jpg";document.head.appendChild(l);}catch(e){}})();</script>
 </head>
 <body>
 <main class="container">
@@ -22,6 +24,21 @@
       </div>
     </div>
   </section>
+  <script>/* Render the A/B hero before the first paint (no text popping in, no layout shift).
+     core.js reads the same nt_ab_hero value, so the variant always matches the experiment_impression event. */
+  (function () {
+    var v; try { v = JSON.parse(localStorage.getItem("nt_ab_hero")); } catch (e) {}
+    if (v !== "A" && v !== "B") { v = Math.random() < 0.5 ? "A" : "B"; try { localStorage.setItem("nt_ab_hero", JSON.stringify(v)); } catch (e) {} }
+    var copy = v === "A"
+      ? { badge: "New season", title: "Gear built for the long way round", body: "Shells, packs and tents tested on real trails.", cta: "Shop new arrivals", href: "shop.html" }
+      : { badge: "Winter sale", title: "Up to 25% off cold-weather gear", body: "Down parkas, insulated vests and 4-season tents. Limited time.", cta: "Shop the sale", href: "shop.html?sale=1" };
+    var h = document.getElementById("hero"), g = function (id) { return document.getElementById(id); };
+    h.className += " var-" + v; h.setAttribute("data-variant", v);
+    h.style.backgroundImage = "url(assets/img/lifestyle/hero-" + v.toLowerCase() + (window.innerWidth <= 900 ? "-800" : "") + ".jpg)";
+    g("hero-badge").textContent = copy.badge; g("hero-title").textContent = copy.title; g("hero-copy").textContent = copy.body;
+    g("hero-cta").textContent = copy.cta; g("hero-cta").href = copy.href; g("hero-cta").setAttribute("data-variant", v);
+  })();
+  </script>
 
   <section class="section usp" id="usp">
     <div><b>🚚 Free shipping</b><div class="small muted">On orders over $150</div></div>
@@ -101,16 +118,7 @@
 <script src="assets/js/core.js"></script>
 <script>
 window.pageInit = function () {
-  var v = NT.abVariant, hero = NT.$("#hero");
-  hero.classList.add("var-" + v);
-  hero.setAttribute("data-variant", v);
-  hero.style.backgroundImage = "url(assets/img/lifestyle/hero-" + v.toLowerCase() + ".jpg)";
-  var copy = v === "A"
-    ? { badge: "New season", title: "Gear built for the long way round", body: "Shells, packs and tents tested on real trails.", cta: "Shop new arrivals", href: "shop.html" }
-    : { badge: "Winter sale", title: "Up to 25% off cold-weather gear", body: "Down parkas, insulated vests and 4-season tents. Limited time.", cta: "Shop the sale", href: "shop.html?sale=1" };
-  NT.$("#hero-badge").textContent = copy.badge; NT.$("#hero-title").textContent = copy.title;
-  NT.$("#hero-copy").textContent = copy.body; NT.$("#hero-cta").textContent = copy.cta; NT.$("#hero-cta").href = copy.href;
-  NT.$("#hero-cta").setAttribute("data-variant", v);
+  var v = NT.abVariant; // hero itself is rendered inline, right after its markup
   NT.dl("experiment_impression", { experiment_id: "EXP-HERO-01", experiment_name: "Homepage hero copy", variant: v });
 
   NT.$("#cat-tiles").innerHTML = CATALOG.visibleCategories().map(function (c) {

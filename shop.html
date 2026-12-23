@@ -16,7 +16,7 @@
       <div class="row" style="justify-content:space-between"><b>Filters</b><button class="link-btn small" id="clear-filters">Clear all</button></div>
       <h4>Category</h4><div id="f-cat"></div>
       <h4>Max price: <span id="price-out"></span></h4>
-      <input type="range" id="f-price" min="30" max="400" step="10" value="400" style="width:100%">
+      <input type="range" id="f-price" aria-label="Maximum price" min="30" max="400" step="10" value="400" style="width:100%">
       <h4>Colour</h4><div class="swatches" id="f-color"></div>
       <h4>Other</h4>
       <label><input type="checkbox" id="f-sale"> On sale</label>
@@ -59,7 +59,7 @@ window.pageInit = function () {
     return '<label><input type="radio" name="cat" value="' + c + '"> ' + CATALOG.categories[c].label + ' <span class="muted small">(' + CATALOG.byCategory(c).length + ')</span></label>';
   }).join("");
   NT.$("#f-color").innerHTML = Object.keys(CATALOG.colorHex).map(function (c) {
-    return '<button class="swatch" title="' + c + '" data-color="' + c + '" style="background:' + CATALOG.colorHex[c] + '"></button>';
+    return '<button class="swatch" data-action="filter-color" title="' + c + '" data-color="' + c + '" style="background:' + CATALOG.colorHex[c] + '"></button>';
   }).join("");
 
   function syncControls() {

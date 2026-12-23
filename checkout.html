@@ -47,7 +47,7 @@
         <div class="field"><label for="address-type">Address type</label><select id="address-type" name="addressType"><option value="home">Home</option><option value="work">Work</option><option value="other">Other</option></select></div>
         <label class="small"><input type="checkbox" name="billingSame" checked> Billing address same as shipping</label>
         <div id="billing" class="hidden" style="margin-top:10px"><div class="field"><label>Billing address</label><input name="billingAddress" class="pii"><div class="err field-error" role="alert"></div></div></div>
-        <div class="row" style="margin-top:10px"><button type="button" class="btn ghost" data-next="contact">Back</button><button type="button" class="btn" data-next="delivery" data-action="checkout-continue">Continue to delivery</button></div>
+        <div class="row" style="margin-top:10px"><button type="button" class="btn ghost" data-next="contact" data-action="checkout-back">Back</button><button type="button" class="btn" data-next="delivery" data-action="checkout-continue">Continue to delivery</button></div>
       </section>
       <!-- STEP 3 -->
       <section class="card hidden" data-step="delivery">
@@ -69,7 +69,7 @@
           <div class="field"><label for="instructions">Order notes / delivery instructions</label><textarea id="instructions" name="instructions" rows="2" maxlength="140" placeholder="e.g. leave with the concierge"></textarea></div>
           <div class="field"><label for="company">Company name (for invoices)</label><input id="company" name="company"></div>
         </fieldset>
-        <div class="row"><button type="button" class="btn ghost" data-next="shipping">Back</button><button type="button" class="btn" data-next="payment" data-action="checkout-continue">Continue to payment</button></div>
+        <div class="row"><button type="button" class="btn ghost" data-next="shipping" data-action="checkout-back">Back</button><button type="button" class="btn" data-next="payment" data-action="checkout-continue">Continue to payment</button></div>
       </section>
       <!-- STEP 4 -->
       <section class="card hidden" data-step="payment">
@@ -89,7 +89,7 @@
           </div>
         </div>
         <div id="pay-error" class="alert error hidden"></div>
-        <div class="row"><button type="button" class="btn ghost" data-next="delivery">Back</button><button type="button" class="btn" data-next="review" data-action="checkout-continue">Review order</button></div>
+        <div class="row"><button type="button" class="btn ghost" data-next="delivery" data-action="checkout-back">Back</button><button type="button" class="btn" data-next="review" data-action="checkout-continue">Review order</button></div>
       </section>
       <!-- STEP 5 -->
       <section class="card hidden" data-step="review">
@@ -97,7 +97,7 @@
         <div id="review-box" class="small"></div>
         <label class="small" style="display:block;margin:12px 0"><input type="checkbox" name="terms"> I agree to the (fictional) terms</label>
         <div class="err field-error" role="alert" id="terms-err"></div>
-        <div class="row"><button type="button" class="btn ghost" data-next="payment">Back</button><button type="submit" class="btn accent" id="place-order" data-action="place-order">Place order</button></div>
+        <div class="row"><button type="button" class="btn ghost" data-next="payment" data-action="checkout-back">Back</button><button type="submit" class="btn accent" id="place-order" data-action="place-order">Place order</button></div>
         <div class="secure-note">🔒 Secure, encrypted checkout <span class="tip-slot" data-tip-id="place_order_info" data-tip-text="You are charged only when the order ships. Free returns within 60 days. (Practice store: nothing is ever charged.)"></span></div>
       </section>
     </form>
@@ -123,6 +123,14 @@ window.pageInit = function () {
   if (u) { f.email.value = u.email; f.first.value = u.firstName; f.last.value = u.lastName; }
   f.delivery.value = NT.ls("nt_ship") || "";
 
+  // ecommerce payload shared by add_shipping_info / add_payment_info / purchase: value = items (incl. gift wrap) - discount
+  function ecItems() { var its = NT.cartItems(); if (f.isGift.checked && f.giftWrap.checked) its.push(NT.GIFT_WRAP_ITEM()); return its; }
+  function ecBase(extra) {
+    var t = totals(), its = ecItems(), disc = NT.r2(t.disc);
+    var ec = { currency: NT.CURRENCY, value: NT.ecValue(its, disc), coupon: promo ? promo.code : undefined, discount: disc || undefined, items: its };
+    for (var k in (extra || {})) ec[k] = extra[k];
+    return ec;
+  }
   function totals() {
     var sub = NT.cart.subtotal(), disc = promo ? sub * promo.pct / 100 : 0, d = f.delivery.value;
     var ship = d === "express" ? 15 : d === "pickup" ? 0 : (sub - disc >= 150 ? 0 : 7.95);
@@ -241,7 +249,7 @@ window.pageInit = function () {
   }
   function renderReview() {
     var t = totals();
-    NT.$("#review-box").innerHTML = '<p><b>Contact:</b> <span class="pii">' + NT.esc(f.email.value) + '</span></p><p><b>Ship to:</b> <span class="pii">' + NT.esc(f.first.value + " " + f.last.value + ", " + f.address.value) + '</span>, ' + NT.esc(f.city.value + ", " + f.country.value) + '</p><p><b>Delivery:</b> ' + f.delivery.value + (f.delivery.value !== "pickup" ? ", " + f.slot.options[f.slot.selectedIndex].text : "") + '</p>' + (f.isGift.checked ? '<p><b>Gift:</b> yes' + (f.giftWrap.checked ? ", wrapped" : "") + '</p>' : '') + (f.instructions.value.trim() ? '<p><b>Notes:</b> ' + NT.esc(f.instructions.value.trim()) + '</p>' : '') + '<p><b>Payment:</b> ' + (f.method.value === "card" ? "Card ending " + digits(f.cardNumber.value).slice(-4) : f.method.value) + '</p><p><b>Total:</b> ' + NT.money(t.total) + '</p>';
+    NT.$("#review-box").innerHTML = '<p><b>Contact:</b> <span class="pii">' + NT.esc(f.email.value) + '</span></p><p><b>Ship to:</b> <span class="pii">' + NT.esc(f.first.value + " " + f.last.value + ", " + f.address.value) + '</span>, ' + NT.esc(f.city.value + ", " + f.country.value) + '</p><p><b>Delivery:</b> ' + f.delivery.value + (f.delivery.value !== "pickup" ? ", " + f.slot.options[f.slot.selectedIndex].text : "") + '</p>' + (f.isGift.checked ? '<p><b>Gift:</b> yes' + (f.giftWrap.checked ? ", wrapped" : "") + '</p>' : '') + (f.instructions.value.trim() ? '<p><b>Notes:</b> <span class="pii" data-cs-mask>' + NT.esc(f.instructions.value.trim()) + '</span></p>' : '') + '<p><b>Payment:</b> ' + (f.method.value === "card" ? "Card ending " + digits(f.cardNumber.value).slice(-4) : f.method.value) + '</p><p><b>Total:</b> ' + NT.money(t.total) + '</p>';
   }
 
   f.addEventListener("click", function (e) {
@@ -250,8 +258,9 @@ window.pageInit = function () {
     if (forward) {
       if (!validators[cur]()) { NT.toast("Please fix the highlighted fields", "error"); return; }
       done[cur] = true;
-      if (cur === "shipping") NT.dl("add_shipping_info", { ecommerce: { currency: NT.CURRENCY, value: totals().total, shipping_tier: f.delivery.value || "tbd" } });
-      if (cur === "payment") NT.dl("add_payment_info", { ecommerce: { currency: NT.CURRENCY, value: totals().total, payment_type: f.method.value } });
+      // add_shipping_info fires when the DELIVERY step is completed, so shipping_tier is the option actually chosen
+      if (cur === "delivery") NT.dl("add_shipping_info", { ecommerce: ecBase({ shipping_tier: f.delivery.value }) });
+      if (cur === "payment") NT.dl("add_payment_info", { ecommerce: ecBase({ payment_type: f.method.value }) });
     }
     show(target);
   });
@@ -279,11 +288,12 @@ window.pageInit = function () {
         return;
       }
       var t = totals(), id = "NT" + Date.now().toString().slice(-8) + NT.uid("").slice(0, 3);
+      var ec = ecBase();
       var order = {
-        id: id, revenue: +t.total.toFixed(2), tax: +t.tax.toFixed(2), shipping: +t.ship.toFixed(2), currency: NT.CURRENCY,
+        id: id, revenue: NT.r2(t.total), value: ec.value, discount: ec.discount || 0, tax: NT.r2(t.tax), shipping: NT.r2(t.ship), currency: NT.CURRENCY,
         coupon: promo ? promo.code : "", payment: f.method.value, delivery: f.delivery.value, email: f.email.value,
         gift_wrap: t.wrap > 0, delivery_slot: f.slot.value, country: f.country.value, region: f.region.value,
-        items: NT.cart.items().map(function (i) { return { item_id: i.sku, item_name: i.name, item_category: i.category, item_variant: i.color + " / " + i.size, price: i.price, quantity: i.qty }; })
+        items: ec.items
       };
       sessionStorage.setItem("nt_last_order", JSON.stringify(order));
       var orders = NT.ls("nt_orders") || []; orders.unshift({ id: id, date: new Date().toISOString(), total: order.revenue, items: order.items.length, status: "Processing" }); NT.ls("nt_orders", orders);

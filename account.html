@@ -33,14 +33,14 @@
         <div class="field"><label>Password</label><input name="password" type="password" autocomplete="new-password"><div class="strength"><i id="pw-bar"></i></div><div class="err field-error" role="alert"></div></div>
         <div class="field"><label>Date of birth</label><input name="dob" type="date" class="pii"><div class="err field-error" role="alert"></div></div>
         <label class="small"><input type="checkbox" name="terms"> I accept the terms</label><div class="err field-error" role="alert" id="su-terms-err"></div>
-        <button class="btn" style="margin-top:8px">Create account</button>
+        <button class="btn" style="margin-top:8px" data-action="register-submit">Create account</button>
       </form>
     </div>
   </div>
 
   <!-- LOGGED IN -->
   <div id="logged-in" class="hidden">
-    <div class="row" style="justify-content:space-between"><h1>Hi, <span id="hello"></span></h1><button class="btn ghost" id="logout">Sign out</button></div>
+    <div class="row" style="justify-content:space-between"><h1>Hi, <span id="hello" class="pii" data-cs-mask></span></h1><button class="btn ghost" id="logout">Sign out</button></div>
     <div class="grid grid-3">
       <div class="card"><h3>Profile</h3><p class="pii">Name: <span id="pf-name"></span></p><p class="pii">Email: <span id="pf-email"></span></p><p class="pii">Member ID: <span id="pf-id"></span></p><p>Tier: <span class="badge" id="pf-tier"></span></p></div>
       <div class="card"><h3>Orders</h3><p class="muted">See and track orders in your hub.</p><a class="btn" href="app.html?view=orders">Open My Hub</a></div>
@@ -65,7 +65,7 @@ window.pageInit = function () {
       NT.$("#pf-email").textContent = u.email; NT.$("#pf-id").textContent = u.id; NT.$("#pf-tier").textContent = u.tier;
       NT.$("#upgrade").classList.toggle("hidden", u.tier === "Gold");
     }
-    NT.$("#account-link").textContent = u ? "Hi, " + u.firstName : "Sign in";
+    NT.$("#account-link").innerHTML = u ? 'Hi, <span class="pii" data-cs-mask>' + NT.esc(u.firstName) + '</span>' : "Sign in";
   }
   function err(form, name, msg) {
     var fld = form[name].closest(".field"); fld.classList.toggle("invalid", !!msg); fld.querySelector(".err").textContent = msg || "";

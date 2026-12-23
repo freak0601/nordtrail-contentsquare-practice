@@ -60,7 +60,7 @@
       var ex = items.filter(function (i) { return i.key === key; })[0];
       if (ex) ex.qty += qty; else items.push({ key: key, sku: p.sku, name: p.name, price: p.price, qty: qty, color: color, size: size, image: p.image, category: CATALOG.categories[p.category].label, meta: opts.meta || null });
       this.save(items);
-      NT.dl("add_to_cart", { ecommerce: { currency: NT.CURRENCY, value: p.price * qty, items: [CATALOG.toItem(p, { quantity: qty, item_variant: color + " / " + size, item_list_name: opts.list || undefined })] } });
+      NT.dl("add_to_cart", { ecommerce: { currency: NT.CURRENCY, value: NT.r2(p.price * qty), items: [NT.cartItem({ sku: p.sku, name: p.name, price: p.price, qty: qty, color: color, size: size }, { item_list_name: opts.list || undefined })] } });
       if (!opts.silent) NT.openMiniCart();
     },
     setQty: function (key, qty) {
@@ -69,15 +69,40 @@
       if (qty <= 0) return this.remove(key);
       var diff = qty - it.qty;
       it.qty = qty; this.save(items);
-      NT.dl(diff > 0 ? "add_to_cart" : "remove_from_cart", { ecommerce: { currency: NT.CURRENCY, value: Math.abs(diff) * it.price, items: [{ item_id: it.sku, item_name: it.name, price: it.price, quantity: Math.abs(diff), item_variant: it.color + " / " + it.size }] } });
+      NT.dl(diff > 0 ? "add_to_cart" : "remove_from_cart", { ecommerce: { currency: NT.CURRENCY, value: NT.r2(Math.abs(diff) * it.price), items: [NT.cartItem(it, { quantity: Math.abs(diff) })] } });
     },
     remove: function (key) {
       var items = this.items(), it = items.filter(function (i) { return i.key === key; })[0];
       this.save(items.filter(function (i) { return i.key !== key; }));
-      if (it) NT.dl("remove_from_cart", { ecommerce: { currency: NT.CURRENCY, value: it.qty * it.price, items: [{ item_id: it.sku, item_name: it.name, price: it.price, quantity: it.qty }] } });
+      if (it) NT.dl("remove_from_cart", { ecommerce: { currency: NT.CURRENCY, value: NT.r2(it.qty * it.price), items: [NT.cartItem(it)] } });
     },
     clear: function () { ls("nt_cart", []); NT.renderCartCount(); }
   };
+
+  /* ---------- ONE item builder for every ecommerce event (same fields everywhere) ----------
+     value rule on every event: sum(price x quantity) of the items sent, minus any discount,
+     rounded to 2 decimals. Tax and shipping are never inside value; they have their own fields. */
+  /* Remove personal data from free text before it reaches the dataLayer (search terms, etc.) */
+  NT.redact = function (s) {
+    return String(s == null ? "" : s)
+      .replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, "[email]")
+      .replace(/\+?\d[\d\s().-]{5,}\d/g, "[number]")
+      .slice(0, 100);
+  };
+  NT.r2 = function (n) { return Math.round((Number(n) || 0) * 100) / 100; };
+  NT.cartItem = function (i, extra) {
+    var p = window.CATALOG && CATALOG.get(i.sku);
+    var it = p ? CATALOG.toItem(p) : { item_id: i.sku, item_name: i.name, item_brand: "Nordtrail", item_category: i.category || "Other", price: i.price, quantity: 1 };
+    it.price = NT.r2(i.price); it.quantity = i.qty;
+    var v = [i.color, i.size].filter(function (x) { return x && x !== "One size"; }).join(" / ");
+    if (v) it.item_variant = v;
+    for (var k in (extra || {})) it[k] = extra[k];
+    return it;
+  };
+  NT.cartItems = function () { return NT.cart.items().map(function (i) { return NT.cartItem(i); }); };
+  NT.GIFT_WRAP_ITEM = function () { return { item_id: "NT-GIFTWRAP", item_name: "Gift wrapping", item_brand: "Nordtrail", item_category: "Services", price: 5, quantity: 1 }; };
+  NT.cartDiscount = function () { var pr = ls("nt_promo"); return pr ? NT.r2(NT.cart.subtotal() * pr.pct / 100) : 0; };
+  NT.ecValue = function (items, discount) { return NT.r2(items.reduce(function (a, it) { return a + it.price * it.quantity; }, 0) - (discount || 0)); };
   NT.user = {
     get: function () { return ls("nt_user"); },
     login: function (u) {
@@ -160,7 +185,7 @@
     m.classList.remove("show"); NT.$("#overlay").classList.remove("show"); document.body.classList.remove("no-scroll");
     NT.dl("modal_close", { modal_id: id, close_method: method || "programmatic" });
   };
-  NT.openMiniCart = function () { NT.renderMiniCart(); NT.$("#mini-cart").classList.add("show"); NT.$("#overlay").classList.add("show"); NT.dl("mini_cart_open", {}); };
+  NT.openMiniCart = function () { NT.renderMiniCart(); NT.$("#mini-cart").classList.add("show"); NT.$("#overlay").classList.add("show"); NT.dl("mini_cart_open", { cart_items: NT.cart.count(), cart_value: NT.r2(NT.cart.subtotal()) }); };
   NT.closeMiniCart = function (method) {
     var m = NT.$("#mini-cart"), wasOpen = m && m.classList.contains("show");
     if (m) m.classList.remove("show");
@@ -243,7 +268,7 @@
       }).join("") + '</nav>' +
       '<form class="search-wrap" id="site-search-form" action="search.html" role="search" autocomplete="off"><input type="search" name="q" id="site-search" placeholder="Search jackets, tents, boots…" aria-label="Search"><div class="suggest hidden" id="suggest"></div></form>' +
       '<div class="header-actions">' +
-      '<a class="icon-btn" href="account.html" id="account-link" data-action="account-link">' + (u ? "Hi, " + NT.esc(u.firstName) : "Sign in") + '</a>' +
+      '<a class="icon-btn" href="account.html" id="account-link" data-action="account-link">' + (u ? 'Hi, <span class="pii" data-cs-mask>' + NT.esc(u.firstName) + '</span>' : "Sign in") + '</a>' +
       '<a class="icon-btn" href="wishlist.html" id="wishlist-link" aria-label="Wishlist" data-action="wishlist-link">♡ <span class="count" id="wish-count">0</span></a>' +
       '<button class="icon-btn" id="cart-btn" aria-label="Cart" data-action="mini-cart-open">Cart <span class="count" id="cart-count">0</span></button>' +
       '</div></div></header>' +
@@ -327,14 +352,14 @@
       if (e.key === "Enter" && hl > -1 && links[hl]) { e.preventDefault(); links[hl].click(); }
       if (e.key === "Escape") box.classList.add("hidden");
     });
-    box.addEventListener("mousedown", function (e) { var a = e.target.closest("a[data-suggest]"); if (a) NT.dl("search_suggestion_click", { search_term: input.value, item_id: a.dataset.suggest }); });
+    box.addEventListener("mousedown", function (e) { var a = e.target.closest("a[data-suggest]"); if (a) NT.dl("search_suggestion_click", { search_term: NT.redact(input.value), item_id: a.dataset.suggest }); });
     input.addEventListener("blur", function () { setTimeout(function () { box.classList.add("hidden"); }, 200); });
     var focused = false;
     input.addEventListener("focus", function () { if (!focused) { focused = true; NT.dl("search_focus", { location: "header" }); } });
     input.addEventListener("search", function () { if (!input.value) NT.dl("search_clear", { location: "header" }); });
     input.form.addEventListener("submit", function (e) {
       if (!input.value.trim()) { e.preventDefault(); NT.toast("Type something to search", "error"); NT.dl("form_error", { form_id: "site-search-form", field: "q", error_message: "empty_search" }); return; }
-      NT.dl("search_submit", { search_term: input.value.trim(), location: "header" });
+      NT.dl("search_submit", { search_term: NT.redact(input.value.trim()), location: "header" });
     });
   }
 
@@ -368,11 +393,25 @@
   }
   NT.setConsent = setConsent;
 
+  /* ---------------- accessibility: tie every visible <label> in a .field to its control ---------------- */
+  function linkLabels(root) {
+    var n = 0;
+    NT.$$(".field > label:not([for])", root).forEach(function (lab) {
+      var c = lab.parentElement.querySelector("input:not([type=checkbox]):not([type=radio]), select, textarea");
+      if (!c || c.closest("label")) return;
+      if (!c.id) c.id = "fld-" + (c.name || "x") + "-" + (++n) + "-" + Math.random().toString(36).slice(2, 6);
+      lab.setAttribute("for", c.id);
+    });
+  }
+  NT.linkLabels = linkLabels;
+
   /* ---------------- auto-tracking (dataLayer mode only) ---------------- */
   function autoTracking() {
     document.addEventListener("click", function (e) {
+      // ONE event per click: elements with data-action are reported by element_click (which then carries click_name);
+      // ui_click is only for data-track elements that have no data-action
       var t = e.target.closest("[data-track]");
-      if (t) NT.dl("ui_click", { click_name: t.getAttribute("data-track"), click_text: (t.innerText || "").trim().slice(0, 60) });
+      if (t && !e.target.closest("[data-action]")) NT.dl("ui_click", { click_name: t.getAttribute("data-track"), click_text: (t.innerText || "").trim().slice(0, 60) });
       var a = e.target.closest("a[href]");
       if (!a) return;
       var href = a.getAttribute("href");
@@ -397,7 +436,7 @@
       var el = e.target.closest("[data-action]");
       if (el) {
         var comp = el.closest("[data-component]");
-        NT.dl("element_click", { element_action: el.getAttribute("data-action"), element_text: (el.innerText || el.value || el.getAttribute("aria-label") || "").trim().slice(0, 60), element_id: el.id || undefined, component: comp ? comp.getAttribute("data-component") : undefined, page_type: NT.pageType });
+        NT.dl("element_click", { element_action: el.getAttribute("data-action"), click_name: (el.closest("[data-track]") || el.querySelector("[data-track]") || el).getAttribute("data-track") || undefined, element_text: (el.innerText || el.value || el.getAttribute("aria-label") || "").trim().slice(0, 60), element_id: el.id || undefined, component: comp ? comp.getAttribute("data-component") : undefined, page_type: NT.pageType });
       }
     });
     // ---- mega menu opened by hover / keyboard focus ----
@@ -524,6 +563,8 @@
     document.body.setAttribute("data-login-status", u ? "logged_in" : "guest");
     if (u && !NT.cookie("nt_login")) NT.user.login(u); // keep cookies in sync
     document.body.insertAdjacentHTML("afterbegin", header());
+    document.documentElement.classList.add("nt-has-header");
+    linkLabels(document); // releases the space reserved in CSS, in the same frame: no layout shift
     document.body.insertAdjacentHTML("beforeend", footer());
     NT.renderCartCount();
     NT.$("#cart-btn").onclick = NT.openMiniCart;

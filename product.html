@@ -33,7 +33,7 @@
       <div class="opt-group"><b>Size</b> <button class="link-btn small" id="size-guide-btn" data-action="size-guide-open">Size guide</button><div class="chips" id="sizes" style="margin-top:8px"></div><div class="err field-error" id="size-err" role="alert"></div></div>
       <div class="opt-group row">
         <div class="qty"><button id="qty-minus" aria-label="Decrease">−</button><input id="qty" value="1" inputmode="numeric" aria-label="Quantity"><button id="qty-plus" aria-label="Increase">+</button></div>
-        <button class="btn accent" id="atc" style="flex:1" data-action="add-to-cart" data-location="pdp-main">Add to cart</button>
+        <button class="btn accent" id="atc" style="flex:1" data-action="add-to-cart" data-track="atc_main" data-location="pdp-main">Add to cart</button>
         <button class="btn ghost" id="pdp-wish" data-action="wishlist-toggle" aria-label="Add to wishlist">♡</button>
       </div>
       <div class="alert info hidden" id="oos-msg" role="status" data-component="out-of-stock-message">This size is out of stock. <button class="link-btn" id="notify-me">Notify me</button></div>
@@ -42,8 +42,8 @@
       <div class="card" style="margin-top:16px">
         <b>Check delivery</b>
         <form class="row" id="delivery-form" name="delivery-check" style="margin-top:8px" data-form="delivery-check">
-          <input name="zip" placeholder="ZIP / postcode" style="flex:1;padding:9px;border:1px solid var(--line);border-radius:8px">
-          <button class="btn sm">Check</button>
+          <input name="zip" aria-label="ZIP or postcode for delivery estimate" class="pii" placeholder="ZIP / postcode" style="flex:1;padding:9px;border:1px solid var(--line);border-radius:8px">
+          <button class="btn sm" data-action="delivery-check">Check</button>
         </form>
         <div id="delivery-out" class="small" style="margin-top:8px" aria-live="polite"></div>
         <p class="small muted">Try <code>10001</code> (ok), <code>99999</code> (service error), or letters (validation error).</p>
@@ -87,7 +87,7 @@
     </form></div></div>
 </main>
 
-<div class="sticky-atc" id="sticky-atc"><div><b id="s-name"></b> · <span id="s-price"></span></div><button class="btn accent sm" id="s-atc" data-action="add-to-cart" data-location="pdp-sticky">Add to cart</button></div>
+<div class="sticky-atc" id="sticky-atc"><div><b id="s-name"></b> · <span id="s-price"></span></div><button class="btn accent sm" id="s-atc" data-action="add-to-cart" data-track="atc_sticky" data-location="pdp-sticky">Add to cart</button></div>
 
 <script src="assets/js/products.js"></script>
 <script src="assets/js/core.js"></script>
@@ -166,7 +166,6 @@ window.pageInit = function () {
       return;
     }
     NT.cart.add(p, { color: sel.color, size: sel.size, qty: Math.max(1, +q.value || 1), list: "PDP" });
-    NT.dl("ui_click", { click_name: "atc_" + source });
   }
   NT.$("#atc").onclick = function () { addToCart("main"); };
   NT.$("#s-atc").onclick = function () { addToCart("sticky"); };

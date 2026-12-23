@@ -350,3 +350,9 @@ footer.site .social a{margin-right:12px}
 .st-ok .st-icon{background:var(--brand);color:#fff}.st-bad .st-icon{background:var(--danger);color:#fff}
 .st-msg{font-size:.88rem;margin-top:4px;line-height:1.55}
 .st-msg code,#byo code{word-break:break-all}
+/* v5: reserve the injected header's height before core.js runs, so content doesn't jump (layout shift) */
+html:not(.nt-has-header) body:not(.no-chrome)::before{content:"";display:block;height:97px}
+@media (max-width:900px){html:not(.nt-has-header) body:not(.no-chrome)::before{height:151px}}
+/* v5: reserve space for content that JavaScript fills in, so nothing below it jumps */
+#f-cat{min-height:180px}
+.promo-bar{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:32px;box-sizing:border-box}

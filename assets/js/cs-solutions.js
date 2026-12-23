@@ -37,6 +37,8 @@
   /* ---------- EX 2 · Natural pageview path for hash-based steps ---------- */
   // checkout.html#payment  ->  /checkout.html?__payment  (the docs' recommended hash pattern)
   if (location.hash) cs("setPath", location.pathname + location.hash.replace("#", "?__"), { lifespan: "onNextPageviewOnly" });
+  // The confirmation URL carries the order ID (?order=NT...): one URL per order. Strip it so all orders map to one page.
+  if (pageType === "confirmation") cs("setPath", location.pathname, { lifespan: "onNextPageviewOnly" });
 
   /* ---------- EX 3 · Custom variables (set before the tag = on the first pageview) ---------- */
   var user = ls("nt_user");
@@ -130,9 +132,12 @@
       var ec = e.ecommerce || {};
       if (!ec.transaction_id) return;
       if (sentTx().indexOf(ec.transaction_id) > -1) { console.info("[cs-solutions] transaction " + ec.transaction_id + " already sent — skipped (reload protection)"); return; }
-      cs("ec:transaction:create", { id: String(ec.transaction_id).slice(0, 40), revenue: Number(ec.value).toFixed(2), currency: ec.currency || "USD" });
+      // Revenue in Contentsquare = what the customer paid: value (items - discount) + tax + shipping
+      var paid = Number(ec.value || 0) + Number(ec.tax || 0) + Number(ec.shipping || 0);
+      cs("ec:transaction:create", { id: String(ec.transaction_id).slice(0, 40), revenue: paid.toFixed(2), currency: ec.currency || "USD" });
       (ec.items || []).forEach(function (it) {
-        cs("ec:transaction:items:add", { id: String(ec.transaction_id), name: it.item_name, price: Number(it.price).toFixed(2), quantity: it.quantity, sku: it.item_id, category: it.item_category, merchant: MERCHANT });
+        // price must be a float (command reference), not a string
+        cs("ec:transaction:items:add", { id: String(ec.transaction_id), name: it.item_name, price: Math.round(Number(it.price) * 100) / 100, quantity: it.quantity, sku: it.item_id, category: it.item_category, merchant: MERCHANT });
       });
       cs("ec:transaction:send");
       markTx(ec.transaction_id);

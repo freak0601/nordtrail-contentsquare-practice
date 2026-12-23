@@ -23,7 +23,7 @@
       <h3>Order summary</h3>
       <form id="promo-form" class="row" novalidate>
         <input name="code" placeholder="Promo code" style="flex:1;padding:9px;border:1px solid var(--line);border-radius:8px" aria-label="Promo code">
-        <button class="btn sm ghost">Apply</button>
+        <button class="btn sm ghost" data-action="promo-apply">Apply</button>
       </form>
       <div class="err field-error" role="alert" id="promo-err"></div>
       <p class="small muted">Valid: <code>TRAIL10</code> (10% off). Expired: <code>SUMMER25</code>. Anything else is invalid.</p>
@@ -63,8 +63,8 @@ window.pageInit = function () {
       return '<div class="card row" style="margin-bottom:12px" data-key="' + NT.esc(i.key) + '">' +
         '<img src="' + i.image + '" alt="" style="width:90px;border-radius:10px">' +
         '<div style="flex:1"><b>' + NT.esc(i.name) + '</b><div class="small muted">' + NT.esc(i.color) + ' / ' + NT.esc(i.size) + ' · ' + i.sku + '</div>' +
-        '<div class="row small" style="margin-top:6px"><button class="link-btn" data-act="save">Save for later</button><button class="link-btn" data-act="remove" style="color:var(--danger)">Remove</button></div></div>' +
-        '<div class="qty"><button data-act="minus">−</button><input value="' + i.qty + '" data-act="qty" aria-label="Quantity"><button data-act="plus">+</button></div>' +
+        '<div class="row small" style="margin-top:6px"><button class="link-btn" data-act="save" data-action="cart-save-for-later">Save for later</button><button class="link-btn" data-act="remove" data-action="cart-remove" style="color:var(--danger)">Remove</button></div></div>' +
+        '<div class="qty"><button data-act="minus" data-action="cart-qty-minus" aria-label="Decrease quantity">−</button><input value="' + i.qty + '" data-act="qty" data-action="cart-qty-input" aria-label="Quantity"><button data-act="plus" data-action="cart-qty-plus" aria-label="Increase quantity">+</button></div>' +
         '<b style="min-width:80px;text-align:right">' + NT.money(i.price * i.qty) + '</b></div>';
     }).join("");
     NT.$("#sum-sub").textContent = NT.money(t.sub);
@@ -112,14 +112,16 @@ window.pageInit = function () {
     NT.cart.add(CATALOG.get("NT-BP-001"), { list: "sample" }); NT.cart.add(CATALOG.get("NT-AC-002"), { list: "sample", qty: 2 }); NT.closeMiniCart(); render();
   };
   NT.$("#go-checkout").addEventListener("click", function () {
-    NT.dl("begin_checkout", { ecommerce: { currency: NT.CURRENCY, value: totals().total, coupon: promo ? promo.code : undefined, items: NT.cart.items().map(function (i) { return { item_id: i.sku, item_name: i.name, price: i.price, quantity: i.qty, item_variant: i.color + " / " + i.size }; }) } });
+    var its = NT.cartItems(), disc = NT.r2(totals().disc);
+    NT.dl("begin_checkout", { ecommerce: { currency: NT.CURRENCY, value: NT.ecValue(its, disc), discount: disc || undefined, coupon: promo ? promo.code : undefined, items: its } });
   });
 
   render();
   window.onCartChange = render;
   var inCart = NT.cart.items().map(function (i) { return i.sku; });
   NT.rail(NT.$("#cross-sell"), CATALOG.byCategory("accessories").filter(function (p) { return inCart.indexOf(p.sku) === -1; }).slice(0, 3), "Cart - Cross-sell");
-  NT.dl("view_cart", { ecommerce: { currency: NT.CURRENCY, value: NT.cart.subtotal(), items: NT.cart.items().map(function (i) { return { item_id: i.sku, item_name: i.name, price: i.price, quantity: i.qty }; }) } });
+  var vcItems = NT.cartItems(), vcDisc = NT.r2(totals().disc);
+  NT.dl("view_cart", { ecommerce: { currency: NT.CURRENCY, value: NT.ecValue(vcItems, vcDisc), discount: vcDisc || undefined, coupon: promo ? promo.code : undefined, items: vcItems } });
 };
 </script>
 </body>
