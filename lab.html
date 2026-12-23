@@ -11,6 +11,32 @@
   <h1>🧪 Contentsquare Lab Guide</h1>
   <p class="muted">Work through these in order. Tick each one when you've <b>verified it inside Contentsquare</b>, not just in the browser. Progress is saved in this browser.</p>
 
+  <section class="card setup-wizard" id="byo" data-component="start-here">
+    <h2 style="margin-top:0">🚀 Start here: test <u>your own</u> GTM container</h2>
+    <p class="small muted">Anyone can use this site to test their skills. Do these steps once per browser. Everything is stored in <b>your browser only</b>: other people on the live site keep their own setup.</p>
+    <ol class="steps-list">
+      <li id="st-1"><span class="st-icon">1</span><div><b>Add your GTM container ID</b>
+        <form id="byo-form" class="row" novalidate style="margin-top:8px;align-items:flex-start">
+          <div class="field" style="margin:0;min-width:220px"><input id="byo-gtm" name="gtm" placeholder="GTM-XXXXXXX" autocomplete="off" aria-label="GTM container ID"><div class="err field-error" role="alert"></div></div>
+          <button class="btn" type="submit" data-action="byo-save">Save &amp; load my container</button>
+          <button class="btn ghost" type="button" id="byo-clear" data-action="byo-clear">Use site default</button>
+        </form>
+        <details class="small" style="margin-top:6px"><summary>Advanced: load the Contentsquare tag directly instead of through GTM</summary>
+          <div class="field" style="margin:8px 0 0;max-width:320px"><label for="byo-cs">Contentsquare tag ID</label><input id="byo-cs" name="cs" form="byo-form" placeholder="e.g. 3f2a9c1b7d4e5" autocomplete="off"><div class="err field-error" role="alert"></div></div>
+          <p class="muted">Use this <b>or</b> deploy the tag inside your container, never both, or every pageview counts twice.</p></details>
+        <div class="st-msg" id="st-1-msg"></div></div></li>
+      <li id="st-2"><span class="st-icon">2</span><div><b>Allow analytics cookies</b> <span class="small muted">(nothing loads before consent, like on a real site)</span><div class="st-msg" id="st-2-msg"></div></div></li>
+      <li id="st-3"><span class="st-icon">3</span><div><b>Check your container is running</b><div class="st-msg" id="st-3-msg"></div></div></li>
+      <li id="st-4"><span class="st-icon">4</span><div><b>Open GTM Preview on this site</b>
+        <div class="st-msg">In GTM click <b>Preview</b> and paste this address: <code id="site-url"></code> <button class="link-btn small" type="button" id="copy-site-url" data-action="copy-site-url">Copy</button><br>
+        Share a ready-made link with your ID: <code id="byo-link"></code> <button class="link-btn small" type="button" id="byo-copy" data-action="byo-copy-link">Copy</button><br>
+        <span class="muted">Your Contentsquare project must list <code>freak0601.github.io</code> as a tracked domain, or no data arrives.</span></div></div></li>
+      <li id="st-5"><span class="st-icon">5</span><div><b>Build, then grade yourself</b>
+        <div class="st-msg">Work through the modules below, do a full journey, then open the <a href="checker.html" class="btn sm" style="margin-left:4px">Implementation Checker</a>. It grades only commands sent while <b>your</b> container was active, and ignores anything the answer key sent.<br>
+        <span class="muted">Using a shared computer?</span> <button class="btn sm ghost" type="button" id="start-fresh" data-action="start-fresh">Start fresh</button> <span class="muted small">clears progress, the checker log, cart, orders and sign-in. Keeps your container ID.</span></div></div></li>
+    </ol>
+  </section>
+
   <div class="grid grid-4">
     <div class="card"><h3>Status</h3><div id="status" class="small"></div></div>
     <div class="card"><h3>Tracking mode</h3>
@@ -32,19 +58,6 @@
       </div>
       <p class="small muted" style="margin-top:8px">Progress: <b id="progress"></b></p>
     </div>
-  </div>
-
-  <div class="card" id="byo" style="margin-top:20px" data-component="your-setup">
-    <h3>🔧 Your setup — test <u>your own</u> GTM container or Contentsquare tag</h3>
-    <p class="small muted">Anyone can practise here without touching the code. What you save is stored in <b>this browser only</b> and replaces the site's default container, so two containers never fire together. Leave a box empty to use the site default; type <code>none</code> to switch it off.</p>
-    <form id="byo-form" class="grid grid-3" novalidate style="align-items:end">
-      <div class="field"><label for="byo-gtm">GTM container ID</label><input id="byo-gtm" name="gtm" placeholder="GTM-XXXXXXX" autocomplete="off"><div class="err field-error" role="alert"></div></div>
-      <div class="field"><label for="byo-cs">Contentsquare tag ID (optional)</label><input id="byo-cs" name="cs" placeholder="e.g. 3f2a9c1b7d4e5" autocomplete="off"><div class="err field-error" role="alert"></div></div>
-      <div class="field row"><button class="btn" type="submit" data-action="byo-save">Save &amp; reload</button><button class="btn ghost" type="button" id="byo-clear" data-action="byo-clear">Use site defaults</button></div>
-    </form>
-    <div id="byo-active" class="small"></div>
-    <p class="small muted" style="margin-top:8px">Share a ready-made link: <code id="byo-link"></code> <button class="link-btn small" type="button" id="byo-copy" data-action="byo-copy-link">Copy</button><br>
-    Use the CS tag box <b>or</b> deploy the tag through your container, not both. Your Contentsquare project must list <code>freak0601.github.io</code> as a tracked domain or no data arrives. Then open the <a href="checker.html">Implementation Checker</a> to grade your work.</p>
   </div>
 
   <div class="alert info small" style="margin-top:20px">
@@ -200,7 +213,8 @@ var DICT = [
  ["gift_option_select", "checkout → Additional information", "option (is_gift / gift_wrap), value"],
  ["size_guide_open / size_guide_tab / size_unit_toggle / size_compare", "product.html size guide", "product_id, guide_type, tab, unit, size_a, size_b"],
  ["size_recommendation / size_recommendation_apply / size_guide_download", "product.html → Find my size", "recommended_size, fit_preference, result"],
- ["back_to_top_click", "long pages", "scroll_y"]
+ ["back_to_top_click", "long pages", "scroll_y"],
+ ["container_check / byo_setup_save / byo_setup_reset", "lab.html → Start here", "result (loaded / failed / not-found), own_setup"]
 ];
 
 window.pageInit = function () {
@@ -237,32 +251,76 @@ window.pageInit = function () {
   }
   status(); setTimeout(status, 1500);
 
-  // ---------- Your setup (bring your own IDs) ----------
-  var cfg = window.CS_PRACTICE, bf = NT.$("#byo-form");
-  try { bf.gtm.value = localStorage.getItem("nt_override_gtm") || ""; bf.cs.value = localStorage.getItem("nt_override_cs") || ""; } catch (e) {}
-  function byoInfo() {
-    NT.$("#byo-active").innerHTML = '<p style="margin:10px 0 0">Active now → GTM: <b>' + (cfg.GTM_ID || "off") + '</b> <span class="muted">(' + cfg.GTM_SOURCE + ')</span> · CS tag: <b>' + (cfg.TAG_ID || "off") + '</b> <span class="muted">(' + cfg.TAG_SOURCE + ')</span> · Loader: <b>' + window.__csLoaderStatus + '</b>' +
-      (window.google_tag_manager ? ' · Containers on page: <b>' + Object.keys(window.google_tag_manager).filter(function (k) { return /^GTM-/.test(k); }).join(", ") + '</b>' : '') + '</p>';
-    var link = location.href.replace(/lab\.html.*$/, "index.html") + "?gtm_id=" + (bf.gtm.value.trim().toUpperCase() || "GTM-XXXXXXX");
-    NT.$("#byo-link").textContent = link;
+  // ---------- Start here (bring your own container) ----------
+  var cfg = window.CS_PRACTICE, bf = NT.$("#byo-form"), csIn = NT.$("#byo-cs");
+  var savedG = "", savedC = "";
+  try { savedG = localStorage.getItem("nt_override_gtm") || ""; savedC = localStorage.getItem("nt_override_cs") || ""; } catch (e) {}
+  bf.gtm.value = savedG; csIn.value = savedC;
+  var root = location.href.replace(/[^\/]*([?#].*)?$/, "");
+  NT.$("#site-url").textContent = root + "index.html";
+  function mark(n, state, html) { var li = NT.$("#st-" + n); li.className = "st-" + state; li.querySelector(".st-icon").textContent = state === "ok" ? "✓" : state === "bad" ? "!" : String(n); if (html !== undefined) NT.$("#st-" + n + "-msg").innerHTML = html; }
+  function consent() { try { return localStorage.getItem("nt_consent"); } catch (e) { return null; } }
+  function keyOn() { try { var v = localStorage.getItem("cs_solutions"); return (v ? v === "on" : cfg.SOLUTIONS_DEFAULT) && localStorage.getItem("nt_dl_mode") !== "off"; } catch (e) { return false; } }
+  var reported = {};
+  function refresh() {
+    var own = cfg.IS_OWN_SETUP, gid = cfg.GTM_ID;
+    NT.$("#byo-link").textContent = root + "index.html?gtm_id=" + ((bf.gtm.value.trim().toUpperCase() || savedG || "GTM-XXXXXXX").replace(/^NONE$/, "none"));
+    // 1
+    if (own && gid) mark(1, "ok", "Using <b>your</b> container <b>" + gid + "</b>" + (cfg.TAG_ID ? " + CS tag <b>" + cfg.TAG_ID + "</b>" : "") + ".");
+    else if (own && !gid && cfg.TAG_ID) mark(1, "ok", "Using <b>your</b> Contentsquare tag <b>" + cfg.TAG_ID + "</b> without GTM.");
+    else if (own) mark(1, "todo", "GTM is switched off for this browser. Enter an ID to test a container.");
+    else mark(1, "todo", gid ? "Right now the site's own demo container (<b>" + gid + "</b>) is loading. Enter yours to replace it." : "No container yet.");
+    // 2
+    var c = consent();
+    if (c === "granted") mark(2, "ok", "Analytics cookies allowed.");
+    else mark(2, c === "denied" ? "bad" : "todo", (c === "denied" ? "You rejected analytics cookies, so no tags can load. " : "Not answered yet. ") + '<button class="btn sm" type="button" id="grant-consent" data-action="grant-consent">Allow analytics cookies</button>');
+    // 3
+    var st = window.__gtmStatus, warn = keyOn() ? '<div class="alert error small" style="margin-top:8px">The <b>answer key is ON</b>: it sends Contentsquare commands too, so you can\'t tell your work from it. <button class="btn sm" type="button" id="key-off" data-action="answer-key-off">Turn it off</button></div>' : "";
+    if (!gid) mark(3, cfg.TAG_ID ? "ok" : "todo", (cfg.TAG_ID ? "No GTM: the Contentsquare tag loads directly (status: <b>" + window.__csLoaderStatus + "</b>)." : "Waiting for a container ID (step 1).") + warn);
+    else if (c !== "granted") mark(3, "todo", "Waiting for consent (step 2)." + warn);
+    else if (st === "loaded") {
+      var all = window.google_tag_manager ? Object.keys(window.google_tag_manager).filter(function (k) { return /^GTM-/.test(k); }) : [];
+      mark(3, "ok", "✅ <b>" + gid + "</b> is loaded and running on this page." + (all.length > 1 ? " <span class='muted'>(Also on page: " + all.filter(function (k) { return k !== gid; }).join(", ") + ": these are containers loaded <i>by your container</i>.)</span>" : "") + warn);
+    } else if (st === "failed" || st === "not-found") {
+      mark(3, "bad", "❌ <b>" + gid + "</b> did not load. Check that: the ID is typed correctly · the container has been <b>published</b> at least once (Submit → Publish) · no ad blocker or privacy extension is blocking googletagmanager.com. Then reload this page." + warn);
+    } else mark(3, "todo", "Loading " + gid + "…" + warn);
+    if (!reported[st] && (st === "loaded" || st === "failed" || st === "not-found")) { reported[st] = 1; NT.dl("container_check", { result: st, own_setup: !!own }); }
+    // 4, 5
+    mark(4, NT.$("#st-3").className === "st-ok" ? "ok" : "todo");
+    mark(5, "todo");
   }
-  byoInfo(); setTimeout(byoInfo, 2000);
-  bf.gtm.addEventListener("input", byoInfo);
+  refresh(); setInterval(refresh, 800); // keeps up with the cookie banner and a late-loading container
+  bf.gtm.addEventListener("input", refresh);
+  NT.$("#byo").addEventListener("click", function (e) {
+    if (e.target.id === "grant-consent") { NT.setConsent("granted"); setTimeout(refresh, 50); }
+    if (e.target.id === "key-off") { try { localStorage.setItem("cs_solutions", "off"); } catch (x) {} location.reload(); }
+  });
   bf.addEventListener("submit", function (e) {
     e.preventDefault();
-    var g = bf.gtm.value.trim().toUpperCase(), c = bf.cs.value.trim().toLowerCase(), ok = true;
-    function chk(el, v, re, msg) { var fl = el.closest(".field"), bad = v && v !== "NONE" && v !== "none" && !re.test(v); fl.classList.toggle("invalid", bad); fl.querySelector(".err").textContent = bad ? msg : ""; if (bad) { ok = false; NT.dl("form_error", { form_id: "byo-form", field: el.name, error_message: "invalid_format" }); } }
-    chk(bf.gtm, g, cfg.VALID.gtm, "Looks like GTM-ABC1234"); chk(bf.cs, c, cfg.VALID.cs, "8–20 lowercase letters/digits");
+    var g = bf.gtm.value.trim().toUpperCase(), c = csIn.value.trim().toLowerCase(), ok = true;
+    function chk(el, v, re, msg) { var fl = el.closest(".field"), bad = !!v && v !== "NONE" && v !== "none" && !re.test(v); fl.classList.toggle("invalid", bad); fl.querySelector(".err").textContent = bad ? msg : ""; if (bad) { ok = false; NT.dl("form_error", { form_id: "byo-form", field: el.name, error_message: "invalid_format" }); } }
+    chk(bf.gtm, g, cfg.VALID.gtm, "That doesn't look like a container ID (GTM-ABC1234)"); chk(csIn, c, cfg.VALID.cs, "8–20 lowercase letters or digits");
+    if (!g && !c) { ok = false; var fl = bf.gtm.closest(".field"); fl.classList.add("invalid"); fl.querySelector(".err").textContent = "Enter your container ID"; }
     if (!ok) return;
     try {
-      if (g) localStorage.setItem("nt_override_gtm", g === "NONE" ? "none" : g); else localStorage.removeItem("nt_override_gtm");
+      if (g) localStorage.setItem("nt_override_gtm", g === "NONE" ? "none" : g); else localStorage.setItem("nt_override_gtm", "none");
       if (c) localStorage.setItem("nt_override_cs", c); else localStorage.removeItem("nt_override_cs");
+      if (!localStorage.getItem("cs_solutions")) localStorage.setItem("cs_solutions", "off");
     } catch (e2) {}
     NT.dl("byo_setup_save", { gtm_custom: !!g, cs_custom: !!c });
     location.reload();
   });
   NT.$("#byo-clear").onclick = function () { try { localStorage.removeItem("nt_override_gtm"); localStorage.removeItem("nt_override_cs"); } catch (e) {} NT.dl("byo_setup_reset", {}); location.reload(); };
-  NT.$("#byo-copy").onclick = function () { try { navigator.clipboard.writeText(NT.$("#byo-link").textContent); NT.toast("Link copied", "success"); } catch (e) {} };
+  function copy(txt) { try { navigator.clipboard.writeText(txt).then(function () { NT.toast("Copied", "success"); }, function () { NT.toast("Copy not allowed here: select the text instead", "error"); }); } catch (e) {} }
+  NT.$("#byo-copy").onclick = function () { copy(NT.$("#byo-link").textContent); };
+  NT.$("#copy-site-url").onclick = function () { copy(NT.$("#site-url").textContent); };
+  NT.$("#start-fresh").onclick = function () {
+    if (!confirm("Start fresh? This clears lab progress, the checker log, cart, orders, wishlist and sign-in in this browser. Your container ID and cookie choice are kept.")) return;
+    var keep = {}; ["nt_override_gtm", "nt_override_cs", "nt_consent", "nt_consent_marketing", "nt_dl_mode"].forEach(function (k) { try { var v = localStorage.getItem(k); if (v !== null) keep[k] = v; } catch (e) {} });
+    try { localStorage.clear(); sessionStorage.clear(); for (var k in keep) localStorage.setItem(k, keep[k]); localStorage.setItem("cs_solutions", "off"); } catch (e) {}
+    ["nt_login", "nt_user_id", "nt_user_tier"].forEach(function (n) { document.cookie = n + "=; max-age=0; path=/"; });
+    location.reload();
+  };
   NT.$("#sol-toggle").onchange = function () { try { localStorage.setItem("cs_solutions", this.checked ? "on" : "off"); } catch (e) {} location.reload(); };
   NT.$("#reset-consent-btn").onclick = function () { try { localStorage.removeItem("nt_consent"); } catch (e) {} location.reload(); };
   NT.$("#reset-tx").onclick = function () { try { localStorage.removeItem("cs_sent_tx"); } catch (e) {} NT.toast("Sent-transaction memory cleared"); };

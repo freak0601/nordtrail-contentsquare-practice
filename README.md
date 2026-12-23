@@ -38,7 +38,7 @@ No backend, no build step. Plain HTML/CSS/JS.
 **Practice:** `lab.html` (exercises, modes, answer key, resets) · `bug-lab.html` (errors, frustration, Web Vitals) · `iframe-widget.html`
 
 ## Bring your own GTM container (no code changes)
-Anyone can test their own implementation on the live site:
+Anyone can test their own implementation on the live site. The **Start here** box at the top of `lab.html` walks them through it: enter a container ID, allow analytics cookies, a live check that the container really loaded (with reasons if it didn't: typo, unpublished container, ad blocker), the GTM Preview address, and a **Start fresh** button for shared computers. The answer key is switched off for them, and the Checker only grades commands recorded while their own setup was active.
 - **Lab page → "Your setup"**: paste a GTM ID (and optionally a Contentsquare tag ID). Saved in that browser only; it replaces the default container so two containers never fire together.
 - **Or by URL**: `index.html?gtm_id=GTM-XXXXXXX`, `?cs_tag_id=abc123…`, `?gtm_id=none` (switch off), `?gtm_id=reset` (back to default).
 - Your Contentsquare project must list `freak0601.github.io` as a tracked domain.

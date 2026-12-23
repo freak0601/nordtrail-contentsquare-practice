@@ -126,7 +126,10 @@
   NT.checkLog = function (kind, data) {
     try {
       var l = JSON.parse(localStorage.getItem("nt_check_log") || "[]");
-      l.push({ k: kind, ts: Date.now(), pg: location.pathname.split("/").pop() || "index.html", d: data });
+      // every entry carries the setup it was recorded under, so the checker grades only the current container's work
+      var c = window.CS_PRACTICE || {}, sol = false;
+      try { var sv = localStorage.getItem("cs_solutions"); sol = (sv ? sv === "on" : !!c.SOLUTIONS_DEFAULT) && localStorage.getItem("nt_dl_mode") !== "off"; } catch (e) {}
+      l.push({ k: kind, ts: Date.now(), pg: location.pathname.split("/").pop() || "index.html", d: data, gtm: c.GTM_ID || "", cs: c.TAG_ID || "", key: sol });
       localStorage.setItem("nt_check_log", JSON.stringify(l.slice(-800)));
     } catch (e) {}
   };

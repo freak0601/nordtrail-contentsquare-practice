@@ -50,6 +50,7 @@ window.CS_PRACTICE = {
   }
   apply("gtm_id", "nt_override_gtm", "gtm", "GTM_ID", "GTM_SOURCE");
   apply("cs_tag_id", "nt_override_cs", "cs", "TAG_ID", "TAG_SOURCE");
+  cfg.IS_OWN_SETUP = /URL|saved/.test(cfg.GTM_SOURCE + cfg.TAG_SOURCE);
   cfg.VALID = VALID;
 })();
 
@@ -67,11 +68,11 @@ window.CS_PRACTICE = {
       return v ? v === "on" : cfg.SOLUTIONS_DEFAULT;
     } catch (e) { return cfg.SOLUTIONS_DEFAULT; }
   }
-  function addScript(src, cb) {
+  function addScript(src, cb, errCb) {
     var s = document.createElement("script");
     s.async = false; s.src = src;
     if (cb) s.onload = cb;
-    s.onerror = function(){ console.warn("[loader] failed to load", src); };
+    s.onerror = function(){ console.warn("[loader] failed to load", src); if (errCb) errCb(); };
     document.head.appendChild(s);
   }
   function basePath() { // works from any page depth
@@ -95,14 +96,18 @@ window.CS_PRACTICE = {
     //     compare with the Custom HTML snippet in the Contentsquare docs.
     if (cfg.TAG_ID) {
       if (typeof window.CS_CONF === "undefined") {
-        addScript("https://t.contentsquare.net/uxa/" + cfg.TAG_ID + ".js", function(){ window.__csLoaderStatus = "tag-loaded"; });
+        addScript("https://t.contentsquare.net/uxa/" + cfg.TAG_ID + ".js", function(){ window.__csLoaderStatus = "tag-loaded"; }, function () { window.__csLoaderStatus = "tag-failed"; });
       }
     }
 
     // --- Optional GTM container
     if (cfg.GTM_ID) {
       window.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
-      addScript("https://www.googletagmanager.com/gtm.js?id=" + cfg.GTM_ID);
+      // __gtmStatus: loading → loaded | not-found (script came back but no such published container) | failed (404, typo, ad blocker, offline)
+      window.__gtmStatus = "loading";
+      addScript("https://www.googletagmanager.com/gtm.js?id=" + cfg.GTM_ID, function () {
+        window.__gtmStatus = (window.google_tag_manager && window.google_tag_manager[cfg.GTM_ID]) ? "loaded" : "not-found";
+      }, function () { window.__gtmStatus = "failed"; });
     }
     if (!cfg.TAG_ID && !cfg.GTM_ID) window.__csLoaderStatus = "no-tag-id";
   }

@@ -21,11 +21,12 @@
       <!-- STEP 1 -->
       <section class="card" data-step="contact">
         <h2>1. Contact</h2>
-        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" class="pii" autocomplete="off"><div class="err field-error" role="alert"></div></div>
-        <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" class="pii" autocomplete="off"><div class="err field-error" role="alert"></div></div>
+        <div class="field"><label for="email">Email <span class="tip-slot" data-tip-id="checkout_email" data-tip-text="We send your order confirmation and tracking link here. Never shared."></span></label><input id="email" name="email" type="email" class="pii" autocomplete="off"><div class="err field-error" role="alert"></div></div>
+        <div class="field"><label for="phone">Phone <span class="tip-slot" data-tip-id="checkout_phone" data-tip-text="Only used by the courier if they can't find your address."></span></label><input id="phone" name="phone" type="tel" class="pii" autocomplete="off"><div class="err field-error" role="alert"></div></div>
+        <div class="field"><label for="heard">How did you hear about us? (optional)</label><select id="heard" name="heard"><option value="">Choose…</option><option value="search">Google / search engine</option><option value="instagram">Instagram</option><option value="youtube">YouTube</option><option value="friend">A friend</option><option value="store">In a Nordtrail store</option><option value="other">Other</option></select></div>
         <label class="small"><input type="checkbox" name="marketing"> Email me trail news</label>
         <p class="small muted">Have an account? <a href="account.html?next=checkout.html">Sign in</a></p>
-        <button type="button" class="btn" data-next="shipping">Continue to shipping</button>
+        <button type="button" class="btn" data-next="shipping" data-action="checkout-continue">Continue to shipping</button>
       </section>
       <!-- STEP 2 -->
       <section class="card hidden" data-step="shipping">
@@ -34,15 +35,19 @@
           <div class="field"><label>First name</label><input name="first" class="pii"><div class="err field-error" role="alert"></div></div>
           <div class="field"><label>Last name</label><input name="last" class="pii"><div class="err field-error" role="alert"></div></div>
         </div>
-        <div class="field"><label>Address</label><input name="address" class="pii"><div class="err field-error" role="alert"></div></div>
-        <div class="grid grid-3">
-          <div class="field"><label>City</label><input name="city"><div class="err field-error" role="alert"></div></div>
-          <div class="field"><label>ZIP</label><input name="zip" inputmode="numeric" class="pii"><div class="err field-error" role="alert"></div></div>
-          <div class="field"><label>Country</label><select name="country"><option value="">Select…</option><option>United States</option><option>United Arab Emirates</option><option>India</option><option>United Kingdom</option><option>Germany</option></select><div class="err field-error" role="alert"></div></div>
+        <div class="grid grid-2">
+          <div class="field"><label for="country">Country</label><select id="country" name="country"><option value="">Select country…</option><option>United States</option><option>United Arab Emirates</option><option>India</option><option>United Kingdom</option><option>Germany</option></select><div class="err field-error" role="alert"></div></div>
+          <div class="field"><label for="zip">ZIP / postcode <span class="tip-slot" data-tip-id="checkout_zip" data-tip-text="Enter your ZIP and we fill in the city and region for you. Try 10001, 560038, SW1A 1AA or 10115."></span></label><input id="zip" name="zip" class="pii" autocomplete="off" placeholder="Choose a country first"><div class="autofill-note" id="zip-note" aria-live="polite"></div><div class="err field-error" role="alert"></div></div>
         </div>
+        <div class="grid grid-2">
+          <div class="field"><label for="city">City</label><input id="city" name="city"><div class="err field-error" role="alert"></div></div>
+          <div class="field"><label for="region">State / region</label><select id="region" name="region"><option value="">Select a country first</option></select><div class="err field-error" role="alert"></div></div>
+        </div>
+        <div class="field"><label>Street address</label><input name="address" class="pii"><div class="err field-error" role="alert"></div></div>
+        <div class="field"><label for="address-type">Address type</label><select id="address-type" name="addressType"><option value="home">Home</option><option value="work">Work</option><option value="other">Other</option></select></div>
         <label class="small"><input type="checkbox" name="billingSame" checked> Billing address same as shipping</label>
         <div id="billing" class="hidden" style="margin-top:10px"><div class="field"><label>Billing address</label><input name="billingAddress" class="pii"><div class="err field-error" role="alert"></div></div></div>
-        <div class="row" style="margin-top:10px"><button type="button" class="btn ghost" data-next="contact">Back</button><button type="button" class="btn" data-next="delivery">Continue to delivery</button></div>
+        <div class="row" style="margin-top:10px"><button type="button" class="btn ghost" data-next="contact">Back</button><button type="button" class="btn" data-next="delivery" data-action="checkout-continue">Continue to delivery</button></div>
       </section>
       <!-- STEP 3 -->
       <section class="card hidden" data-step="delivery">
@@ -53,8 +58,18 @@
           <label><input type="radio" name="delivery" value="pickup"> Pick-up point — free</label>
         </div>
         <div class="err field-error" role="alert" id="delivery-err"></div>
-        <div class="field"><label>Delivery instructions (optional)</label><textarea name="instructions" rows="2" maxlength="140"></textarea></div>
-        <div class="row"><button type="button" class="btn ghost" data-next="shipping">Back</button><button type="button" class="btn" data-next="payment">Continue to payment</button></div>
+        <div class="field" id="slot-field"><label for="slot">Preferred delivery time <span class="tip-slot" data-tip-id="checkout_slot" data-tip-text="Couriers try to arrive in this window but cannot guarantee it."></span></label><select id="slot" name="slot"><option value="any">Any time</option><option value="morning">Morning (8:00–12:00)</option><option value="afternoon">Afternoon (12:00–17:00)</option><option value="evening">Evening (17:00–21:00)</option></select></div>
+        <fieldset class="card" id="additional-info" data-component="additional-information" style="margin:14px 0;box-shadow:none">
+          <legend><b>Additional information</b> <span class="small muted">(optional)</span></legend>
+          <label class="small" style="display:block;margin-bottom:8px"><input type="checkbox" name="isGift"> This order is a gift</label>
+          <div id="gift-options" class="hidden">
+            <label class="small" style="display:block;margin-bottom:8px"><input type="checkbox" name="giftWrap"> Add gift wrapping (+$5.00) <span class="tip-slot" data-tip-id="checkout_giftwrap" data-tip-text="Recycled paper and a fabric ribbon. Prices are hidden on the packing slip."></span></label>
+            <div class="field"><label for="gift-message">Gift message <span class="small muted" id="gm-count">0/150</span></label><textarea id="gift-message" name="giftMessage" rows="2" maxlength="150" class="pii"></textarea></div>
+          </div>
+          <div class="field"><label for="instructions">Order notes / delivery instructions</label><textarea id="instructions" name="instructions" rows="2" maxlength="140" placeholder="e.g. leave with the concierge"></textarea></div>
+          <div class="field"><label for="company">Company name (for invoices)</label><input id="company" name="company"></div>
+        </fieldset>
+        <div class="row"><button type="button" class="btn ghost" data-next="shipping">Back</button><button type="button" class="btn" data-next="payment" data-action="checkout-continue">Continue to payment</button></div>
       </section>
       <!-- STEP 4 -->
       <section class="card hidden" data-step="payment">
@@ -67,13 +82,14 @@
         <div id="card-fields">
           <div class="field"><label>Name on card</label><input name="cardName" class="pii" autocomplete="off"><div class="err field-error" role="alert"></div></div>
           <div class="field"><label>Card number</label><input name="cardNumber" class="pii sensitive" inputmode="numeric" autocomplete="off" placeholder="4242 4242 4242 4242"><div class="err field-error" role="alert"></div></div>
-          <div class="grid grid-2">
-            <div class="field"><label>Expiry (MM/YY)</label><input name="exp" class="sensitive" autocomplete="off" placeholder="12/29"><div class="err field-error" role="alert"></div></div>
-            <div class="field"><label>CVC</label><input name="cvc" class="sensitive" autocomplete="off" inputmode="numeric" maxlength="4"><div class="err field-error" role="alert"></div></div>
+          <div class="grid grid-3">
+            <div class="field"><label for="exp-month">Expiry month</label><select id="exp-month" name="expMonth" class="sensitive"><option value="">MM</option></select><div class="err field-error" role="alert"></div></div>
+            <div class="field"><label for="exp-year">Expiry year</label><select id="exp-year" name="expYear" class="sensitive"><option value="">YYYY</option></select><div class="err field-error" role="alert"></div></div>
+            <div class="field"><label for="cvc">CVC <span class="tip-slot" data-tip-id="checkout_cvc" data-tip-text="The 3 digits on the back of your card (4 on the front for Amex)."></span></label><input id="cvc" name="cvc" class="sensitive" autocomplete="off" inputmode="numeric" maxlength="4"><div class="err field-error" role="alert"></div></div>
           </div>
         </div>
         <div id="pay-error" class="alert error hidden"></div>
-        <div class="row"><button type="button" class="btn ghost" data-next="delivery">Back</button><button type="button" class="btn" data-next="review">Review order</button></div>
+        <div class="row"><button type="button" class="btn ghost" data-next="delivery">Back</button><button type="button" class="btn" data-next="review" data-action="checkout-continue">Review order</button></div>
       </section>
       <!-- STEP 5 -->
       <section class="card hidden" data-step="review">
@@ -81,7 +97,8 @@
         <div id="review-box" class="small"></div>
         <label class="small" style="display:block;margin:12px 0"><input type="checkbox" name="terms"> I agree to the (fictional) terms</label>
         <div class="err field-error" role="alert" id="terms-err"></div>
-        <div class="row"><button type="button" class="btn ghost" data-next="payment">Back</button><button type="submit" class="btn accent" id="place-order">Place order</button></div>
+        <div class="row"><button type="button" class="btn ghost" data-next="payment">Back</button><button type="submit" class="btn accent" id="place-order" data-action="place-order">Place order</button></div>
+        <div class="secure-note">🔒 Secure, encrypted checkout <span class="tip-slot" data-tip-id="place_order_info" data-tip-text="You are charged only when the order ships. Free returns within 60 days. (Practice store: nothing is ever charged.)"></span></div>
       </section>
     </form>
 
@@ -109,14 +126,71 @@ window.pageInit = function () {
   function totals() {
     var sub = NT.cart.subtotal(), disc = promo ? sub * promo.pct / 100 : 0, d = f.delivery.value;
     var ship = d === "express" ? 15 : d === "pickup" ? 0 : (sub - disc >= 150 ? 0 : 7.95);
+    var wrap = f.isGift.checked && f.giftWrap.checked ? 5 : 0;
     var tax = (sub - disc) * 0.08;
-    return { sub: sub, disc: disc, ship: ship, tax: tax, total: sub - disc + ship + tax };
+    return { sub: sub, disc: disc, ship: ship, wrap: wrap, tax: tax, total: sub - disc + ship + wrap + tax };
   }
+
+  // ---------- regions + ZIP autofill (simulated lookup service) ----------
+  var REGIONS = {
+    "United States": ["Alabama", "Arizona", "California", "Colorado", "Florida", "Georgia", "Illinois", "Massachusetts", "New York", "Texas", "Washington", "Other"],
+    "United Arab Emirates": ["Abu Dhabi", "Ajman", "Dubai", "Fujairah", "Ras Al Khaimah", "Sharjah", "Umm Al Quwain"],
+    "India": ["Chhattisgarh", "Delhi", "Goa", "Gujarat", "Karnataka", "Kerala", "Maharashtra", "Punjab", "Rajasthan", "Tamil Nadu", "Telangana", "Uttar Pradesh", "West Bengal", "Other"],
+    "United Kingdom": ["England", "Northern Ireland", "Scotland", "Wales"],
+    "Germany": ["Baden-Württemberg", "Bayern", "Berlin", "Hamburg", "Hessen", "Niedersachsen", "Nordrhein-Westfalen", "Sachsen", "Other"]
+  };
+  var ZIPS = {
+    "United States": { pattern: /^\d{5}$/, hint: "5 digits, e.g. 10001", map: { "10001": ["New York", "New York"], "94105": ["San Francisco", "California"], "60601": ["Chicago", "Illinois"], "98101": ["Seattle", "Washington"], "30301": ["Atlanta", "Georgia"] } },
+    "United Arab Emirates": { pattern: /^\d{5}$/, hint: "5 digits, e.g. 00000 (Dubai), 11111 (Abu Dhabi)", map: { "00000": ["Dubai", "Dubai"], "11111": ["Abu Dhabi", "Abu Dhabi"], "22222": ["Sharjah", "Sharjah"] } },
+    "India": { pattern: /^\d{6}$/, hint: "6-digit PIN, e.g. 560038", map: { "110001": ["New Delhi", "Delhi"], "400001": ["Mumbai", "Maharashtra"], "560038": ["Bengaluru", "Karnataka"], "492001": ["Raipur", "Chhattisgarh"], "700001": ["Kolkata", "West Bengal"] } },
+    "United Kingdom": { pattern: /^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/i, hint: "e.g. SW1A 1AA", map: { "SW1A1AA": ["London", "England"], "M11AE": ["Manchester", "England"], "EH11YZ": ["Edinburgh", "Scotland"], "CF101AA": ["Cardiff", "Wales"] } },
+    "Germany": { pattern: /^\d{5}$/, hint: "5 digits, e.g. 10115", map: { "10115": ["Berlin", "Berlin"], "80331": ["München", "Bayern"], "20095": ["Hamburg", "Hamburg"] } }
+  };
+  function fillRegions(country, keep) {
+    var r = REGIONS[country] || [];
+    f.region.innerHTML = '<option value="">' + (r.length ? "Select state / region…" : "Select a country first") + '</option>' + r.map(function (x) { return "<option>" + x + "</option>"; }).join("");
+    if (keep && r.indexOf(keep) > -1) f.region.value = keep;
+    f.zip.placeholder = ZIPS[country] ? ZIPS[country].hint : "Choose a country first";
+  }
+  var zipTimer, lastLookup = "";
+  function zipLookup(force) {
+    var c = f.country.value, z = f.zip.value.trim().toUpperCase(), cfg = ZIPS[c], note = NT.$("#zip-note");
+    if (!cfg || !cfg.pattern.test(z)) { note.textContent = ""; note.className = "autofill-note"; return; }
+    var key = c + "|" + z.replace(/\s/g, ""); if (key === lastLookup && !force) return; lastLookup = key;
+    note.textContent = "Looking up " + z + "…"; note.className = "autofill-note";
+    // a real request, so you can practise Network-request masking / API error tracking on it (it 404s on GitHub Pages; the answer is simulated)
+    fetch("api/address-lookup?country=" + encodeURIComponent(c) + "&zip=" + encodeURIComponent(z)).catch(function () {}).then(function () {
+      var hit = cfg.map[z.replace(/\s/g, "")];
+      if (hit) {
+        f.city.value = hit[0]; fillRegions(c, hit[1]);
+        note.textContent = "✓ Found " + hit[0] + ", " + hit[1] + ". City and region filled in."; note.className = "autofill-note ok";
+        ["city", "region"].forEach(function (n) { var fl = f[n].closest(".field"); fl.classList.remove("invalid"); fl.querySelector(".err").textContent = ""; });
+        NT.dl("address_autofill", { result: "found", country: c, zip_prefix: z.slice(0, 2), city: hit[0], region: hit[1] });
+      } else {
+        note.textContent = "We couldn't find " + z + ". Please enter your city and region."; note.className = "autofill-note miss";
+        NT.dl("address_autofill", { result: "not_found", country: c, zip_prefix: z.slice(0, 2) });
+      }
+    });
+  }
+  f.zip.addEventListener("input", function () { clearTimeout(zipTimer); zipTimer = setTimeout(zipLookup, 400); });
+  f.zip.addEventListener("blur", function () { clearTimeout(zipTimer); zipLookup(); });
+  f.country.addEventListener("change", function () { fillRegions(f.country.value); lastLookup = ""; NT.$("#zip-note").textContent = ""; if (f.zip.value) zipLookup(true); });
+  // expiry selects
+  var nowY = new Date().getFullYear();
+  f.expMonth.insertAdjacentHTML("beforeend", Array.apply(null, Array(12)).map(function (_, i) { var m = ("0" + (i + 1)).slice(-2); return '<option value="' + m + '">' + m + '</option>'; }).join(""));
+  f.expYear.insertAdjacentHTML("beforeend", Array.apply(null, Array(11)).map(function (_, i) { return '<option value="' + (nowY + i) + '">' + (nowY + i) + '</option>'; }).join(""));
+  // info tooltips
+  NT.$$(".tip-slot").forEach(function (sl) { sl.outerHTML = NT.tip(sl.getAttribute("data-tip-id"), sl.getAttribute("data-tip-text")); });
+  // gift options
+  f.isGift.addEventListener("change", function () { NT.$("#gift-options").classList.toggle("hidden", !f.isGift.checked); summary(); NT.dl("gift_option_select", { option: "is_gift", value: f.isGift.checked }); });
+  f.giftWrap.addEventListener("change", function () { summary(); NT.dl("gift_option_select", { option: "gift_wrap", value: f.giftWrap.checked, price: 5 }); });
+  f.giftMessage.addEventListener("input", function () { NT.$("#gm-count").textContent = this.value.length + "/150"; });
+
   function summary() {
     var t = totals();
     NT.$("#co-items").innerHTML = NT.cart.items().map(function (i) { return '<div class="summary-line"><span>' + i.qty + '× ' + NT.esc(i.name) + '</span><span>' + NT.money(i.qty * i.price) + '</span></div>'; }).join("");
     NT.$("#c-sub").textContent = NT.money(t.sub); NT.$("#c-disc").textContent = promo ? "−" + NT.money(t.disc) : "—";
-    NT.$("#c-ship").textContent = t.ship ? NT.money(t.ship) : "Free"; NT.$("#c-tax").textContent = NT.money(t.tax); NT.$("#c-total").textContent = NT.money(t.total);
+    NT.$("#c-ship").textContent = (t.ship ? NT.money(t.ship) : "Free") + (t.wrap ? " + wrap " + NT.money(t.wrap) : ""); NT.$("#c-tax").textContent = NT.money(t.tax); NT.$("#c-total").textContent = NT.money(t.total);
   }
   function setErr(name, msg) {
     var el = f[name], fld = el.closest ? el.closest(".field") : null;
@@ -132,8 +206,10 @@ window.pageInit = function () {
     },
     shipping: function () {
       var r = [setErr("first", f.first.value.trim() ? "" : "Required"), setErr("last", f.last.value.trim() ? "" : "Required"),
-        setErr("address", f.address.value.trim().length > 4 ? "" : "Enter your street address"), setErr("city", f.city.value.trim() ? "" : "Required"),
-        setErr("zip", /^\w{3,10}$/.test(f.zip.value.trim()) ? "" : "Invalid ZIP"), setErr("country", f.country.value ? "" : "Choose a country")];
+        setErr("country", f.country.value ? "" : "Choose a country"),
+        setErr("zip", ZIPS[f.country.value] ? (ZIPS[f.country.value].pattern.test(f.zip.value.trim()) ? "" : "Format: " + ZIPS[f.country.value].hint) : (f.zip.value.trim() ? "" : "Required")),
+        setErr("city", f.city.value.trim() ? "" : "Required"), setErr("region", f.region.value ? "" : "Choose a state / region"),
+        setErr("address", f.address.value.trim().length > 4 ? "" : "Enter your street address")];
       if (!f.billingSame.checked) r.push(setErr("billingAddress", f.billingAddress.value.trim() ? "" : "Required"));
       return r.every(Boolean);
     },
@@ -144,9 +220,9 @@ window.pageInit = function () {
     },
     payment: function () {
       if (f.method.value !== "card") return true;
-      var exp = /^(\d{2})\/(\d{2})$/.exec(f.exp.value.trim()), expOk = exp && +exp[1] >= 1 && +exp[1] <= 12 && new Date(2000 + +exp[2], +exp[1]) > new Date();
+      var expOk = f.expMonth.value && f.expYear.value && new Date(+f.expYear.value, +f.expMonth.value) > new Date();
       return [setErr("cardName", f.cardName.value.trim() ? "" : "Required"), setErr("cardNumber", digits(f.cardNumber.value).length === 16 ? "" : "Card number must be 16 digits"),
-              setErr("exp", expOk ? "" : "Invalid or past expiry"), setErr("cvc", /^\d{3,4}$/.test(f.cvc.value) ? "" : "3 or 4 digits")].every(Boolean);
+              setErr("expMonth", f.expMonth.value ? "" : "Month"), setErr("expYear", f.expYear.value ? (expOk ? "" : "Card has expired") : "Year"), setErr("cvc", /^\d{3,4}$/.test(f.cvc.value) ? "" : "3 or 4 digits")].every(Boolean);
     },
     review: function () { return true; }
   };
@@ -165,7 +241,7 @@ window.pageInit = function () {
   }
   function renderReview() {
     var t = totals();
-    NT.$("#review-box").innerHTML = '<p><b>Contact:</b> <span class="pii">' + NT.esc(f.email.value) + '</span></p><p><b>Ship to:</b> <span class="pii">' + NT.esc(f.first.value + " " + f.last.value + ", " + f.address.value) + '</span>, ' + NT.esc(f.city.value + ", " + f.country.value) + '</p><p><b>Delivery:</b> ' + f.delivery.value + '</p><p><b>Payment:</b> ' + (f.method.value === "card" ? "Card ending " + digits(f.cardNumber.value).slice(-4) : f.method.value) + '</p><p><b>Total:</b> ' + NT.money(t.total) + '</p>';
+    NT.$("#review-box").innerHTML = '<p><b>Contact:</b> <span class="pii">' + NT.esc(f.email.value) + '</span></p><p><b>Ship to:</b> <span class="pii">' + NT.esc(f.first.value + " " + f.last.value + ", " + f.address.value) + '</span>, ' + NT.esc(f.city.value + ", " + f.country.value) + '</p><p><b>Delivery:</b> ' + f.delivery.value + (f.delivery.value !== "pickup" ? ", " + f.slot.options[f.slot.selectedIndex].text : "") + '</p>' + (f.isGift.checked ? '<p><b>Gift:</b> yes' + (f.giftWrap.checked ? ", wrapped" : "") + '</p>' : '') + (f.instructions.value.trim() ? '<p><b>Notes:</b> ' + NT.esc(f.instructions.value.trim()) + '</p>' : '') + '<p><b>Payment:</b> ' + (f.method.value === "card" ? "Card ending " + digits(f.cardNumber.value).slice(-4) : f.method.value) + '</p><p><b>Total:</b> ' + NT.money(t.total) + '</p>';
   }
 
   f.addEventListener("click", function (e) {
@@ -182,7 +258,7 @@ window.pageInit = function () {
   f.addEventListener("focusin", function (e) { if (!started && e.target.name) { started = true; NT.dl("form_start", { form_id: "checkout", first_field: e.target.name }); } });
   f.addEventListener("change", function (e) {
     if (e.target.name === "billingSame") NT.$("#billing").classList.toggle("hidden", e.target.checked);
-    if (e.target.name === "delivery") { NT.ls("nt_ship", e.target.value); summary(); NT.dl("shipping_method_select", { shipping_tier: e.target.value, location: "checkout" }); }
+    if (e.target.name === "delivery") { NT.ls("nt_ship", e.target.value); summary(); NT.$("#slot-field").classList.toggle("hidden", e.target.value === "pickup"); NT.dl("shipping_method_select", { shipping_tier: e.target.value, location: "checkout" }); }
     if (e.target.name === "method") { NT.$("#card-fields").classList.toggle("hidden", e.target.value !== "card"); NT.dl("payment_method_select", { payment_type: e.target.value }); }
   });
   f.cardNumber.addEventListener("input", function () { var d = digits(this.value).slice(0, 16); this.value = d.replace(/(\d{4})(?=\d)/g, "$1 "); });
@@ -206,6 +282,7 @@ window.pageInit = function () {
       var order = {
         id: id, revenue: +t.total.toFixed(2), tax: +t.tax.toFixed(2), shipping: +t.ship.toFixed(2), currency: NT.CURRENCY,
         coupon: promo ? promo.code : "", payment: f.method.value, delivery: f.delivery.value, email: f.email.value,
+        gift_wrap: t.wrap > 0, delivery_slot: f.slot.value, country: f.country.value, region: f.region.value,
         items: NT.cart.items().map(function (i) { return { item_id: i.sku, item_name: i.name, item_category: i.category, item_variant: i.color + " / " + i.size, price: i.price, quantity: i.qty }; })
       };
       sessionStorage.setItem("nt_last_order", JSON.stringify(order));

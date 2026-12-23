@@ -34,6 +34,7 @@
     </div>
   </div>
 
+  <div class="alert small" id="setup-banner" style="margin-bottom:14px"></div>
   <div class="alert info small" id="empty-note" style="display:none">Nothing recorded yet. Browse the shop, open the size guide, add something to the cart, close the drawer, check out (try ZIP 560038 or 10001) and come back.</div>
 
   <h2>Checks</h2>
@@ -56,7 +57,18 @@
 <script src="assets/js/core.js"></script>
 <script>
 window.pageInit = function () {
-  var L = function () { try { return JSON.parse(localStorage.getItem("nt_check_log") || "[]"); } catch (e) { return []; } };
+  var ALL = function () { try { return JSON.parse(localStorage.getItem("nt_check_log") || "[]"); } catch (e) { return []; } };
+  var cfg = window.CS_PRACTICE, includeAll = false;
+  // grade only what was recorded while THIS setup was active, and never the answer key's work
+  var mine = function (e) { return e.gtm === (cfg.GTM_ID || "") && e.cs === (cfg.TAG_ID || "") && !e.key; };
+  var L = function () { var a = ALL(); return includeAll ? a : a.filter(mine); };
+  function banner() {
+    var a = ALL(), keyN = a.filter(function (e) { return e.key; }).length, other = a.filter(function (e) { return !e.key && !mine(e); }).length;
+    var who = cfg.IS_OWN_SETUP ? "your setup: <b>" + (cfg.GTM_ID || "no GTM") + "</b>" + (cfg.TAG_ID ? " + CS tag <b>" + cfg.TAG_ID + "</b>" : "")
+      : "the site's demo container <b>" + (cfg.GTM_ID || "none") + "</b>, not yours. <a href='lab.html#byo'>Add your container on the Lab page</a> first";
+    var b = NT.$("#setup-banner"); b.className = "alert small " + (cfg.IS_OWN_SETUP ? "info" : "error");
+    b.innerHTML = "Grading " + who + "." + (keyN || other ? " <span class='muted'>Not counted: " + (keyN ? keyN + " entries recorded while the answer key was on" : "") + (keyN && other ? " · " : "") + (other ? other + " from other setups" : "") + ".</span> <label style='margin-left:6px'><input type='checkbox' id='inc-all'" + (includeAll ? " checked" : "") + "> include them</label>" : "");
+  }
   var nm = function (e) { return e.k === "site" ? e.d.event : (Array.isArray(e.d) ? e.d[0] : (typeof e.d === "object" && e.d ? "(object)" : String(e.d))); };
   var NOT_ME = /^(lab_|checker|byo_)/;
 
@@ -145,7 +157,7 @@ window.pageInit = function () {
   }
 
   function render() {
-    var log = L(), a = analyse(log);
+    banner(); var log = L(), a = analyse(log);
     NT.$("#empty-note").style.display = log.length ? "none" : "block";
     NT.$("#rec-count").textContent = log.length;
     NT.$("#rec-span").textContent = log.length ? new Date(log[0].ts).toLocaleString() + " → " + new Date(log[log.length - 1].ts).toLocaleTimeString() : "";
@@ -176,10 +188,11 @@ window.pageInit = function () {
   var a = render(); setTimeout(render, 2000);
   NT.dl("checker_view", { recorded: L().length, areas_failed: a.rows.filter(function (r) { return r.st === "fail"; }).length });
   NT.$("#refresh").onclick = render;
+  NT.$("#setup-banner").addEventListener("change", function (e) { if (e.target.id === "inc-all") { includeAll = e.target.checked; render(); } });
   ["#f-site", "#f-uxa", "#f-page"].forEach(function (s) { NT.$(s).addEventListener("change", render); });
-  NT.$("#clear").onclick = function () { if (!confirm("Clear the recorded log for this browser?")) return; localStorage.removeItem("nt_check_log"); render(); NT.toast("Log cleared. Go do a journey!", "success"); };
+  NT.$("#clear").onclick = function () { if (!confirm("Clear the recorded log for this browser?")) return; localStorage.removeItem("nt_check_log"); includeAll = false; render(); NT.toast("Log cleared. Go do a journey!", "success"); };
   NT.$("#export").onclick = function () {
-    var blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), config: { gtm: window.CS_PRACTICE.GTM_ID, tag: window.CS_PRACTICE.TAG_ID }, log: L() }, null, 2)], { type: "application/json" });
+    var blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), config: { gtm: window.CS_PRACTICE.GTM_ID, tag: window.CS_PRACTICE.TAG_ID }, log: ALL() }, null, 2)], { type: "application/json" });
     var u = URL.createObjectURL(blob), x = document.createElement("a"); x.href = u; x.download = "nordtrail-cs-check.json"; x.click(); setTimeout(function () { URL.revokeObjectURL(u); }, 500);
   };
 };
