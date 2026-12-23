@@ -14,8 +14,8 @@
       <h2>Sign in</h2>
       <p class="small muted">Demo account: <code>demo@nordtrail.test</code> / <code>trail123</code>. Wrong password 3× locks the form for 30 s.</p>
       <form id="login-form" novalidate>
-        <div class="field"><label>Email</label><input name="email" type="email" class="pii" autocomplete="off"><div class="err"></div></div>
-        <div class="field"><label>Password</label><input name="password" type="password" autocomplete="off"><div class="err"></div></div>
+        <div class="field"><label>Email</label><input name="email" type="email" class="pii" autocomplete="off"><div class="err field-error" role="alert"></div></div>
+        <div class="field"><label>Password</label><input name="password" type="password" autocomplete="off"><div class="err field-error" role="alert"></div></div>
         <label class="small"><input type="checkbox" name="remember"> Remember me</label>
         <div class="alert error hidden" id="login-error"></div>
         <div class="row" style="margin-top:10px"><button class="btn" id="login-btn">Sign in</button><button type="button" class="link-btn" id="forgot">Forgot password?</button></div>
@@ -26,13 +26,13 @@
       <h2>Create account</h2>
       <form id="signup-form" novalidate>
         <div class="grid grid-2">
-          <div class="field"><label>First name</label><input name="first" class="pii"><div class="err"></div></div>
-          <div class="field"><label>Last name</label><input name="last" class="pii"><div class="err"></div></div>
+          <div class="field"><label>First name</label><input name="first" class="pii"><div class="err field-error" role="alert"></div></div>
+          <div class="field"><label>Last name</label><input name="last" class="pii"><div class="err field-error" role="alert"></div></div>
         </div>
-        <div class="field"><label>Email</label><input name="email" type="email" class="pii" autocomplete="off"><div class="err"></div></div>
-        <div class="field"><label>Password</label><input name="password" type="password" autocomplete="new-password"><div class="strength"><i id="pw-bar"></i></div><div class="err"></div></div>
-        <div class="field"><label>Date of birth</label><input name="dob" type="date" class="pii"><div class="err"></div></div>
-        <label class="small"><input type="checkbox" name="terms"> I accept the terms</label><div class="err" id="su-terms-err"></div>
+        <div class="field"><label>Email</label><input name="email" type="email" class="pii" autocomplete="off"><div class="err field-error" role="alert"></div></div>
+        <div class="field"><label>Password</label><input name="password" type="password" autocomplete="new-password"><div class="strength"><i id="pw-bar"></i></div><div class="err field-error" role="alert"></div></div>
+        <div class="field"><label>Date of birth</label><input name="dob" type="date" class="pii"><div class="err field-error" role="alert"></div></div>
+        <label class="small"><input type="checkbox" name="terms"> I accept the terms</label><div class="err field-error" role="alert" id="su-terms-err"></div>
         <button class="btn" style="margin-top:8px">Create account</button>
       </form>
     </div>
@@ -49,7 +49,7 @@
   </div>
 
   <div class="modal" id="forgot-modal" role="dialog"><div class="box"><button class="close" data-close-modal="forgot-modal">✕</button>
-    <h3>Reset password</h3><form id="forgot-form" novalidate><div class="field"><label>Email</label><input name="email" class="pii"><div class="err"></div></div><button class="btn">Send reset link</button></form>
+    <h3>Reset password</h3><form id="forgot-form" novalidate><div class="field"><label>Email</label><input name="email" class="pii"><div class="err field-error" role="alert"></div></div><button class="btn">Send reset link</button></form>
   </div></div>
 </main>
 <script src="assets/js/products.js"></script>

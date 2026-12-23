@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-page-type="giftcards">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gift cards — Nordtrail</title>
+<script src="assets/js/cs-loader.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main class="container section">
+  <h1>Gift cards</h1>
+  <p class="muted">Delivered by email, never expire, and work on everything in the shop.</p>
+  <div class="grid grid-2" style="align-items:start">
+    <div>
+      <div class="gc-preview" id="gc-preview" data-component="giftcard-preview"><b style="font-size:1.6rem">Nord<span style="color:#ffd9b8">trail</span></b><div><div id="gc-amount-preview" style="font-size:2.4rem;font-weight:800">$50</div><div class="small" id="gc-to-preview">For someone who loves the outdoors</div></div></div>
+      <div class="row" style="margin-top:12px" id="gc-designs">
+        <button class="chip on" data-design="forest" data-action="giftcard-design">Forest</button><button class="chip" data-design="ember" data-action="giftcard-design">Ember</button><button class="chip" data-design="night" data-action="giftcard-design">Night</button>
+      </div>
+    </div>
+    <form id="giftcard-form" name="giftcard" class="card" novalidate data-form="giftcard">
+      <div class="field"><label>Amount</label><div class="chips" id="gc-amounts">
+        <button type="button" class="chip" data-amount="25" data-action="giftcard-amount">$25</button><button type="button" class="chip on" data-amount="50" data-action="giftcard-amount">$50</button><button type="button" class="chip" data-amount="100" data-action="giftcard-amount">$100</button><button type="button" class="chip" data-amount="200" data-action="giftcard-amount">$200</button><button type="button" class="chip" data-amount="custom" data-action="giftcard-amount">Other</button></div>
+        <input name="custom" type="number" min="10" max="1000" placeholder="Amount between $10 and $1,000" class="hidden" style="margin-top:8px"><div class="err field-error" role="alert" id="amount-err"></div></div>
+      <div class="field"><label>Recipient name</label><input name="to" class="pii"><div class="err field-error" role="alert"></div></div>
+      <div class="field"><label>Recipient email</label><input name="email" type="email" class="pii"><div class="err field-error" role="alert"></div></div>
+      <div class="field"><label>Your name</label><input name="from" class="pii"><div class="err field-error" role="alert"></div></div>
+      <div class="field"><label>Message (optional) <span class="small muted" id="gc-count">0/200</span></label><textarea name="message" rows="3" maxlength="200"></textarea></div>
+      <div class="field"><label>Send on</label><input name="date" type="date"><div class="err field-error" role="alert"></div></div>
+      <button class="btn accent block" data-action="giftcard-add-to-cart">Add gift card to cart</button>
+    </form>
+  </div>
+
+  <section class="section" id="balance">
+    <h2>Check a gift card balance</h2>
+    <form id="balance-form" name="giftcard-balance" class="row" novalidate data-form="giftcard-balance" style="max-width:560px">
+      <input name="code" placeholder="16-digit gift card number" class="sensitive" style="flex:1;padding:11px;border:1px solid var(--line);border-radius:8px" aria-label="Gift card number">
+      <button class="btn" data-action="giftcard-balance-check">Check balance</button>
+    </form>
+    <div id="balance-out" style="margin-top:10px" aria-live="polite"></div>
+    <p class="small muted">Demo: <code>1111 2222 3333 4444</code> has $35.00 left. Anything else is "not found".</p>
+  </section>
+</main>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+window.pageInit = function () {
+  var f = NT.$("#giftcard-form"), amount = 50, design = "forest", started = false;
+  f.date.value = new Date().toISOString().slice(0, 10);
+  function preview() {
+    NT.$("#gc-amount-preview").textContent = amount ? "$" + amount : "$—";
+    NT.$("#gc-to-preview").textContent = f.to.value.trim() ? "For " + f.to.value.trim() : "For someone who loves the outdoors";
+    NT.$("#gc-preview").className = "gc-preview " + (design === "forest" ? "" : design);
+  }
+  NT.$("#gc-amounts").onclick = function (e) {
+    var b = e.target.closest("[data-amount]"); if (!b) return;
+    NT.$$("#gc-amounts .chip").forEach(function (c) { c.classList.toggle("on", c === b); });
+    var custom = b.dataset.amount === "custom"; f.custom.classList.toggle("hidden", !custom);
+    amount = custom ? (+f.custom.value || 0) : +b.dataset.amount; preview();
+    NT.dl("giftcard_amount_select", { amount: custom ? "custom" : amount });
+  };
+  f.custom.oninput = function () { amount = +this.value || 0; preview(); };
+  NT.$("#gc-designs").onclick = function (e) { var b = e.target.closest("[data-design]"); if (!b) return; design = b.dataset.design; NT.$$("#gc-designs .chip").forEach(function (c) { c.classList.toggle("on", c === b); }); preview(); NT.dl("giftcard_design_select", { design: design }); };
+  f.to.oninput = preview;
+  f.message.oninput = function () { NT.$("#gc-count").textContent = this.value.length + "/200"; };
+  f.addEventListener("focusin", function () { if (!started) { started = true; NT.dl("form_start", { form_id: "giftcard" }); } });
+  function err(n, m) { var el = f[n], fl = el.closest(".field"); fl.classList.toggle("invalid", !!m); fl.querySelector(".err").textContent = m || ""; if (m) NT.dl("form_error", { form_id: "giftcard", field: n, error_message: m }); return !m; }
+  f.onsubmit = function (e) {
+    e.preventDefault();
+    var amtOk = amount >= 10 && amount <= 1000;
+    NT.$("#amount-err").textContent = amtOk ? "" : "Choose an amount between $10 and $1,000";
+    if (!amtOk) NT.dl("form_error", { form_id: "giftcard", field: "amount", error_message: "amount_out_of_range" });
+    var ok = [amtOk, err("to", f.to.value.trim() ? "" : "Who is it for?"), err("email", /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value.trim()) ? "" : "Enter a valid email"),
+      err("from", f.from.value.trim() ? "" : "Add your name"), err("date", f.date.value && f.date.value >= new Date().toISOString().slice(0, 10) ? "" : "Pick today or a future date")].every(Boolean);
+    if (!ok) return;
+    NT.cart.add(CATALOG.giftCard(amount), { list: "Gift cards", meta: { design: design, to: f.to.value.trim(), send_on: f.date.value } });
+    f.reset(); f.date.value = new Date().toISOString().slice(0, 10); started = false; preview();
+  };
+  NT.$("#balance-form").onsubmit = function (e) {
+    e.preventDefault(); var code = this.code.value.replace(/\D/g, ""), out = NT.$("#balance-out");
+    if (code.length !== 16) { out.innerHTML = '<div class="alert error" role="alert">Gift card numbers have 16 digits.</div>'; NT.dl("form_error", { form_id: "giftcard-balance", field: "code", error_message: "invalid_length" }); return; }
+    if (code === "1111222233334444") { out.innerHTML = '<div class="form-success" role="status">Balance: <b>$35.00</b></div>'; NT.dl("giftcard_balance_check", { result: "found" }); }
+    else { out.innerHTML = '<div class="alert error" role="alert">We couldn\'t find that gift card.</div>'; NT.dl("giftcard_balance_check", { result: "not_found" }); NT.dl("ui_error", { error_type: "giftcard_not_found", error_message: "Gift card not found", component: "giftcard_balance" }); }
+  };
+  preview();
+};
+</script>
+</body>
+</html>

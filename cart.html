@@ -17,6 +17,7 @@
         <a class="btn" href="shop.html">Go shopping</a> <button class="btn ghost" id="sample-cart">Load sample cart</button>
       </div>
       <div id="saved" style="margin-top:28px"></div>
+      <section style="margin-top:28px"><h3>Complete your kit</h3><div class="grid grid-3" id="cross-sell" data-component="product-list" data-list="Cart - Cross-sell"></div></section>
     </section>
     <aside class="card" style="align-self:start">
       <h3>Order summary</h3>
@@ -24,7 +25,7 @@
         <input name="code" placeholder="Promo code" style="flex:1;padding:9px;border:1px solid var(--line);border-radius:8px" aria-label="Promo code">
         <button class="btn sm ghost">Apply</button>
       </form>
-      <div class="err" id="promo-err"></div>
+      <div class="err field-error" role="alert" id="promo-err"></div>
       <p class="small muted">Valid: <code>TRAIL10</code> (10% off). Expired: <code>SUMMER25</code>. Anything else is invalid.</p>
       <div class="field"><label for="ship-method">Shipping</label>
         <select id="ship-method"><option value="standard">Standard (3–5 days)</option><option value="express">Express (next day) +$15</option><option value="pickup">Pick-up point (free)</option></select></div>
@@ -32,8 +33,8 @@
       <div class="summary-line"><span>Discount</span><span id="sum-disc"></span></div>
       <div class="summary-line"><span>Shipping</span><span id="sum-ship"></span></div>
       <div class="summary-line total"><span>Total</span><span id="sum-total"></span></div>
-      <div id="free-ship-msg" class="small muted" style="margin:8px 0"></div>
-      <a class="btn accent block" href="checkout.html" id="go-checkout">Checkout securely</a>
+      <div id="free-ship-msg" class="small muted" style="margin:8px 0" data-component="free-shipping-progress"></div>
+      <a class="btn accent block" href="checkout.html" id="go-checkout" data-action="begin-checkout">Checkout securely</a>
       <p class="small muted" style="text-align:center">or <a href="shop.html" data-track="cart_continue_shopping">continue shopping</a></p>
     </aside>
   </div>
@@ -69,7 +70,7 @@ window.pageInit = function () {
     NT.$("#sum-ship").textContent = t.ship ? NT.money(t.ship) : "Free";
     NT.$("#sum-total").textContent = NT.money(t.total);
     var gap = 150 - (t.sub - t.disc);
-    NT.$("#free-ship-msg").textContent = t.sub && gap > 0 && ship === "standard" ? "Add " + NT.money(gap) + " more for free standard shipping." : "";
+    NT.$("#free-ship-msg").innerHTML = t.sub ? NT.shipProgress() : "";
     var saved = NT.ls("nt_saved") || [];
     NT.$("#saved").innerHTML = saved.length ? "<h3>Saved for later</h3>" + saved.map(function (s, idx) { return '<div class="card row" style="margin-bottom:8px"><span style="flex:1">' + NT.esc(s.name) + ' · ' + NT.money(s.price) + '</span><button class="btn sm" data-move="' + idx + '">Move to cart</button></div>'; }).join("") : "";
     NT.ls("nt_totals", t);
@@ -113,6 +114,9 @@ window.pageInit = function () {
   });
 
   render();
+  window.onCartChange = render;
+  var inCart = NT.cart.items().map(function (i) { return i.sku; });
+  NT.rail(NT.$("#cross-sell"), CATALOG.byCategory("accessories").filter(function (p) { return inCart.indexOf(p.sku) === -1; }).slice(0, 3), "Cart - Cross-sell");
   NT.dl("view_cart", { ecommerce: { currency: NT.CURRENCY, value: NT.cart.subtotal(), items: NT.cart.items().map(function (i) { return { item_id: i.sku, item_name: i.name, price: i.price, quantity: i.qty }; }) } });
 };
 </script>

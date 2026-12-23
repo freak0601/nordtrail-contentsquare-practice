@@ -10,7 +10,7 @@
 <main class="container">
   <nav class="small muted" style="margin-top:20px" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a id="crumb-cat" href="shop.html"></a> / <span id="crumb-name"></span></nav>
 
-  <div class="pdp" id="pdp">
+  <div class="pdp" id="pdp" data-component="product-detail">
     <div>
       <div class="gallery-main" id="gallery-main"><img id="main-img" alt=""></div>
       <div class="thumbs" id="thumbs"></div>
@@ -23,22 +23,22 @@
       <p class="muted small">SKU <span id="p-sku"></span> · Ships in 2–4 days</p>
 
       <div class="opt-group"><b>Colour: <span id="color-label"></span></b><div class="chips" id="colors" style="margin-top:8px"></div></div>
-      <div class="opt-group"><b>Size</b> <button class="link-btn small" id="size-guide-btn">Size guide</button><div class="chips" id="sizes" style="margin-top:8px"></div><div class="err" id="size-err"></div></div>
+      <div class="opt-group"><b>Size</b> <button class="link-btn small" id="size-guide-btn">Size guide</button><div class="chips" id="sizes" style="margin-top:8px"></div><div class="err field-error" id="size-err" role="alert"></div></div>
       <div class="opt-group row">
         <div class="qty"><button id="qty-minus" aria-label="Decrease">−</button><input id="qty" value="1" inputmode="numeric" aria-label="Quantity"><button id="qty-plus" aria-label="Increase">+</button></div>
-        <button class="btn accent" id="atc" style="flex:1">Add to cart</button>
-        <button class="btn ghost" id="pdp-wish">♡</button>
+        <button class="btn accent" id="atc" style="flex:1" data-action="add-to-cart" data-location="pdp-main">Add to cart</button>
+        <button class="btn ghost" id="pdp-wish" data-action="wishlist-toggle" aria-label="Add to wishlist">♡</button>
       </div>
-      <div class="alert info hidden" id="oos-msg">This size is out of stock. <button class="link-btn" id="notify-me">Notify me</button></div>
+      <div class="alert info hidden" id="oos-msg" role="status" data-component="out-of-stock-message">This size is out of stock. <button class="link-btn" id="notify-me">Notify me</button></div>
 
       <!-- Delivery checker: postcode input + simulated API (errors on purpose) -->
       <div class="card" style="margin-top:16px">
         <b>Check delivery</b>
-        <form class="row" id="delivery-form" style="margin-top:8px">
+        <form class="row" id="delivery-form" name="delivery-check" style="margin-top:8px" data-form="delivery-check">
           <input name="zip" placeholder="ZIP / postcode" style="flex:1;padding:9px;border:1px solid var(--line);border-radius:8px">
           <button class="btn sm">Check</button>
         </form>
-        <div id="delivery-out" class="small" style="margin-top:8px"></div>
+        <div id="delivery-out" class="small" style="margin-top:8px" aria-live="polite"></div>
         <p class="small muted">Try <code>10001</code> (ok), <code>99999</code> (service error), or letters (validation error).</p>
       </div>
     </div>
@@ -46,19 +46,23 @@
 
   <!-- TABS: client-side, no reload — candidate for artificial pageviews / custom vars -->
   <div class="tabs" role="tablist">
-    <button class="on" data-tab="desc" role="tab">Description</button>
-    <button data-tab="specs" role="tab">Specs</button>
-    <button data-tab="reviews" role="tab" id="reviews">Reviews</button>
-    <button data-tab="qa" role="tab">Q&amp;A</button>
+    <button class="on" data-tab="desc" role="tab" data-action="tab-change">Description</button>
+    <button data-tab="specs" role="tab" data-action="tab-change">Specs</button>
+    <button data-tab="reviews" role="tab" id="reviews" data-action="tab-change">Reviews</button>
+    <button data-tab="qa" role="tab" data-action="tab-change">Q&amp;A</button>
   </div>
-  <div class="tab-panel" data-panel="desc"><p id="p-desc"></p><video id="pdp-video" controls preload="metadata" width="560" style="max-width:100%;border-radius:12px" poster=""><source src="assets/media/trail-film.mp4" type="video/mp4"></video></div>
+  <div class="tab-panel" data-panel="desc"><p id="p-desc"></p><ul id="p-features"></ul><video id="pdp-video" controls preload="metadata" width="560" style="max-width:100%;border-radius:12px" poster="assets/img/lifestyle/hero-a.jpg"><source src="assets/media/trail-film.mp4" type="video/mp4"></video></div>
   <div class="tab-panel hidden" data-panel="specs"><table class="t" id="specs"></table></div>
   <div class="tab-panel hidden" data-panel="reviews"><div id="review-list"></div><button class="btn secondary" id="write-review">Write a review</button></div>
   <div class="tab-panel hidden" data-panel="qa"><details><summary>Is it waterproof?</summary><p>Water-resistant to 10,000mm.</p></details><details><summary>Can I machine wash it?</summary><p>Yes, at 30°C.</p></details></div>
 
   <section class="section">
     <h2>You might also like</h2>
-    <div class="grid grid-4" id="recs"></div>
+    <div class="grid grid-4" id="recs" data-component="product-list" data-list="PDP - Recommendations"></div>
+  </section>
+  <section id="recent-section">
+    <h2>Recently viewed</h2>
+    <div class="rail" id="recently-viewed" data-component="product-list" data-list="PDP - Recently viewed"></div>
   </section>
 
   <div class="modal" id="size-guide" role="dialog"><div class="box"><button class="close" data-close-modal="size-guide">✕</button>
@@ -67,22 +71,35 @@
 
   <div class="modal" id="review-modal" role="dialog"><div class="box"><button class="close" data-close-modal="review-modal">✕</button>
     <h3>Write a review</h3>
-    <form id="review-form" novalidate>
-      <div class="field"><label>Rating</label><select name="rating"><option value="">Choose…</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select><div class="err"></div></div>
-      <div class="field"><label>Title</label><input name="title"><div class="err"></div></div>
-      <div class="field"><label>Review (min 20 characters)</label><textarea name="body" rows="4"></textarea><div class="err"></div></div>
-      <div class="field"><label>Display name</label><input name="name" class="pii"><div class="err"></div></div>
+    <form id="review-form" name="review" novalidate data-form="review">
+      <div class="field"><label>Rating</label><select name="rating"><option value="">Choose…</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select><div class="err field-error" role="alert"></div></div>
+      <div class="field"><label>Title</label><input name="title"><div class="err field-error" role="alert"></div></div>
+      <div class="field"><label>Review (min 20 characters)</label><textarea name="body" rows="4"></textarea><div class="err field-error" role="alert"></div></div>
+      <div class="field"><label>Display name</label><input name="name" class="pii"><div class="err field-error" role="alert"></div></div>
       <button class="btn">Submit review</button>
     </form></div></div>
 </main>
 
-<div class="sticky-atc" id="sticky-atc"><div><b id="s-name"></b> · <span id="s-price"></span></div><button class="btn accent sm" id="s-atc">Add to cart</button></div>
+<div class="sticky-atc" id="sticky-atc"><div><b id="s-name"></b> · <span id="s-price"></span></div><button class="btn accent sm" id="s-atc" data-action="add-to-cart" data-location="pdp-sticky">Add to cart</button></div>
 
 <script src="assets/js/products.js"></script>
 <script src="assets/js/core.js"></script>
 <script>
 window.pageInit = function () {
   var p = CATALOG.get(NT.qs("id")) || CATALOG.products[0];
+  if (p.isGift) { location.replace("gift-cards.html"); return; }
+  // hooks for GTM DOM variables (hard mode)
+  var pdp = NT.$("#pdp");
+  pdp.setAttribute("data-sku", p.sku); pdp.setAttribute("data-name", p.name); pdp.setAttribute("data-price", p.price);
+  pdp.setAttribute("data-category", CATALOG.categories[p.category].label); pdp.setAttribute("data-currency", NT.CURRENCY);
+  NT.$("#atc").setAttribute("data-sku", p.sku); NT.$("#s-atc").setAttribute("data-sku", p.sku);
+  // schema.org JSON-LD, as on most real product pages
+  var ld = document.createElement("script"); ld.type = "application/ld+json"; ld.id = "product-jsonld";
+  ld.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "Product", name: p.name, sku: p.sku, image: location.href.replace(/[^/]*$/, "") + p.image, description: p.blurb, brand: { "@type": "Brand", name: p.brand }, category: CATALOG.categories[p.category].label,
+    aggregateRating: { "@type": "AggregateRating", ratingValue: p.rating, reviewCount: p.reviews },
+    offers: { "@type": "Offer", price: p.price.toFixed(2), priceCurrency: NT.CURRENCY, availability: "https://schema.org/InStock" } });
+  document.head.appendChild(ld);
+  NT.recent.add(p.sku);
   var sel = { color: p.colors[0], size: p.sizes.length === 1 ? p.sizes[0] : null, img: 0 };
   document.title = p.name + " — Nordtrail";
 
@@ -92,17 +109,18 @@ window.pageInit = function () {
   NT.$("#p-stars").textContent = "★★★★★".slice(0, Math.round(p.rating)) + " " + p.rating;
   NT.$("#review-link").textContent = p.reviews + " reviews";
   NT.$("#p-price").innerHTML = NT.money(p.price) + (p.compareAt ? ' <s class="muted" style="font-size:1rem">' + NT.money(p.compareAt) + '</s>' : '');
-  NT.$("#p-desc").textContent = "The " + p.name + " is part of the Nordtrail " + CATALOG.categories[p.category].label.toLowerCase() + " range. Designed for multi-day trips, tested in wind and rain, and backed by a 2-year warranty.";
+  NT.$("#p-desc").textContent = p.blurb + " Part of the Nordtrail " + CATALOG.categories[p.category].label.toLowerCase() + " range — tested for a full season on real trails and backed by a 2-year warranty.";
+  NT.$("#p-features").innerHTML = p.features.map(function (f) { return "<li>" + f + "</li>"; }).join("");
   NT.$("#s-name").textContent = p.name; NT.$("#s-price").textContent = NT.money(p.price);
-  NT.$("#specs").innerHTML = [["Weight", (300 + p.price * 2) + " g"], ["Material", "Recycled nylon"], ["Colours", p.colors.join(", ")], ["Sizes", p.sizes.join(", ")], ["SKU", p.sku]].map(function (r) { return "<tr><th>" + r[0] + "</th><td>" + r[1] + "</td></tr>"; }).join("");
+  NT.$("#specs").innerHTML = [["Weight", p.weight], ["Material", p.material], ["Colours", p.colors.join(", ")], ["Sizes", p.sizes.join(", ")], ["SKU", p.sku]].map(function (r) { return "<tr><th>" + r[0] + "</th><td>" + r[1] + "</td></tr>"; }).join("");
 
   // view_item
   NT.dl("view_item", { ecommerce: { currency: NT.CURRENCY, value: p.price, items: [CATALOG.toItem(p)] } });
 
   // gallery
   function gallery() {
-    NT.$("#main-img").src = p.images[sel.img];
-    NT.$("#thumbs").innerHTML = p.images.map(function (src, i) { return '<button class="' + (i === sel.img ? "on" : "") + '" data-img="' + i + '"><img src="' + src + '" alt=""></button>'; }).join("");
+    NT.$("#main-img").src = p.images[sel.img]; NT.$("#main-img").alt = p.name;
+    NT.$("#thumbs").innerHTML = p.images.map(function (src, i) { return '<button class="' + (i === sel.img ? "on" : "") + '" data-img="' + i + '" data-action="gallery-thumb" aria-label="Image ' + (i + 1) + '"><img src="' + src + '" alt=""></button>'; }).join("");
   }
   NT.$("#thumbs").onclick = function (e) { var b = e.target.closest("[data-img]"); if (!b) return; sel.img = +b.dataset.img; gallery(); NT.dl("gallery_interaction", { action: "thumb_click", image_index: sel.img + 1 }); };
   var gm = NT.$("#gallery-main");
@@ -112,8 +130,8 @@ window.pageInit = function () {
   // variants
   function chips() {
     NT.$("#color-label").textContent = sel.color;
-    NT.$("#colors").innerHTML = p.colors.map(function (c) { return '<button class="chip ' + (c === sel.color ? "on" : "") + '" data-color="' + c + '">' + c + '</button>'; }).join("");
-    NT.$("#sizes").innerHTML = p.sizes.map(function (s) { var oos = p.oos.indexOf(s) > -1; return '<button class="chip ' + (s === sel.size ? "on " : "") + (oos ? "oos" : "") + '" data-size="' + s + '" data-oos="' + oos + '">' + s + '</button>'; }).join("");
+    NT.$("#colors").innerHTML = p.colors.map(function (c) { return '<button class="chip ' + (c === sel.color ? "on" : "") + '" data-color="' + c + '" data-action="variant-color">' + c + '</button>'; }).join("");
+    NT.$("#sizes").innerHTML = p.sizes.map(function (s) { var oos = p.oos.indexOf(s) > -1; return '<button class="chip ' + (s === sel.size ? "on " : "") + (oos ? "oos" : "") + '" data-size="' + s + '" data-oos="' + oos + '" data-action="variant-size">' + s + '</button>'; }).join("");
     var isOos = sel.size && p.oos.indexOf(sel.size) > -1;
     NT.$("#oos-msg").classList.toggle("hidden", !isOos);
     NT.$("#atc").disabled = !!isOos; NT.$("#atc").textContent = isOos ? "Out of stock" : "Add to cart";
@@ -199,8 +217,8 @@ window.pageInit = function () {
 
   // recommendations
   var recs = CATALOG.products.filter(function (x) { return x.category === p.category && x.sku !== p.sku; }).slice(0, 4);
-  NT.$("#recs").innerHTML = recs.map(function (r, i) { return NT.productCard(r, "PDP - Recommendations", i); }).join("");
-  new IntersectionObserver(function (en, obs) { if (en[0].isIntersecting) { NT.trackListView("PDP - Recommendations", recs); obs.disconnect(); } }).observe(NT.$("#recs"));
+  NT.rail(NT.$("#recs"), recs, "PDP - Recommendations");
+  NT.rail(NT.$("#recently-viewed"), NT.recent.list(p.sku).slice(0, 6), "PDP - Recently viewed");
 
   gallery(); chips();
 };

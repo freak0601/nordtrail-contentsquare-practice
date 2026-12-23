@@ -8,7 +8,7 @@
 </head>
 <body>
 <main class="container section">
-  <div id="ok" class="card hidden">
+  <div id="ok" class="card hidden"><div id="order-confirmation" data-component="order-confirmation"></div>
     <h1>✅ Thanks — your order is confirmed</h1>
     <p>Order number <b id="o-id"></b>. A confirmation was "sent" to <span class="pii" id="o-email"></span>.</p>
     <table class="t" id="o-items"></table>
@@ -24,7 +24,7 @@
     <div class="row" style="margin-top:12px">
       <a class="btn" href="app.html?view=orders">Track my order</a>
       <a class="btn ghost" href="shop.html">Keep shopping</a>
-      <button class="btn ghost" id="nps-btn">Rate your experience</button>
+      <button class="btn ghost" id="nps-btn" data-action="nps-open">Rate your experience</button>
     </div>
   </div>
   <div id="none" class="card hidden"><h1>No recent order</h1><p class="muted">Place an order through the checkout first.</p><a class="btn" href="shop.html">Shop</a></div>
@@ -33,7 +33,7 @@
     <h3>How likely are you to recommend us? (0–10)</h3>
     <div class="chips" id="nps-scores"></div>
     <textarea id="nps-comment" rows="3" style="width:100%;margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:8px" placeholder="Tell us why (optional)"></textarea>
-    <button class="btn" id="nps-send" style="margin-top:10px">Send</button>
+    <button class="btn" id="nps-send" style="margin-top:10px" data-action="nps-submit">Send</button>
   </div></div>
 </main>
 <script src="assets/js/products.js"></script>
@@ -43,6 +43,11 @@ window.pageInit = function () {
   var o = null; try { o = JSON.parse(sessionStorage.getItem("nt_last_order")); } catch (e) {}
   if (!o || (NT.qs("order") && NT.qs("order") !== o.id)) { NT.$("#none").classList.remove("hidden"); return; }
   NT.$("#ok").classList.remove("hidden");
+  // DOM hooks for hard mode: everything a tag needs is readable from this element
+  var oc = NT.$("#order-confirmation");
+  oc.setAttribute("data-order-id", o.id); oc.setAttribute("data-revenue", o.revenue.toFixed(2)); oc.setAttribute("data-tax", o.tax.toFixed(2));
+  oc.setAttribute("data-shipping", o.shipping.toFixed(2)); oc.setAttribute("data-currency", o.currency); oc.setAttribute("data-coupon", o.coupon || "");
+  oc.setAttribute("data-items", JSON.stringify(o.items.map(function (i) { return { sku: i.item_id, name: i.item_name, price: i.price, quantity: i.quantity, category: i.item_category }; })));
   NT.$("#o-id").textContent = o.id; NT.$("#o-email").textContent = o.email;
   NT.$("#o-items").innerHTML = "<tr><th>Item</th><th>Variant</th><th>Qty</th><th>Price</th></tr>" + o.items.map(function (i) { return "<tr><td>" + NT.esc(i.item_name) + "</td><td>" + NT.esc(i.item_variant) + "</td><td>" + i.quantity + "</td><td>" + NT.money(i.price * i.quantity) + "</td></tr>"; }).join("");
   NT.$("#o-ship").textContent = NT.money(o.shipping); NT.$("#o-tax").textContent = NT.money(o.tax); NT.$("#o-total").textContent = NT.money(o.revenue);

@@ -21,8 +21,8 @@
       <!-- STEP 1 -->
       <section class="card" data-step="contact">
         <h2>1. Contact</h2>
-        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" class="pii" autocomplete="off"><div class="err"></div></div>
-        <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" class="pii" autocomplete="off"><div class="err"></div></div>
+        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" class="pii" autocomplete="off"><div class="err field-error" role="alert"></div></div>
+        <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" class="pii" autocomplete="off"><div class="err field-error" role="alert"></div></div>
         <label class="small"><input type="checkbox" name="marketing"> Email me trail news</label>
         <p class="small muted">Have an account? <a href="account.html?next=checkout.html">Sign in</a></p>
         <button type="button" class="btn" data-next="shipping">Continue to shipping</button>
@@ -31,17 +31,17 @@
       <section class="card hidden" data-step="shipping">
         <h2>2. Shipping address</h2>
         <div class="grid grid-2">
-          <div class="field"><label>First name</label><input name="first" class="pii"><div class="err"></div></div>
-          <div class="field"><label>Last name</label><input name="last" class="pii"><div class="err"></div></div>
+          <div class="field"><label>First name</label><input name="first" class="pii"><div class="err field-error" role="alert"></div></div>
+          <div class="field"><label>Last name</label><input name="last" class="pii"><div class="err field-error" role="alert"></div></div>
         </div>
-        <div class="field"><label>Address</label><input name="address" class="pii"><div class="err"></div></div>
+        <div class="field"><label>Address</label><input name="address" class="pii"><div class="err field-error" role="alert"></div></div>
         <div class="grid grid-3">
-          <div class="field"><label>City</label><input name="city"><div class="err"></div></div>
-          <div class="field"><label>ZIP</label><input name="zip" inputmode="numeric" class="pii"><div class="err"></div></div>
-          <div class="field"><label>Country</label><select name="country"><option value="">Select…</option><option>United States</option><option>United Arab Emirates</option><option>India</option><option>United Kingdom</option><option>Germany</option></select><div class="err"></div></div>
+          <div class="field"><label>City</label><input name="city"><div class="err field-error" role="alert"></div></div>
+          <div class="field"><label>ZIP</label><input name="zip" inputmode="numeric" class="pii"><div class="err field-error" role="alert"></div></div>
+          <div class="field"><label>Country</label><select name="country"><option value="">Select…</option><option>United States</option><option>United Arab Emirates</option><option>India</option><option>United Kingdom</option><option>Germany</option></select><div class="err field-error" role="alert"></div></div>
         </div>
         <label class="small"><input type="checkbox" name="billingSame" checked> Billing address same as shipping</label>
-        <div id="billing" class="hidden" style="margin-top:10px"><div class="field"><label>Billing address</label><input name="billingAddress" class="pii"><div class="err"></div></div></div>
+        <div id="billing" class="hidden" style="margin-top:10px"><div class="field"><label>Billing address</label><input name="billingAddress" class="pii"><div class="err field-error" role="alert"></div></div></div>
         <div class="row" style="margin-top:10px"><button type="button" class="btn ghost" data-next="contact">Back</button><button type="button" class="btn" data-next="delivery">Continue to delivery</button></div>
       </section>
       <!-- STEP 3 -->
@@ -52,7 +52,7 @@
           <label><input type="radio" name="delivery" value="express"> Express — next day (+$15)</label>
           <label><input type="radio" name="delivery" value="pickup"> Pick-up point — free</label>
         </div>
-        <div class="err" id="delivery-err"></div>
+        <div class="err field-error" role="alert" id="delivery-err"></div>
         <div class="field"><label>Delivery instructions (optional)</label><textarea name="instructions" rows="2" maxlength="140"></textarea></div>
         <div class="row"><button type="button" class="btn ghost" data-next="shipping">Back</button><button type="button" class="btn" data-next="payment">Continue to payment</button></div>
       </section>
@@ -65,11 +65,11 @@
           <label><input type="radio" name="method" value="cod"> Cash on delivery</label>
         </div>
         <div id="card-fields">
-          <div class="field"><label>Name on card</label><input name="cardName" class="pii" autocomplete="off"><div class="err"></div></div>
-          <div class="field"><label>Card number</label><input name="cardNumber" class="pii sensitive" inputmode="numeric" autocomplete="off" placeholder="4242 4242 4242 4242"><div class="err"></div></div>
+          <div class="field"><label>Name on card</label><input name="cardName" class="pii" autocomplete="off"><div class="err field-error" role="alert"></div></div>
+          <div class="field"><label>Card number</label><input name="cardNumber" class="pii sensitive" inputmode="numeric" autocomplete="off" placeholder="4242 4242 4242 4242"><div class="err field-error" role="alert"></div></div>
           <div class="grid grid-2">
-            <div class="field"><label>Expiry (MM/YY)</label><input name="exp" class="sensitive" autocomplete="off" placeholder="12/29"><div class="err"></div></div>
-            <div class="field"><label>CVC</label><input name="cvc" class="sensitive" autocomplete="off" inputmode="numeric" maxlength="4"><div class="err"></div></div>
+            <div class="field"><label>Expiry (MM/YY)</label><input name="exp" class="sensitive" autocomplete="off" placeholder="12/29"><div class="err field-error" role="alert"></div></div>
+            <div class="field"><label>CVC</label><input name="cvc" class="sensitive" autocomplete="off" inputmode="numeric" maxlength="4"><div class="err field-error" role="alert"></div></div>
           </div>
         </div>
         <div id="pay-error" class="alert error hidden"></div>
@@ -80,7 +80,7 @@
         <h2>5. Review & place order</h2>
         <div id="review-box" class="small"></div>
         <label class="small" style="display:block;margin:12px 0"><input type="checkbox" name="terms"> I agree to the (fictional) terms</label>
-        <div class="err" id="terms-err"></div>
+        <div class="err field-error" role="alert" id="terms-err"></div>
         <div class="row"><button type="button" class="btn ghost" data-next="payment">Back</button><button type="submit" class="btn accent" id="place-order">Place order</button></div>
       </section>
     </form>

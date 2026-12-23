@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" data-page-type="wishlist">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wishlist — Nordtrail</title>
+<script src="assets/js/cs-loader.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main class="container section">
+  <div class="row" style="justify-content:space-between"><h1>Your wishlist</h1>
+    <div class="row"><button class="btn sm ghost" id="share-wishlist" data-action="wishlist-share">Share wishlist</button><button class="btn sm" id="all-to-cart" data-action="wishlist-add-all">Add all to cart</button></div></div>
+  <p class="muted small" id="shared-note"></p>
+  <div class="grid grid-4" id="wish-grid" data-component="product-list" data-list="Wishlist"></div>
+  <div class="card empty-state hidden" id="wish-empty"><h3>Your wishlist is empty</h3><p class="muted">Tap ♡ on any product to save it for later.</p><a class="btn" href="shop.html" data-action="wishlist-empty-shop">Browse products</a></div>
+  <section class="section"><h2>You might like</h2><div class="rail" id="wish-recs" data-component="product-list" data-list="Wishlist - Recommendations"></div></section>
+</main>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+window.pageInit = function () {
+  var shared = NT.qs("items");
+  function skus() { return shared ? shared.split(",") : NT.wishlist.all(); }
+  function render() {
+    var list = skus().map(CATALOG.get).filter(Boolean);
+    NT.$("#wish-grid").innerHTML = list.map(function (p, i) { return NT.productCard(p, "Wishlist", i); }).join("");
+    NT.$("#wish-empty").classList.toggle("hidden", list.length > 0);
+    NT.$("#all-to-cart").classList.toggle("hidden", !list.length);
+    NT.$("#share-wishlist").classList.toggle("hidden", !list.length || !!shared);
+    if (list.length) NT.dl("view_wishlist", { items: list.length });
+  }
+  if (shared) NT.$("#shared-note").textContent = "You're viewing a wishlist someone shared with you.";
+  NT.$("#wish-grid").addEventListener("click", function (e) { if (e.target.closest("[data-wish]") && !shared) setTimeout(render, 0); });
+  NT.$("#all-to-cart").onclick = function () { skus().map(CATALOG.get).filter(Boolean).forEach(function (p) { NT.cart.add(p, { list: "Wishlist", silent: true }); }); NT.openMiniCart(); };
+  NT.$("#share-wishlist").onclick = function () {
+    var url = location.href.split("?")[0] + "?items=" + NT.wishlist.all().join(",");
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { NT.toast("Share link copied"); }, function () { NT.toast("Copy this link: " + url); });
+    NT.dl("share", { method: "copy_link", content_type: "wishlist", items: NT.wishlist.all().length });
+  };
+  render();
+  var have = skus();
+  NT.rail(NT.$("#wish-recs"), CATALOG.products.filter(function (p) { return have.indexOf(p.sku) === -1; }).sort(function (a, b) { return b.rating - a.rating; }).slice(0, 8), "Wishlist - Recommendations");
+};
+</script>
+</body>
+</html>

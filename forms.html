@@ -15,35 +15,35 @@
     <form id="enquiry" class="card" novalidate>
       <h2>Group trip enquiry</h2>
       <div class="grid grid-2">
-        <div class="field"><label for="fullname">Full name *</label><input id="fullname" name="fullname" class="pii" autocomplete="off"><div class="err"></div></div>
-        <div class="field"><label for="company">Company</label><input id="company" name="company"><div class="err"></div></div>
+        <div class="field"><label for="fullname">Full name *</label><input id="fullname" name="fullname" class="pii" autocomplete="off"><div class="err field-error" role="alert"></div></div>
+        <div class="field"><label for="company">Company</label><input id="company" name="company"><div class="err field-error" role="alert"></div></div>
       </div>
       <div class="grid grid-2">
-        <div class="field"><label for="f-email">Email *</label><input id="f-email" name="email" type="email" class="pii" autocomplete="off"><div class="err"></div></div>
-        <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" class="pii" autocomplete="off"><div class="err"></div></div>
+        <div class="field"><label for="f-email">Email *</label><input id="f-email" name="email" type="email" class="pii" autocomplete="off"><div class="err field-error" role="alert"></div></div>
+        <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" class="pii" autocomplete="off"><div class="err field-error" role="alert"></div></div>
       </div>
-      <div class="field"><label for="country">Country * (long list — hesitation candidate)</label><select id="country" name="country"></select><div class="err"></div></div>
+      <div class="field"><label for="country">Country * (long list — hesitation candidate)</label><select id="country" name="country"></select><div class="err field-error" role="alert"></div></div>
       <div class="field"><label>Trip type *</label>
-        <div class="inline-choices"><label><input type="radio" name="trip" value="day"> Day hike</label><label><input type="radio" name="trip" value="weekend"> Weekend</label><label><input type="radio" name="trip" value="week"> Week-long</label><label><input type="radio" name="trip" value="custom"> Custom</label></div><div class="err"></div></div>
+        <div class="inline-choices"><label><input type="radio" name="trip" value="day"> Day hike</label><label><input type="radio" name="trip" value="weekend"> Weekend</label><label><input type="radio" name="trip" value="week"> Week-long</label><label><input type="radio" name="trip" value="custom"> Custom</label></div><div class="err field-error" role="alert"></div></div>
       <div class="field"><label>Interests</label>
         <div class="inline-choices"><label><input type="checkbox" name="interests" value="camping"> Camping</label><label><input type="checkbox" name="interests" value="climbing"> Climbing</label><label><input type="checkbox" name="interests" value="photography"> Photography</label><label><input type="checkbox" name="interests" value="wildlife"> Wildlife</label></div></div>
       <div class="grid grid-2">
-        <div class="field"><label for="start">Preferred start date *</label><input id="start" name="start" type="date"><div class="err"></div></div>
+        <div class="field"><label for="start">Preferred start date *</label><input id="start" name="start" type="date"><div class="err field-error" role="alert"></div></div>
         <div class="field"><label for="size">Group size: <output id="size-out">6</output></label><input id="size" name="size" type="range" min="2" max="30" value="6"></div>
       </div>
       <div class="grid grid-2">
-        <div class="field"><label for="budget">Budget per person (USD)</label><input id="budget" name="budget" type="number" min="0" step="50" placeholder="e.g. 500"><div class="err"></div></div>
+        <div class="field"><label for="budget">Budget per person (USD)</label><input id="budget" name="budget" type="number" min="0" step="50" placeholder="e.g. 500"><div class="err field-error" role="alert"></div></div>
         <div class="field"><label for="time">Best time to call</label><input id="time" name="time" type="time"></div>
       </div>
-      <div class="field"><label for="website">Website</label><input id="website" name="website" type="url" placeholder="https://"><div class="err"></div></div>
-      <div class="field"><label for="msg">Message * <span class="muted small" id="msg-count">0/500</span></label><textarea id="msg" name="message" rows="4" maxlength="500"></textarea><div class="err"></div></div>
-      <div class="field"><label for="file">Attach an itinerary (optional, max 2 MB)</label><input id="file" name="file" type="file" accept=".pdf,.doc,.docx,.jpg,.png"><div class="err"></div></div>
+      <div class="field"><label for="website">Website</label><input id="website" name="website" type="url" placeholder="https://"><div class="err field-error" role="alert"></div></div>
+      <div class="field"><label for="msg">Message * <span class="muted small" id="msg-count">0/500</span></label><textarea id="msg" name="message" rows="4" maxlength="500"></textarea><div class="err field-error" role="alert"></div></div>
+      <div class="field"><label for="file">Attach an itinerary (optional, max 2 MB)</label><input id="file" name="file" type="file" accept=".pdf,.doc,.docx,.jpg,.png"><div class="err field-error" role="alert"></div></div>
       <div class="field"><label for="color">Pick a team colour</label><input id="color" name="color" type="color" value="#1f5c4a" style="height:42px;width:80px"></div>
-      <label class="small"><input type="checkbox" name="gdpr"> I agree to be contacted about this enquiry *</label><div class="err" id="gdpr-err"></div>
+      <label class="small"><input type="checkbox" name="gdpr"> I agree to be contacted about this enquiry *</label><div class="err field-error" role="alert" id="gdpr-err"></div>
       <hr style="border:none;border-top:1px dashed var(--line);margin:16px 0">
       <label class="small"><input type="checkbox" id="sim-500"> Simulate a server error on submit (tests API error + error message)</label>
       <div class="alert error hidden" id="enq-server-err"></div>
-      <div class="alert success hidden" id="enq-ok"></div>
+      <div class="alert success form-success hidden" id="enq-ok" role="status"></div>
       <div class="row" style="margin-top:12px"><button class="btn" id="enq-submit">Send enquiry</button><button type="reset" class="btn ghost">Reset</button></div>
     </form>
 
@@ -52,8 +52,8 @@
       <form id="survey" class="card" novalidate>
         <h2>Quick survey <span class="muted small" id="sv-step">(1/3)</span></h2>
         <p class="small muted">The URL never changes between steps. How would you tell the steps apart in Contentsquare?</p>
-        <div data-sv="1"><div class="field"><label>How often do you hike?</label><select name="freq"><option value="">Choose…</option><option>Weekly</option><option>Monthly</option><option>A few times a year</option><option>Never (yet)</option></select><div class="err"></div></div></div>
-        <div data-sv="2" class="hidden"><div class="field"><label>What stops you from hiking more?</label><div class="inline-choices"><label><input type="radio" name="barrier" value="time"> Time</label><label><input type="radio" name="barrier" value="gear"> Gear cost</label><label><input type="radio" name="barrier" value="company"> No one to go with</label><label><input type="radio" name="barrier" value="knowledge"> Don't know where</label></div><div class="err"></div></div></div>
+        <div data-sv="1"><div class="field"><label>How often do you hike?</label><select name="freq"><option value="">Choose…</option><option>Weekly</option><option>Monthly</option><option>A few times a year</option><option>Never (yet)</option></select><div class="err field-error" role="alert"></div></div></div>
+        <div data-sv="2" class="hidden"><div class="field"><label>What stops you from hiking more?</label><div class="inline-choices"><label><input type="radio" name="barrier" value="time"> Time</label><label><input type="radio" name="barrier" value="gear"> Gear cost</label><label><input type="radio" name="barrier" value="company"> No one to go with</label><label><input type="radio" name="barrier" value="knowledge"> Don't know where</label></div><div class="err field-error" role="alert"></div></div></div>
         <div data-sv="3" class="hidden"><div class="field"><label>Anything else?</label><textarea name="other" rows="3"></textarea></div></div>
         <div class="row"><button type="button" class="btn ghost" id="sv-back">Back</button><button type="button" class="btn" id="sv-next">Next</button></div>
         <div class="alert success hidden" id="sv-done">Thanks for completing the survey!</div>
@@ -62,7 +62,7 @@
       <div class="card" style="margin-top:20px">
         <h3>Callback request (inline validation on blur)</h3>
         <form id="callback" novalidate>
-          <div class="field"><label>Phone (digits only, 10)</label><input name="phone" class="pii" inputmode="numeric"><div class="err"></div></div>
+          <div class="field"><label>Phone (digits only, 10)</label><input name="phone" class="pii" inputmode="numeric"><div class="err field-error" role="alert"></div></div>
           <button class="btn sm">Request callback</button>
         </form>
       </div>

@@ -2,127 +2,156 @@
 <html lang="en" data-page-type="home">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nordtrail — Outdoor gear (Contentsquare practice store)</title>
+<title>Nordtrail — Outdoor gear built for the long way round</title>
+<meta name="description" content="Jackets, backpacks, boots, tents and accessories tested on real trails. Free shipping over $150 and 60-day returns.">
 <script src="assets/js/cs-loader.js"></script>
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 <main class="container">
 
-  <!-- HERO: A/B test. Variant is random per browser (localStorage nt_ab_hero). -->
-  <section class="hero" id="hero">
+  <!-- HERO: A/B test. Variant is random per browser (localStorage + cookie nt_ab_hero). -->
+  <section class="hero" id="hero" data-component="hero" data-experiment="EXP-HERO-01">
     <div>
       <span class="badge" id="hero-badge" style="background:rgba(255,255,255,.2);color:#fff"></span>
       <h1 id="hero-title"></h1>
       <p id="hero-copy"></p>
       <div class="row">
-        <a class="btn accent" id="hero-cta" href="shop.html" data-track="hero_cta_primary"></a>
-        <a class="btn secondary" href="blog.html" data-track="hero_cta_secondary">Read the trail guide</a>
+        <a class="btn accent" id="hero-cta" href="shop.html" data-action="hero-cta" data-track="hero_cta_primary"></a>
+        <a class="btn secondary" id="hero-cta-2" href="journal.html" data-action="hero-cta-secondary" data-track="hero_cta_secondary">Read the trail journal</a>
       </div>
     </div>
   </section>
 
-  <!-- Promo carousel: auto-rotates, arrows + dots. Good for zoning on dynamic elements. -->
+  <section class="section usp" id="usp">
+    <div><b>🚚 Free shipping</b><div class="small muted">On orders over $150</div></div>
+    <div><b>↩️ 60-day returns</b><div class="small muted">Free and easy</div></div>
+    <div><b>🛡️ 2-year warranty</b><div class="small muted">On everything we make</div></div>
+    <div><b>🌱 Recycled fabrics</b><div class="small muted">In 80% of the range</div></div>
+  </section>
+
+  <!-- Category grid -->
+  <section id="categories" data-component="category-grid">
+    <div class="row" style="justify-content:space-between"><h2>Shop by category</h2><a href="shop.html" data-action="view-all" data-track="cat_view_all">All products →</a></div>
+    <div class="grid" style="grid-template-columns:repeat(5,1fr)" id="cat-tiles"></div>
+  </section>
+
+  <!-- Promo carousel -->
   <section class="section">
-    <div class="carousel" id="promo-carousel" aria-roledescription="carousel">
+    <div class="carousel" id="promo-carousel" aria-roledescription="carousel" data-component="promo-carousel">
       <div class="carousel-track">
-        <a class="slide promo" href="shop.html?cat=tents" data-promo-id="PROMO-TENTS" data-promo-name="Tent season" style="background:linear-gradient(120deg,#6b4c9a,#3b2a5a);text-decoration:none"><h3>Tent season is here</h3><p>Up to 20% off backpacking tents.</p><span class="btn sm secondary">Shop tents</span></a>
-        <a class="slide promo" href="shop.html?cat=footwear" data-promo-id="PROMO-BOOTS" data-promo-name="Boot fitting" style="background:linear-gradient(120deg,#3d5a80,#1b2a40);text-decoration:none"><h3>Free boot fitting guide</h3><p>Find your size before you buy.</p><span class="btn sm secondary">Shop footwear</span></a>
-        <a class="slide promo" href="shop.html?sale=1" data-promo-id="PROMO-SALE" data-promo-name="Winter sale" style="background:linear-gradient(120deg,#a4501a,#5a2a0a);text-decoration:none"><h3>Winter sale</h3><p>Selected jackets and packs reduced.</p><span class="btn sm secondary">See the sale</span></a>
+        <a class="slide promo" id="promo-tents" href="shop.html?cat=tents" data-action="promo-click" data-promo-id="PROMO-TENTS" data-promo-name="Tent season" data-creative-slot="home_carousel_1"><div class="slide-copy"><h3>Tent season is here</h3><p>Up to 20% off backpacking tents.</p><span class="btn sm secondary">Shop tents</span></div></a>
+        <a class="slide promo" id="promo-boots" href="shop.html?cat=footwear" data-action="promo-click" data-promo-id="PROMO-BOOTS" data-promo-name="Boot fitting" data-creative-slot="home_carousel_2"><div class="slide-copy"><h3>Find your perfect boot</h3><p>Free fitting guide with every pair.</p><span class="btn sm secondary">Shop footwear</span></div></a>
+        <a class="slide promo" id="promo-sale" href="shop.html?sale=1" data-action="promo-click" data-promo-id="PROMO-SALE" data-promo-name="Winter sale" data-creative-slot="home_carousel_3"><div class="slide-copy"><h3>Winter sale</h3><p>Selected jackets and packs reduced.</p><span class="btn sm secondary">See the sale</span></div></a>
       </div>
-      <button class="arrow prev" aria-label="Previous slide">‹</button>
-      <button class="arrow next" aria-label="Next slide">›</button>
+      <button class="arrow prev" aria-label="Previous slide" data-action="carousel-prev">‹</button>
+      <button class="arrow next" aria-label="Next slide" data-action="carousel-next">›</button>
       <div class="dots"></div>
     </div>
   </section>
 
-  <!-- Category tiles -->
-  <section>
-    <h2>Shop by category</h2>
-    <div class="grid grid-4" id="cat-tiles"></div>
+  <section id="best-sellers-section">
+    <div class="row" style="justify-content:space-between"><h2>Best sellers</h2><a href="shop.html?sort=reviews" data-action="view-all" data-track="best_sellers_view_all">View all →</a></div>
+    <div class="grid grid-4" id="best-sellers" data-component="product-list" data-list="Home - Best sellers"></div>
   </section>
 
-  <!-- Product rail: "Best sellers" list -->
   <section class="section">
-    <div class="row" style="justify-content:space-between"><h2>Best sellers</h2><a href="shop.html" data-track="best_sellers_view_all">View all →</a></div>
-    <div class="grid grid-4" id="best-sellers"></div>
+    <div class="split" id="story" data-component="brand-story">
+      <img id="story-img" src="assets/img/lifestyle/hero-a.jpg" alt="Hiker on a ridge at sunrise" loading="lazy">
+      <div class="copy">
+        <span class="badge">Our story</span>
+        <h2>Made for the long way round</h2>
+        <p class="muted">Nordtrail started in a garage in Oslo in 2011 with one goal: gear that lasts long enough to be handed down. Every product is tested for a full season on real trails before it reaches the shop.</p>
+        <div class="row"><a class="btn" href="about.html" data-action="story-cta">About Nordtrail</a><a class="btn ghost" href="stores.html" data-action="stores-cta">Visit a store</a></div>
+      </div>
+    </div>
   </section>
 
-  <!-- Below-the-fold content: tests exposure/scroll metrics -->
-  <section class="section grid grid-3">
-    <div class="card"><h3>🚚 Free shipping</h3><p class="muted">On orders over $150. <span class="fake-link" id="ship-details">Details</span> (this "link" does nothing — a dead-click candidate).</p></div>
-    <div class="card"><h3>↩️ 60-day returns</h3><p class="muted">Changed your mind? <a href="https://example.com/returns" target="_blank" rel="noopener">Read the policy</a> (outbound).</p></div>
-    <div class="card"><h3>📏 Size guide</h3><p class="muted"><a href="downloads/size-guide.pdf" download>Download the PDF</a> (file download).</p></div>
+  <section id="new-arrivals-section">
+    <div class="row" style="justify-content:space-between"><h2>New arrivals</h2><a href="shop.html" data-action="view-all">Shop all →</a></div>
+    <div class="rail" id="new-arrivals" data-component="product-list" data-list="Home - New arrivals"></div>
   </section>
 
-  <!-- Accordion FAQ -->
+  <section class="section" id="journal-teaser">
+    <div class="row" style="justify-content:space-between"><h2>From the journal</h2><a href="journal.html" data-action="view-all">All stories →</a></div>
+    <div class="grid grid-3" id="journal-cards"></div>
+  </section>
+
+  <section id="recent-section" class="hidden">
+    <h2>Recently viewed</h2>
+    <div class="rail" id="recently-viewed" data-component="product-list" data-list="Home - Recently viewed"></div>
+  </section>
+
   <section class="section">
     <h2>FAQ</h2>
-    <details data-faq="shipping"><summary>How long does shipping take?</summary><p>3–5 working days. Express is next day.</p></details>
-    <details data-faq="warranty"><summary>Is there a warranty?</summary><p>All Nordtrail gear has a 2-year warranty.</p></details>
-    <details data-faq="stores"><summary>Do you have physical stores?</summary><p>No — Nordtrail is fictional. It only exists for analytics practice.</p></details>
+    <details data-faq="shipping" id="faq-shipping"><summary>How long does shipping take?</summary><p>3–5 working days for standard, next day for express. <a href="shipping-returns.html">Full shipping info</a>.</p></details>
+    <details data-faq="warranty" id="faq-warranty"><summary>Is there a warranty?</summary><p>All Nordtrail gear has a 2-year warranty against manufacturing faults.</p></details>
+    <details data-faq="stores" id="faq-stores"><summary>Do you have physical stores?</summary><p>Yes — three flagship stores. <a href="stores.html">Find a store</a>. (They're fictional, like everything here.)</p></details>
   </section>
 
-  <!-- Chat widget button (opens a modal) -->
-  <button class="btn" id="chat-btn" style="position:fixed;right:20px;bottom:20px;z-index:45" data-track="chat_open">💬 Need help?</button>
-  <div class="modal" id="chat-modal" role="dialog"><div class="box"><button class="close" data-close-modal="chat-modal">✕</button>
+  <button class="btn" id="chat-btn" style="position:fixed;right:20px;bottom:20px;z-index:45" data-action="chat-open" data-track="chat_open">💬 Need help?</button>
+  <div class="modal" id="chat-modal" role="dialog" aria-label="Support chat"><div class="box"><button class="close" data-close-modal="chat-modal" aria-label="Close">✕</button>
     <h3>Chat with Trail Support</h3><p class="muted small">Simulated chat — messages go nowhere.</p>
     <div id="chat-log" class="card" style="min-height:120px;margin-bottom:10px"><p><b>Bot:</b> Hi! Ask me about sizes, shipping or returns.</p></div>
-    <form id="chat-form" class="row"><input name="msg" style="flex:1;padding:10px;border:1px solid var(--line);border-radius:8px" placeholder="Type a message"><button class="btn sm">Send</button></form>
+    <form id="chat-form" name="chat" class="row"><input name="msg" style="flex:1;padding:10px;border:1px solid var(--line);border-radius:8px" placeholder="Type a message" aria-label="Message"><button class="btn sm" data-action="chat-send">Send</button></form>
   </div></div>
-
 </main>
 <script src="assets/js/products.js"></script>
+<script src="assets/js/articles.js"></script>
 <script src="assets/js/core.js"></script>
 <script>
 window.pageInit = function () {
-  // --- Hero A/B variant
   var v = NT.abVariant, hero = NT.$("#hero");
   hero.classList.add("var-" + v);
+  hero.setAttribute("data-variant", v);
+  hero.style.backgroundImage = "url(assets/img/lifestyle/hero-" + v.toLowerCase() + ".jpg)";
   var copy = v === "A"
-    ? { badge: "New season", title: "Gear built for the long way round", body: "Shells, packs and tents tested on real trails.", cta: "Shop new arrivals" }
-    : { badge: "Winter sale", title: "Up to 25% off cold-weather gear", body: "Limited time. While stocks last.", cta: "Shop the sale" };
+    ? { badge: "New season", title: "Gear built for the long way round", body: "Shells, packs and tents tested on real trails.", cta: "Shop new arrivals", href: "shop.html" }
+    : { badge: "Winter sale", title: "Up to 25% off cold-weather gear", body: "Down parkas, insulated vests and 4-season tents. Limited time.", cta: "Shop the sale", href: "shop.html?sale=1" };
   NT.$("#hero-badge").textContent = copy.badge; NT.$("#hero-title").textContent = copy.title;
-  NT.$("#hero-copy").textContent = copy.body; NT.$("#hero-cta").textContent = copy.cta;
-  if (v === "B") NT.$("#hero-cta").href = "shop.html?sale=1";
+  NT.$("#hero-copy").textContent = copy.body; NT.$("#hero-cta").textContent = copy.cta; NT.$("#hero-cta").href = copy.href;
+  NT.$("#hero-cta").setAttribute("data-variant", v);
   NT.dl("experiment_impression", { experiment_id: "EXP-HERO-01", experiment_name: "Homepage hero copy", variant: v });
 
-  // --- Category tiles
-  NT.$("#cat-tiles").innerHTML = Object.keys(CATALOG.categories).slice(0, 4).map(function (c) {
+  NT.$("#cat-tiles").innerHTML = CATALOG.visibleCategories().map(function (c) {
     var cat = CATALOG.categories[c];
-    return '<a class="tile" href="shop.html?cat=' + c + '" style="background:' + cat.color + '" data-track="home_tile_' + c + '">' + cat.label + '</a>';
+    return '<a class="cat-card" href="shop.html?cat=' + c + '" data-action="category-tile" data-category="' + c + '" data-track="home_tile_' + c + '"><img src="' + cat.image + '" alt="' + cat.label + '" loading="lazy"><span class="label"><b>' + cat.label + '</b><span class="small">' + cat.blurb + '</span></span></a>';
   }).join("");
 
-  // --- Best sellers
   var best = CATALOG.products.slice().sort(function (a, b) { return b.reviews - a.reviews; }).slice(0, 8);
   NT.$("#best-sellers").innerHTML = best.map(function (p, i) { return NT.productCard(p, "Home - Best sellers", i); }).join("");
   NT.trackListView("Home - Best sellers", best);
+  NT.rail(NT.$("#new-arrivals"), CATALOG.products.filter(function (p) { return p.isNew; }), "Home - New arrivals");
+  var recent = NT.recent.list();
+  if (recent.length) { NT.$("#recent-section").classList.remove("hidden"); NT.rail(NT.$("#recently-viewed"), recent, "Home - Recently viewed"); }
+  NT.$("#journal-cards").innerHTML = ARTICLES.slice(0, 3).map(ARTICLES.card).join("");
 
-  // --- Carousel
+  // carousel
+  var images = { "PROMO-TENTS": "cat-tents", "PROMO-BOOTS": "cat-footwear", "PROMO-SALE": "hero-b" };
   var track = NT.$(".carousel-track"), slides = NT.$$(".slide"), dots = NT.$(".dots"), idx = 0, timer;
-  dots.innerHTML = slides.map(function (_, i) { return '<button aria-label="Go to slide ' + (i + 1) + '"></button>'; }).join("");
+  slides.forEach(function (s) { s.style.backgroundImage = "linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.05)),url(assets/img/lifestyle/" + images[s.dataset.promoId] + ".jpg)"; });
+  dots.innerHTML = slides.map(function (_, i) { return '<button aria-label="Go to slide ' + (i + 1) + '" data-action="carousel-dot" data-slide="' + (i + 1) + '"></button>'; }).join("");
   var seen = {};
   function go(i, how) {
     idx = (i + slides.length) % slides.length;
     track.style.transform = "translateX(-" + idx * 100 + "%)";
     NT.$$("button", dots).forEach(function (d, j) { d.classList.toggle("on", j === idx); });
+    slides.forEach(function (s, j) { s.setAttribute("aria-hidden", j !== idx); s.classList.toggle("is-active", j === idx); });
     var s = slides[idx];
-    if (!seen[s.dataset.promoId]) { seen[s.dataset.promoId] = 1; NT.dl("view_promotion", { ecommerce: { promotion_id: s.dataset.promoId, promotion_name: s.dataset.promoName, creative_slot: "home_carousel_" + (idx + 1) } }); }
+    if (!seen[s.dataset.promoId]) { seen[s.dataset.promoId] = 1; NT.dl("view_promotion", { ecommerce: { promotion_id: s.dataset.promoId, promotion_name: s.dataset.promoName, creative_slot: s.dataset.creativeSlot } }); }
     if (how) NT.dl("carousel_interaction", { carousel_id: "promo-carousel", action: how, slide_index: idx + 1 });
   }
-  function auto() { clearInterval(timer); timer = setInterval(function () { go(idx + 1); }, 5000); }
+  function auto() { clearInterval(timer); timer = setInterval(function () { go(idx + 1); }, 6000); }
   NT.$(".carousel .prev").onclick = function () { go(idx - 1, "prev"); auto(); };
   NT.$(".carousel .next").onclick = function () { go(idx + 1, "next"); auto(); };
   NT.$$("button", dots).forEach(function (d, j) { d.onclick = function () { go(j, "dot"); auto(); }; });
   NT.$("#promo-carousel").addEventListener("mouseenter", function () { clearInterval(timer); });
   NT.$("#promo-carousel").addEventListener("mouseleave", auto);
-  slides.forEach(function (s, i) { s.addEventListener("click", function () { NT.dl("select_promotion", { ecommerce: { promotion_id: s.dataset.promoId, promotion_name: s.dataset.promoName, creative_slot: "home_carousel_" + (i + 1) } }); }); });
+  slides.forEach(function (s) { s.addEventListener("click", function () { NT.dl("select_promotion", { ecommerce: { promotion_id: s.dataset.promoId, promotion_name: s.dataset.promoName, creative_slot: s.dataset.creativeSlot } }); }); });
   go(0); auto();
 
-  // --- FAQ accordion
   NT.$$("details[data-faq]").forEach(function (d) { d.addEventListener("toggle", function () { NT.dl("faq_toggle", { faq_id: d.dataset.faq, state: d.open ? "open" : "close" }); }); });
 
-  // --- Chat modal
   NT.$("#chat-btn").onclick = function () { NT.openModal("chat-modal", "Support chat"); };
   NT.$("#chat-form").onsubmit = function (e) {
     e.preventDefault(); var m = this.msg.value.trim(); if (!m) return;
@@ -130,7 +159,7 @@ window.pageInit = function () {
     log.insertAdjacentHTML("beforeend", "<p><b>You:</b> " + NT.esc(m) + "</p>");
     this.reset();
     NT.dl("chat_message_sent", { message_length: m.length });
-    setTimeout(function () { log.insertAdjacentHTML("beforeend", "<p><b>Bot:</b> Thanks! A human would answer here.</p>"); }, 700);
+    setTimeout(function () { log.insertAdjacentHTML("beforeend", '<p class="chat-reply"><b>Bot:</b> Thanks! A human would answer here.</p>'); }, 700);
   };
 };
 </script>

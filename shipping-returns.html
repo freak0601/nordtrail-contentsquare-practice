@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" data-page-type="policy">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shipping &amp; returns — Nordtrail</title>
+<script src="assets/js/cs-loader.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main class="container section">
+  <div class="legal-doc">
+    <h1>Shipping &amp; returns</h1>
+    <h2 id="shipping">Shipping</h2>
+    <table class="t">
+      <tr><th>Method</th><th>Delivery time</th><th>Cost</th></tr>
+      <tr><td>Standard</td><td>3–5 working days</td><td>$7.95 · free over $150</td></tr>
+      <tr><td>Express</td><td>Next working day (order by 14:00)</td><td>$15.00</td></tr>
+      <tr><td>Pick-up point</td><td>2–4 working days</td><td>Free</td></tr>
+    </table>
+    <p class="small muted">We ship to the UAE, India, the UK, the EU and the US. Duties may apply outside the EU.</p>
+
+    <h2 id="returns">Returns</h2>
+    <p>Not right? Return unused items within <b>60 days</b> for a full refund. Returns are free. Refunds go back to the original payment method within 5 working days of arrival.</p>
+    <ul><li>Worn footwear can be returned if it has only been worn indoors.</li><li>Gift cards can't be returned.</li><li>Items damaged through use are covered by our <a href="help.html#warranty">repair programme</a> instead.</li></ul>
+
+    <h2 id="start-return">Start a return</h2>
+    <form id="return-form" name="return" class="card" novalidate data-form="return-request">
+      <div class="grid grid-2">
+        <div class="field"><label for="r-order">Order number</label><input id="r-order" name="order" placeholder="e.g. NT88000000"><div class="err field-error" role="alert"></div></div>
+        <div class="field"><label for="r-email">Email used for the order</label><input id="r-email" name="email" type="email" class="pii"><div class="err field-error" role="alert"></div></div>
+      </div>
+      <div class="field"><label for="r-reason">Reason</label><select id="r-reason" name="reason"><option value="">Choose a reason…</option><option value="too_small">Too small</option><option value="too_big">Too big</option><option value="not_as_described">Not as described</option><option value="faulty">Faulty</option><option value="changed_mind">Changed my mind</option></select><div class="err field-error" role="alert"></div></div>
+      <div class="field"><label>Refund to</label><div class="inline-choices"><label><input type="radio" name="refund" value="original" checked> Original payment</label><label><input type="radio" name="refund" value="giftcard"> Gift card (+10% bonus)</label></div></div>
+      <button class="btn" data-action="return-submit">Get return label</button>
+      <div class="alert error hidden" id="return-error" role="alert"></div>
+      <div class="form-success hidden" id="return-ok" role="status"></div>
+    </form>
+    <p class="small muted">Demo: any order number starting with <code>NT</code> followed by 8 digits works. <code>NT00000000</code> is "outside the return window".</p>
+  </div>
+</main>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+window.pageInit = function () {
+  var f = NT.$("#return-form"), started = false;
+  f.addEventListener("focusin", function () { if (!started) { started = true; NT.dl("form_start", { form_id: "return-form" }); } });
+  function err(name, msg) { var fld = f[name].closest(".field"); fld.classList.toggle("invalid", !!msg); fld.querySelector(".err").textContent = msg || ""; if (msg) NT.dl("form_error", { form_id: "return-form", field: name, error_message: msg }); return !msg; }
+  f.onsubmit = function (e) {
+    e.preventDefault(); NT.$("#return-error").classList.add("hidden"); NT.$("#return-ok").classList.add("hidden");
+    var ok = [err("order", /^NT\d{8}$/i.test(f.order.value.trim()) ? "" : "Order numbers look like NT12345678"),
+      err("email", /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value.trim()) ? "" : "Enter a valid email"),
+      err("reason", f.reason.value ? "" : "Choose a reason")].every(Boolean);
+    if (!ok) return;
+    if (f.order.value.trim().toUpperCase() === "NT00000000") {
+      var box = NT.$("#return-error"); box.textContent = "This order is outside the 60-day return window."; box.classList.remove("hidden");
+      NT.dl("ui_error", { error_type: "return_window", error_message: "Outside return window", component: "return_form" }); return;
+    }
+    var rma = NT.uid("RMA-");
+    NT.$("#return-ok").innerHTML = "✅ Return <b>" + rma + "</b> created. Your label has been emailed (simulated).";
+    NT.$("#return-ok").classList.remove("hidden");
+    NT.dl("return_request", { order_id: f.order.value.trim().toUpperCase(), reason: f.reason.value, refund_method: f.refund.value, return_id: rma });
+    f.reset(); started = false;
+  };
+};
+</script>
+</body>
+</html>

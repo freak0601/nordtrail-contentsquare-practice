@@ -1,6 +1,6 @@
 # Nordtrail — Contentsquare practice store
 
-A fictional outdoor-gear store built to practise every part of a Contentsquare implementation:
+A realistic, fully working fictional outdoor-gear store (product photos, 26 pages) built to practise every part of a Contentsquare implementation:
 pageviews (natural, artificial, SPA, hash steps, modals), custom vars, dynamic vars, page events,
 ecommerce (cart adds, transactions, reload dedupe), errors (JS, API, custom), consent, masking,
 iframes, shadow DOM, frustration signals and Web Vitals.
@@ -24,23 +24,23 @@ No backend, no build step. Plain HTML/CSS/JS.
 | File | What it is |
 |---|---|
 | `assets/js/cs-loader.js` | **The only file you must edit.** Tag ID, optional GTM ID, consent gating, answer-key switch. |
-| `assets/js/core.js` | The "website": layout, cart, user, dataLayer, consent banner, Inspector. Don't edit for exercises. |
-| `assets/js/cs-solutions.js` | Answer key: dataLayer → `_uxa` mapping. Off by default; toggle on `lab.html`. |
-| `assets/js/products.js` | 24 fictional products. |
-| `index.html` | Home: A/B hero, carousel, promos, tiles, best sellers, FAQ, chat modal |
-| `shop.html` | PLP: filters (URL params), sort, grid/list, load more, quick view, wishlist, no-results |
-| `product.html?id=SKU` | PDP: gallery/zoom, variants, out-of-stock, size validation, tabs, video, reviews form, delivery checker, sticky ATC |
-| `search.html?q=` | Search results, zero results, "did you mean" |
-| `cart.html` | Qty, remove, save for later, promo codes (valid/expired/invalid), shipping |
-| `checkout.html` | 5-step checkout on one URL (hash steps), validation, PII fields, declined card |
-| `confirmation.html` | Purchase (fires on every load — dedupe exercise), NPS modal |
-| `account.html` | Login (demo@nordtrail.test / trail123), failed login + lockout, signup, fake SSO, upgrade |
-| `app.html` | SPA with pushState: dashboard, orders (sort/filter/infinite scroll), order detail, settings, support |
-| `blog.html` | Long article, sticky TOC, lazy blocks, video, downloads, outbound/share, pop-in, cross-origin + same-origin iframes, shadow DOM |
-| `forms.html` | Every input type, inline validation, simulated 500, no-URL-change survey |
-| `bug-lab.html` | Rage/dead clicks, JS + API errors, custom errors, long task, CLS, broken assets, stuck spinner, wiping form |
-| `404.html` | Served by Netlify/GitHub Pages/Vercel for missing URLs |
-| `lab.html` | Exercise guide, progress tracker, answer-key toggle, resets, dataLayer dictionary |
+| `assets/js/core.js` | The "website": header/mega-menu/mobile menu, cart, wishlist, user, dataLayer, cookie banner + preferences, Inspector. |
+| `assets/js/cs-solutions.js` | Answer key: dataLayer → `_uxa` mapping. Off by default; toggle on `lab.html`. dataLayer mode only. |
+| `assets/js/products.js` / `articles.js` | 24 fictional products (with photos) and 6 journal articles. |
+| `assets/img/` | Product photos (3 per product), lifestyle/category images, gift card art. |
+
+**Shop:** `index.html` (A/B hero, categories, carousel, best sellers, new arrivals, journal, recently viewed) · `shop.html` (filters in URL, sort, grid/list, load more) · `product.html?id=SKU` (gallery, variants, JSON-LD, tabs, video, reviews, delivery checker, recs) · `search.html?q=` · `cart.html` (promo codes, shipping bar, cross-sell) · `checkout.html` (5 hash steps, declined card) · `confirmation.html` (purchase on every load, NPS) · `wishlist.html` (share link) · `gift-cards.html` (custom amount, balance check)
+
+**Customer:** `account.html` (login/lockout/signup) · `app.html` (SPA hub) · `track-order.html` · `shipping-returns.html` (return form) · `help.html` (searchable FAQ) · `stores.html` (store finder, map iframe, boot-fitting booking) · `forms.html` (every input type)
+
+**Content & legal:** `journal.html` · `article.html?slug=` · `blog.html` (feature-rich lab article: iframes, shadow DOM, pop-in) · `about.html` · `privacy.html` (cookie table) · `terms.html` · `404.html`
+
+**Practice:** `lab.html` (exercises, modes, answer key, resets) · `bug-lab.html` (errors, frustration, Web Vitals) · `iframe-widget.html`
+
+## Two tracking modes (switch on `lab.html`)
+- **dataLayer mode** (default): the site pushes GA4-style events — practise mapping them to Contentsquare in GTM.
+- **Hard mode**: the site pushes *nothing*. Use GTM click / form / element visibility / history change triggers and DOM variables. Hooks provided:
+  `data-action` on every interactive element · `data-sku/-name/-price/-category` on product cards, `#pdp` and quick view · `#product-jsonld` (schema.org) on PDPs · `.form-success` and `.field-error`/`[role=alert]` messages · `#order-confirmation` data-* on the thank-you page · first-party cookies `nt_login`, `nt_user_id`, `nt_user_tier`, `nt_ab_hero`.
 
 ## Test data
 - Login: `demo@nordtrail.test` / `trail123` (wrong 3× = 30 s lockout)
@@ -49,3 +49,7 @@ No backend, no build step. Plain HTML/CSS/JS.
 - ZIP on PDP: `10001` ok · `99999` service error
 
 Never type real personal data or card numbers into this site.
+
+- Track order: `NT88000137` (any email) · Returns: `NT` + 8 digits (`NT00000000` = outside window) · Gift card balance: `1111 2222 3333 4444`
+
+Product and lifestyle photos were AI-generated for this practice site.

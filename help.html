@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" data-page-type="help">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Help centre — Nordtrail</title>
+<script src="assets/js/cs-loader.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main class="container section">
+  <h1>How can we help?</h1>
+  <form id="help-search-form" name="help-search" role="search" data-form="help-search" class="row" style="max-width:640px">
+    <input id="help-search" name="q" type="search" placeholder="Search help articles, e.g. returns, sizing, warranty" style="flex:1;padding:12px 16px;border:1px solid var(--line);border-radius:999px" aria-label="Search help">
+    <button class="btn" data-action="help-search-submit">Search</button>
+  </form>
+  <p class="small muted" id="help-count" aria-live="polite"></p>
+
+  <div class="grid grid-4 section" id="help-topics">
+    <a class="card" href="track-order.html" data-action="help-topic" data-topic="orders">📦 <b>Orders</b><div class="small muted">Track, change or cancel</div></a>
+    <a class="card" href="shipping-returns.html" data-action="help-topic" data-topic="returns">↩️ <b>Returns</b><div class="small muted">60-day free returns</div></a>
+    <a class="card" href="#sizing" data-action="help-topic" data-topic="sizing">📏 <b>Sizing</b><div class="small muted">Find your fit</div></a>
+    <a class="card" href="#warranty" data-action="help-topic" data-topic="warranty">🛡️ <b>Warranty &amp; repair</b><div class="small muted">2 years + free repairs</div></a>
+  </div>
+
+  <div id="faq-list" data-component="faq-list"></div>
+  <div class="card hidden" id="help-empty" style="text-align:center"><h3>No articles match your search</h3><p class="muted">Try different words, or contact us below.</p></div>
+
+  <section class="section grid grid-3" id="contact-options">
+    <div class="card"><h3>💬 Live chat</h3><p class="muted small">Mon–Fri, 9:00–18:00 GST</p><button class="btn sm" id="help-chat" data-action="help-chat-open">Start chat</button></div>
+    <div class="card"><h3>✉️ Email us</h3><p class="muted small">We reply within one working day.</p><a class="btn sm" href="forms.html" data-action="help-contact-form">Contact form</a></div>
+    <div class="card"><h3>📞 Call</h3><p class="muted small">+971 4 000 0000 (fictional)</p><a class="btn sm ghost" href="tel:+97140000000" data-action="help-call">Call us</a></div>
+  </section>
+</main>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+var FAQ = [
+  ["orders", "Where is my order?", "Use <a href='track-order.html'>Track an order</a> with your order number and email. Orders ship within 1 working day."],
+  ["orders", "Can I change or cancel my order?", "Within 1 hour of ordering, yes — contact us. After that it has usually been packed."],
+  ["orders", "Which payment methods do you accept?", "Cards, PayPal and cash on delivery in selected countries. Gift cards can be used at checkout."],
+  ["returns", "How do I return an item?", "Start a return on the <a href='shipping-returns.html#start-return'>Shipping &amp; returns</a> page. Returns are free within 60 days."],
+  ["returns", "When will I get my refund?", "Within 5 working days of the item arriving at our warehouse."],
+  ["sizing", "How do your jackets fit?", "Regular fit, with room for a fleece underneath. Between sizes? Size up for layering."],
+  ["sizing", "Do your boots run true to size?", "Yes, in EU sizes. See the <a href='journal.html'>boot fitting guide</a> and <a href='downloads/size-guide.pdf' download>size guide PDF</a>."],
+  ["warranty", "What does the warranty cover?", "Manufacturing faults for 2 years. Wear and tear is covered by our free repair programme."],
+  ["warranty", "How does free repair work?", "Bring the item to a store or post it to us. We fix zips, seams and buckles at no cost."],
+  ["account", "I forgot my password", "Use 'Forgot password?' on the <a href='account.html'>sign-in page</a>."],
+  ["account", "How do I delete my account?", "Go to <a href='app.html?view=settings'>My Hub → Settings</a>."],
+  ["giftcards", "Do gift cards expire?", "No. <a href='gift-cards.html'>Buy a gift card</a> or check a balance."]
+];
+window.pageInit = function () {
+  var list = NT.$("#faq-list");
+  var groups = {};
+  FAQ.forEach(function (f, i) { (groups[f[0]] = groups[f[0]] || []).push([f, i]); });
+  list.innerHTML = Object.keys(groups).map(function (g) {
+    return '<h2 id="' + g + '" style="margin-top:28px;text-transform:capitalize">' + g + '</h2>' + groups[g].map(function (x) {
+      var f = x[0], id = "faq-" + x[1];
+      return '<details class="faq-item" id="' + id + '" data-faq="' + id + '" data-topic="' + f[0] + '"><summary data-action="faq-toggle">' + f[1] + '</summary><p>' + f[2] + '</p><div class="small muted">Helpful? <button class="link-btn small" data-action="faq-feedback" data-helpful="yes" data-faq="' + id + '">Yes</button> · <button class="link-btn small" data-action="faq-feedback" data-helpful="no" data-faq="' + id + '">No</button></div></details>';
+    }).join("");
+  }).join("");
+  list.addEventListener("toggle", function (e) { if (e.target.matches && e.target.matches("details")) NT.dl("faq_toggle", { faq_id: e.target.id, state: e.target.open ? "open" : "close" }); }, true);
+  list.addEventListener("click", function (e) { var b = e.target.closest("[data-helpful]"); if (!b) return; b.parentElement.innerHTML = '<span class="form-success" style="display:inline-block;padding:2px 8px">Thanks!</span>'; NT.dl("faq_feedback", { faq_id: b.dataset.faq, helpful: b.dataset.helpful }); });
+
+  function filter(q) {
+    q = q.trim().toLowerCase(); var n = 0;
+    NT.$$(".faq-item").forEach(function (d) { var hit = !q || d.textContent.toLowerCase().indexOf(q) > -1; d.classList.toggle("hidden", !hit); if (hit) n++; if (q && hit) d.open = true; });
+    NT.$$("#faq-list h2").forEach(function (h) { var any = false, el = h.nextElementSibling; while (el && el.tagName === "DETAILS") { if (!el.classList.contains("hidden")) any = true; el = el.nextElementSibling; } h.classList.toggle("hidden", !any); });
+    NT.$("#help-empty").classList.toggle("hidden", n > 0);
+    NT.$("#help-count").textContent = q ? n + " article" + (n === 1 ? "" : "s") + " found" : "";
+    return n;
+  }
+  var t; NT.$("#help-search").addEventListener("input", function () { var v = this.value; clearTimeout(t); t = setTimeout(function () { filter(v); }, 200); });
+  NT.$("#help-search-form").onsubmit = function (e) { e.preventDefault(); var v = NT.$("#help-search").value; var n = filter(v); NT.dl("search", { search_term: v, search_results: n, search_type: "help" }); };
+  NT.$("#help-chat").onclick = function () { NT.toast("All agents are busy — try again later (simulated)", "error"); NT.dl("ui_error", { error_type: "chat_unavailable", error_message: "All agents are busy", component: "help_chat" }); };
+  if (NT.qs("q")) { NT.$("#help-search").value = NT.qs("q"); filter(NT.qs("q")); }
+};
+</script>
+</body>
+</html>

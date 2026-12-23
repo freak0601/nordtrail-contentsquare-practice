@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-page-type="content">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Journal — Nordtrail</title>
+<script src="assets/js/cs-loader.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main class="container">
+  <div id="reading-progress" style="position:fixed;top:0;left:0;height:3px;background:var(--accent);width:0;z-index:200"></div>
+  <nav class="small muted" style="margin-top:20px" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="journal.html">Journal</a> / <span id="crumb"></span></nav>
+  <section class="page-hero" id="a-hero"><div><span class="badge" id="a-cat" style="background:rgba(255,255,255,.2);color:#fff"></span><h1 id="a-title"></h1><p class="small" id="a-meta"></p></div></section>
+  <div class="article">
+    <aside class="toc card" id="toc"><b>On this page</b><div id="toc-links"></div>
+      <div class="row" style="margin-top:14px"><button class="btn sm ghost" id="copy-link" data-action="share" data-method="copy_link">Copy link</button>
+      <a class="btn sm ghost" id="share-x" target="_blank" rel="noopener" data-action="share" data-method="x">Share on X</a></div></aside>
+    <article class="prose" id="article" data-component="article"></article>
+  </div>
+  <section class="section">
+    <div class="card" style="text-align:center" id="helpful" data-component="article-feedback"><b>Was this article helpful?</b>
+      <div class="row" style="justify-content:center;margin-top:8px"><button class="btn sm" data-action="article-feedback" data-helpful="yes">👍 Yes</button><button class="btn sm ghost" data-action="article-feedback" data-helpful="no">👎 No</button></div></div>
+  </section>
+  <section><h2>Gear from this story</h2><div class="grid grid-4" id="a-products" data-component="product-list" data-list="Article - Featured products"></div></section>
+  <section class="section"><h2>Keep reading</h2><div class="grid grid-3" id="more"></div></section>
+</main>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/articles.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+window.pageInit = function () {
+  var a = ARTICLES.get(NT.qs("slug"));
+  if (!a || a.href) { location.replace(a ? a.href : "journal.html"); return; }
+  document.title = a.title + " — Nordtrail Journal";
+  NT.$("#article").setAttribute("data-article", a.slug); NT.$("#article").setAttribute("data-category", a.category);
+  NT.$("#crumb").textContent = a.title; NT.$("#a-cat").textContent = a.category; NT.$("#a-title").textContent = a.title;
+  NT.$("#a-meta").textContent = "By the Nordtrail team · " + new Date(a.date).toDateString() + " · " + a.minutes + " min read";
+  NT.$("#a-hero").style.backgroundImage = "url(" + a.image + ")";
+  NT.$("#article").innerHTML = '<p class="muted"><b>' + a.excerpt + '</b></p>' + a.body;
+  NT.$("#toc-links").innerHTML = NT.$$("#article h2").map(function (h) { return '<a href="#' + h.id + '" data-action="toc-click">' + h.textContent + '</a>'; }).join("");
+  NT.$("#share-x").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(a.title);
+  NT.dl("content_view", { content_type: "article", content_id: a.slug, content_category: a.category });
+
+  var skus = (a.body.match(/NT-[A-Z]{2}-\d{3}/g) || []).filter(function (s, i, arr) { return arr.indexOf(s) === i; });
+  NT.rail(NT.$("#a-products"), skus.map(CATALOG.get).filter(Boolean), "Article - Featured products");
+  NT.$("#more").innerHTML = ARTICLES.filter(function (x) { return x.slug !== a.slug; }).slice(0, 3).map(ARTICLES.card).join("");
+
+  var done = {};
+  window.addEventListener("scroll", function () {
+    var r = NT.$("#article").getBoundingClientRect(), pct = Math.max(0, Math.min(100, Math.round((innerHeight - r.top) / r.height * 100)));
+    NT.$("#reading-progress").style.width = pct + "%";
+    if (pct >= 100 && !done.read) { done.read = 1; NT.dl("article_read_complete", { content_id: a.slug }); }
+  }, { passive: true });
+  NT.$("#copy-link").onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject()).then(function () { NT.toast("Link copied"); }, function () { NT.toast("Copy not allowed here", "error"); }); NT.dl("share", { method: "copy_link", content_id: a.slug }); };
+  NT.$("#share-x").addEventListener("click", function () { NT.dl("share", { method: "x", content_id: a.slug }); });
+  NT.$("#helpful").onclick = function (e) { var b = e.target.closest("[data-helpful]"); if (!b) return; this.innerHTML = '<b class="form-success" style="display:inline-block">Thanks for the feedback!</b>'; NT.dl("content_feedback", { helpful: b.dataset.helpful, content_id: a.slug }); };
+};
+</script>
+</body>
+</html>

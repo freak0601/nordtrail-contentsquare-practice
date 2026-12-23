@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en" data-page-type="stores">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Store locator — Nordtrail</title>
+<script src="assets/js/cs-loader.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main class="container section">
+  <h1>Find a store</h1>
+  <form id="store-search" name="store-search" class="row" data-form="store-search" style="max-width:560px">
+    <select id="store-city" name="city" style="flex:1;padding:11px;border:1px solid var(--line);border-radius:8px" aria-label="City">
+      <option value="">All cities</option><option value="dubai">Dubai</option><option value="bengaluru">Bengaluru</option><option value="oslo">Oslo</option>
+    </select>
+    <button class="btn" data-action="store-search-submit">Show stores</button>
+    <button type="button" class="btn ghost" id="near-me" data-action="store-near-me">📍 Near me</button>
+  </form>
+  <p class="small muted" id="store-msg" aria-live="polite"></p>
+  <div class="grid grid-2 section" style="align-items:start">
+    <div id="store-list" data-component="store-list"></div>
+    <div>
+      <iframe id="store-map" title="Store map" style="width:100%;height:420px;border:1px solid var(--line);border-radius:14px" loading="lazy"></iframe>
+      <p class="small muted">Map is a cross-origin OpenStreetMap iframe.</p>
+    </div>
+  </div>
+
+  <div class="modal" id="fitting-modal" role="dialog" aria-label="Book a boot fitting"><div class="box"><button class="close" data-close-modal="fitting-modal" aria-label="Close">✕</button>
+    <h3>Book a free boot fitting</h3><p class="muted small" id="fit-store"></p>
+    <form id="fitting-form" name="boot-fitting" novalidate data-form="boot-fitting">
+      <div class="grid grid-2">
+        <div class="field"><label>Date</label><input name="date" type="date"><div class="err field-error" role="alert"></div></div>
+        <div class="field"><label>Time</label><select name="time"><option value="">Choose…</option><option>10:00</option><option>11:30</option><option>14:00</option><option>16:30</option></select><div class="err field-error" role="alert"></div></div>
+      </div>
+      <div class="field"><label>Name</label><input name="name" class="pii"><div class="err field-error" role="alert"></div></div>
+      <div class="field"><label>Email</label><input name="email" type="email" class="pii"><div class="err field-error" role="alert"></div></div>
+      <button class="btn" data-action="fitting-submit">Book appointment</button>
+      <div class="form-success hidden" id="fit-ok" role="status"></div>
+    </form>
+  </div></div>
+</main>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+var STORES = [
+  { id: "dxb", city: "dubai", name: "Nordtrail Dubai", address: "Unit 12, Alserkal Avenue, Al Quoz, Dubai (fictional)", hours: "Daily 10:00–22:00", phone: "+971 4 000 0001", bbox: "55.20,25.12,55.25,25.16", lat: 25.14, lon: 55.225, img: "assets/img/lifestyle/store.jpg", fitting: true },
+  { id: "blr", city: "bengaluru", name: "Nordtrail Bengaluru", address: "100 Feet Rd, Indiranagar, Bengaluru (fictional)", hours: "Mon–Sat 11:00–21:00", phone: "+91 80 0000 0002", bbox: "77.62,12.96,77.66,12.99", lat: 12.975, lon: 77.64, img: "assets/img/lifestyle/cat-backpacks.jpg", fitting: true },
+  { id: "osl", city: "oslo", name: "Nordtrail Oslo (flagship)", address: "Grünerløkka, Oslo (fictional)", hours: "Mon–Sat 10:00–19:00, Sun closed", phone: "+47 00 00 00 03", bbox: "10.74,59.91,10.78,59.93", lat: 59.92, lon: 10.76, img: "assets/img/lifestyle/hero-b.jpg", fitting: false }
+];
+window.pageInit = function () {
+  var selected = null;
+  function render(city) {
+    var list = STORES.filter(function (s) { return !city || s.city === city; });
+    NT.$("#store-list").innerHTML = list.map(function (s) {
+      return '<div class="card store-card" style="margin-bottom:14px" data-store-id="' + s.id + '" data-city="' + s.city + '"><img src="' + s.img + '" alt="" loading="lazy"><div><h3 style="margin:0">' + s.name + '</h3><p class="small muted" style="margin:4px 0">' + s.address + '<br>' + s.hours + '<br>' + s.phone + '</p>' +
+        '<div class="row"><button class="btn sm" data-action="store-select" data-store="' + s.id + '">Show on map</button>' +
+        '<a class="btn sm ghost" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=' + s.lat + '&mlon=' + s.lon + '#map=16/' + s.lat + '/' + s.lon + '" data-action="store-directions" data-store="' + s.id + '">Directions</a>' +
+        (s.fitting ? '<button class="btn sm accent" data-action="fitting-open" data-store="' + s.id + '">Book boot fitting</button>' : '<span class="small muted">No fittings at this store</span>') + '</div></div></div>';
+    }).join("");
+    NT.$("#store-msg").textContent = list.length + " store" + (list.length === 1 ? "" : "s");
+    show(list[0]);
+  }
+  function show(s) { if (!s) return; selected = s; NT.$("#store-map").src = "https://www.openstreetmap.org/export/embed.html?bbox=" + encodeURIComponent(s.bbox) + "&layer=mapnik&marker=" + s.lat + "%2C" + s.lon; }
+  NT.$("#store-search").onsubmit = function (e) { e.preventDefault(); var c = NT.$("#store-city").value; render(c); NT.dl("store_search", { city: c || "all" }); };
+  NT.$("#near-me").onclick = function () {
+    NT.dl("store_near_me_click", {});
+    if (!navigator.geolocation) { NT.$("#store-msg").textContent = "Location isn't available in this browser."; return; }
+    navigator.geolocation.getCurrentPosition(function () { NT.$("#store-msg").textContent = "Showing the store closest to you: Dubai"; render("dubai"); },
+      function () { NT.$("#store-msg").textContent = "We couldn't get your location. Choose a city instead."; NT.dl("ui_error", { error_type: "geolocation_denied", error_message: "Location permission denied", component: "store_locator" }); });
+  };
+  NT.$("#store-list").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-action]"); if (!b) return;
+    var s = STORES.filter(function (x) { return x.id === b.dataset.store; })[0];
+    if (b.dataset.action === "store-select") { show(s); NT.dl("store_select", { store_id: s.id }); }
+    if (b.dataset.action === "store-directions") NT.dl("store_directions", { store_id: s.id });
+    if (b.dataset.action === "fitting-open") { selected = s; NT.$("#fit-store").textContent = s.name + " · " + s.hours; NT.$("#fit-ok").classList.add("hidden"); NT.openModal("fitting-modal", "Boot fitting booking"); NT.dl("form_start", { form_id: "boot-fitting" }); }
+  });
+  var f = NT.$("#fitting-form");
+  function err(n, m) { var fl = f[n].closest(".field"); fl.classList.toggle("invalid", !!m); fl.querySelector(".err").textContent = m || ""; if (m) NT.dl("form_error", { form_id: "boot-fitting", field: n, error_message: m }); return !m; }
+  f.onsubmit = function (e) {
+    e.preventDefault();
+    var ok = [err("date", f.date.value && new Date(f.date.value) > new Date() ? "" : "Pick a future date"), err("time", f.time.value ? "" : "Choose a time"),
+      err("name", f.name.value.trim() ? "" : "Required"), err("email", /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value.trim()) ? "" : "Enter a valid email")].every(Boolean);
+    if (!ok) return;
+    var ref = NT.uid("FIT-");
+    NT.$("#fit-ok").innerHTML = "✅ Booked! Reference <b>" + ref + "</b>. See you at " + selected.name + ".";
+    NT.$("#fit-ok").classList.remove("hidden");
+    NT.dl("appointment_booked", { store_id: selected.id, appointment_type: "boot_fitting", booking_id: ref });
+    f.reset();
+  };
+  var c = NT.qs("city") || ""; NT.$("#store-city").value = c; render(c);
+};
+</script>
+</body>
+</html>

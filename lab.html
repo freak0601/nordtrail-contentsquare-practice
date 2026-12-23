@@ -11,8 +11,13 @@
   <h1>🧪 Contentsquare Lab Guide</h1>
   <p class="muted">Work through these in order. Tick each one when you've <b>verified it inside Contentsquare</b>, not just in the browser. Progress is saved in this browser.</p>
 
-  <div class="grid grid-3">
+  <div class="grid grid-4">
     <div class="card"><h3>Status</h3><div id="status" class="small"></div></div>
+    <div class="card"><h3>Tracking mode</h3>
+      <p class="small muted"><b>dataLayer mode</b>: the site pushes GA4-style events. <b>Hard mode</b>: the site pushes nothing — you detect everything in GTM with click, form, element-visibility and history-change triggers.</p>
+      <div class="row"><label class="switch"><input type="checkbox" id="hard-toggle"><span></span></label><b id="hard-label"></b></div>
+      <p class="small muted">Reloads the page. The answer key only works in dataLayer mode.</p>
+    </div>
     <div class="card"><h3>Answer key</h3>
       <p class="small muted">Loads <code>cs-solutions.js</code> before the tag, so you can see a working implementation. Keep it OFF while you practise.</p>
       <div class="row"><label class="switch"><input type="checkbox" id="sol-toggle"><span></span></label><b id="sol-label"></b></div>
@@ -108,6 +113,20 @@ var MODULES = [
  { id: "pa", title: "Module 11 · Product Analytics (only if your plan has it)", ex: [
   { id: "11.1", t: "Event tracking with properties", where: "cs-solutions.js → ENABLE_PRODUCT_ANALYTICS", task: "Send key events with trackEvent {name, properties} and identify the user on login.", verify: "Events and properties are queryable in Product Analytics.", hint: "_uxa.push(['trackEvent', {name: 'add_to_cart', properties: {item_id: 'NT-JK-001', value: 189}}]);\n_uxa.push(['identify', 'U-10023']);" }
  ]},
+ { id: "hard", title: "Module H · HARD mode — no dataLayer, GTM auto-events only", ex: [
+  { id: "H.1", t: "Switch to hard mode and see what's left", where: "This page → Tracking mode → ON, then GTM Preview on any page", task: "Turn hard mode on. In GTM Preview you'll now see only GTM's own events (Container Loaded, DOM Ready, Window Loaded, Click, Form Submit…). Everything else is your job.", verify: "Inspector shows no site events, only gtm.* entries." },
+  { id: "H.2", t: "Add to cart from a click trigger", where: "Any product card, PDP, quick view", task: "Click trigger on <code>[data-action=add-to-cart], [data-action=add-to-cart] *</code>. Read the SKU, name and price with a Custom JavaScript variable that walks up from {{Click Element}} to the closest <code>[data-sku]</code> (cards, #pdp and the quick-view box all carry data-sku / data-name / data-price).", verify: "ec:cart:add fires once per click with the right SKU, including clicks on the button's inner text.", hint: "function () {\n  var el = {{Click Element}};\n  var host = el && el.closest && el.closest('[data-sku]');\n  return host ? host.getAttribute('data-sku') : undefined;\n}" },
+  { id: "H.3", t: "Product data from JSON-LD", where: "product.html", task: "Real product pages expose schema.org JSON-LD. Build a Custom JS variable that parses <code>#product-jsonld</code> and returns the price and category. Use it for a PDP page event and a custom var.", verify: "The variable returns the price shown on the page for 3 different products.", hint: "function () {\n  var s = document.getElementById('product-jsonld');\n  try { return JSON.parse(s.textContent).offers.price; } catch (e) { return undefined; }\n}" },
+  { id: "H.4", t: "Forms: submit vs. success", where: "footer newsletter, forms.html, shipping-returns.html, gift-cards.html", task: "A Form Submission trigger fires on every submit attempt — including invalid ones. Our forms call preventDefault(), so 'Check Validation' must be OFF or nothing fires. Then fix the real problem: count leads with an <b>Element Visibility</b> trigger on the success message (<code>.form-success</code>, <code>#fn-ok</code>, <code>#return-ok</code>), not on submit.", verify: "An invalid newsletter submit fires your 'attempt' tag but NOT your 'lead' tag." },
+  { id: "H.5", t: "Errors that appear on screen", where: "Any form, cart promo codes, track-order.html", task: "Element Visibility trigger on <code>.field-error, .alert.error, [role=alert]</code> with 'Observe DOM changes' ON. Read the message with {{Element}} → textContent and send it as a custom error.", verify: "A wrong promo code produces exactly one custom error with the message text." },
+  { id: "H.6", t: "Promotions and rails seen", where: "Home carousel (#promo-tents/#promo-boots/#promo-sale), recommendation rails", task: "Element Visibility, 'Once per element', min 50% visible, on <code>.slide.promo</code> and <code>[data-component=product-list]</code>. Read data-promo-id / data-list from the element.", verify: "Each slide counts once per page, even though the carousel loops." },
+  { id: "H.7", t: "SPA and hash steps with History Change", where: "app.html (pushState), checkout.html (replaceState #step), shop.html filters (replaceState ?cat=)", task: "History Change trigger → artificial pageview using {{New History Fragment}} / {{Page URL}}. Decide which history changes deserve a pageview: shop filter changes probably don't.", verify: "App views and checkout steps become pageviews; filtering the shop doesn't." },
+  { id: "H.8", t: "Login state from first-party cookies", where: "account.html", task: "Create 1st-Party Cookie variables for <code>nt_login</code>, <code>nt_user_id</code>, <code>nt_user_tier</code> and use them for custom vars and the user identifier.", verify: "After signing in, the next pageview carries login_status = logged_in." },
+  { id: "H.9", t: "Purchase from the thank-you page DOM", where: "confirmation.html", task: "Read <code>#order-confirmation</code> data-order-id, data-revenue, data-currency and the JSON in data-items. Build the transaction and dedupe on order ID (cookie or localStorage) so reloads don't double count.", verify: "3 reloads → one ec:transaction:send." },
+  { id: "H.10", t: "Search term from the URL", where: "search.html?q=…", task: "URL variable (component: Query, key: q) → dynamic variable. Read the result count from the page heading.", verify: "Zero-result searches can be segmented." },
+  { id: "H.11", t: "Build your own dataLayer for HTML5 video", where: "product.html and blog.html videos", task: "GTM has no built-in trigger for HTML5 video. Write a Custom HTML listener that attaches play/pause/ended/timeupdate to every <code>video</code> and pushes your own dataLayer events — the same thing you'd do on a client site with no developer support.", verify: "Your custom events appear in GTM Preview and drive Contentsquare page events." },
+  { id: "H.12", t: "Outbound, downloads, scroll, timer", where: "footer social links, PDF/CSV downloads, long pages", task: "Just Links trigger (Click URL hostname ≠ Page Hostname; Click URL matches .pdf|.csv), Scroll Depth 25/50/75/90, and a 30 s Timer for an engaged-visit page event.", verify: "Each fires once per action; downloads aren't counted as outbound." }
+ ]},
  { id: "qa", title: "Module 12 · Job-ready: rebuild & QA", ex: [
   { id: "12.1", t: "Rebuild everything in GTM", where: "your GTM container", task: "Turn the answer key off and rebuild modules 1–8 in GTM: dataLayer variables, custom-event triggers, Contentsquare templates or Custom HTML. Respect consent.", verify: "Inspector shows the same _uxa commands as the answer key." },
   { id: "12.2", t: "Write a QA checklist", where: "your notes", task: "For each command: page, trigger, expected payload, how you verified (Inspector, Tracking Setup Assistant, Network, console report).", verify: "Someone else could QA the implementation from your checklist alone." },
@@ -168,12 +187,15 @@ window.pageInit = function () {
 
   NT.$("#dict").innerHTML = "<tr><th>Event(s)</th><th>Where</th><th>Key parameters</th></tr>" + DICT.map(function (r) { return "<tr><td><code>" + r[0].split(" / ").join("</code> <code>") + "</code></td><td class='small'>" + r[1] + "</td><td class='small'>" + r[2] + "</td></tr>"; }).join("");
 
+  var hard = (function () { try { return localStorage.getItem("nt_dl_mode") === "off"; } catch (e) { return false; } })();
+  NT.$("#hard-toggle").checked = hard; NT.$("#hard-label").textContent = hard ? "HARD mode" : "dataLayer mode";
+  NT.$("#hard-toggle").onchange = function () { try { localStorage.setItem("nt_dl_mode", this.checked ? "off" : "on"); } catch (e) {} location.reload(); };
   function status() {
     var cfg = window.CS_PRACTICE, s = (function () { try { return localStorage.getItem("cs_solutions"); } catch (e) { return null; } })();
     var on = s ? s === "on" : cfg.SOLUTIONS_DEFAULT;
     NT.$("#sol-toggle").checked = on; NT.$("#sol-label").textContent = on ? "ON" : "OFF";
     var c = NT.context().consent;
-    NT.$("#status").innerHTML = "Tag ID: <b>" + (cfg.TAG_ID || "not set") + "</b><br>GTM: <b>" + (cfg.GTM_ID || "not set") + "</b><br>Loader: <b>" + window.__csLoaderStatus + "</b><br>Consent: <b>" + c + "</b><br>A/B variant: <b>" + NT.abVariant + "</b><br>Logged in: <b>" + (NT.user.get() ? "yes" : "no") + "</b>";
+    NT.$("#status").innerHTML = "Mode: <b>" + (NT.dlEnabled ? "dataLayer" : "HARD") + "</b><br>Tag ID: <b>" + (cfg.TAG_ID || "not set") + "</b><br>GTM: <b>" + (cfg.GTM_ID || "not set") + "</b><br>Loader: <b>" + window.__csLoaderStatus + "</b><br>Consent: <b>" + c + "</b><br>A/B variant: <b>" + NT.abVariant + "</b><br>Logged in: <b>" + (NT.user.get() ? "yes" : "no") + "</b>";
   }
   status(); setTimeout(status, 1500);
   NT.$("#sol-toggle").onchange = function () { try { localStorage.setItem("cs_solutions", this.checked ? "on" : "off"); } catch (e) {} location.reload(); };

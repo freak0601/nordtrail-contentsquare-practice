@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-page-type="content-index">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Journal — Nordtrail</title>
+<meta name="description" content="Guides, gear advice, trips and recipes from the Nordtrail team.">
+<script src="assets/js/cs-loader.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main class="container">
+  <section class="page-hero" style="background-image:url(assets/img/lifestyle/hero-a.jpg)"><div><span class="badge" style="background:rgba(255,255,255,.2);color:#fff">The Nordtrail Journal</span><h1>Stories from the trail</h1><p>Guides, gear advice, trips and camp recipes.</p></div></section>
+  <div class="row section" id="journal-filters" role="tablist" aria-label="Filter stories"></div>
+  <div class="grid grid-3" id="journal-grid" data-component="article-list"></div>
+</main>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/articles.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+window.pageInit = function () {
+  var cats = ["All"].concat(ARTICLES.map(function (a) { return a.category; }).filter(function (c, i, arr) { return arr.indexOf(c) === i; }));
+  var current = NT.qs("category") || "All";
+  function render() {
+    NT.$("#journal-filters").innerHTML = cats.map(function (c) { return '<button class="chip ' + (c === current ? "on" : "") + '" data-action="journal-filter" data-category="' + c + '" role="tab" aria-selected="' + (c === current) + '">' + c + '</button>'; }).join("");
+    var list = ARTICLES.filter(function (a) { return current === "All" || a.category === current; });
+    NT.$("#journal-grid").innerHTML = list.map(ARTICLES.card).join("");
+  }
+  NT.$("#journal-filters").onclick = function (e) {
+    var b = e.target.closest("[data-category]"); if (!b) return;
+    current = b.dataset.category;
+    history.replaceState(null, "", current === "All" ? "journal.html" : "journal.html?category=" + encodeURIComponent(current));
+    render(); NT.dl("content_filter", { filter_value: current });
+  };
+  render();
+};
+</script>
+</body>
+</html>

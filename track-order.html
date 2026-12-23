@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" data-page-type="track-order">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Track an order — Nordtrail</title>
+<script src="assets/js/cs-loader.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main class="container section">
+  <div class="grid grid-2" style="align-items:start">
+    <div>
+      <h1>Track your order</h1>
+      <p class="muted">No account needed. Use the order number from your confirmation email.</p>
+      <form id="track-form" name="track-order" class="card" novalidate data-form="track-order">
+        <div class="field"><label for="t-order">Order number</label><input id="t-order" name="order" placeholder="NT12345678"><div class="err field-error" role="alert"></div></div>
+        <div class="field"><label for="t-email">Email</label><input id="t-email" name="email" type="email" class="pii"><div class="err field-error" role="alert"></div></div>
+        <button class="btn" data-action="track-order-submit">Track order</button>
+        <div class="alert error hidden" id="track-error" role="alert"></div>
+      </form>
+      <p class="small muted">Demo: orders you placed in this browser work with any email, and so does <code>NT88000137</code>.</p>
+    </div>
+    <div id="track-result" class="card hidden" data-component="order-status" aria-live="polite"></div>
+  </div>
+</main>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+window.pageInit = function () {
+  var f = NT.$("#track-form");
+  function err(n, m) { var fl = f[n].closest(".field"); fl.classList.toggle("invalid", !!m); fl.querySelector(".err").textContent = m || ""; if (m) NT.dl("form_error", { form_id: "track-order", field: n, error_message: m }); return !m; }
+  f.onsubmit = function (e) {
+    e.preventDefault(); NT.$("#track-error").classList.add("hidden");
+    var id = f.order.value.trim().toUpperCase();
+    var ok = [err("order", /^NT\w{8,12}$/.test(id) ? "" : "Order numbers start with NT"), err("email", /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value.trim()) ? "" : "Enter a valid email")].every(Boolean);
+    if (!ok) return;
+    var mine = (NT.ls("nt_orders") || []).filter(function (o) { return o.id === id; })[0];
+    var order = mine || (id === "NT88000137" ? { id: id, date: new Date(Date.now() - 2 * 864e5).toISOString(), total: 216.94, items: 2, status: "Shipped" } : null);
+    if (!order) {
+      var box = NT.$("#track-error"); box.textContent = "We couldn't find an order with that number and email."; box.classList.remove("hidden");
+      NT.dl("order_lookup", { result: "not_found" }); NT.dl("ui_error", { error_type: "order_not_found", error_message: "Order not found", component: "track_order" }); return;
+    }
+    var steps = ["Order placed", "Packed", "Shipped", "Out for delivery", "Delivered"], reached = { Processing: 1, Shipped: 3, Delivered: 5 }[order.status] || 2;
+    var r = NT.$("#track-result");
+    r.setAttribute("data-order-id", order.id); r.setAttribute("data-status", order.status);
+    r.innerHTML = '<h2>Order ' + order.id + '</h2><p class="muted">' + order.items + ' item(s) · ' + NT.money(order.total) + ' · placed ' + new Date(order.date).toDateString() + '</p><div class="timeline">' + steps.map(function (s, i) { return '<div style="opacity:' + (i < reached ? 1 : .4) + '">' + (i < reached ? "✅ " : "⏳ ") + s + '</div>'; }).join("") + '</div><a class="btn sm ghost" href="shipping-returns.html#start-return" data-action="track-start-return">Start a return</a>';
+    r.classList.remove("hidden");
+    NT.dl("order_lookup", { result: "found", order_id: order.id, status: order.status });
+  };
+};
+</script>
+</body>
+</html>
