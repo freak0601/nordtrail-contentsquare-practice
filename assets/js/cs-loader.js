@@ -9,7 +9,7 @@ window.CS_PRACTICE = {
 
   // 2) OPTIONAL: deploy through GTM instead (practise the Contentsquare GTM templates).
   //    If you set this, leave TAG_ID empty so the tag isn't loaded twice.
-  GTM_ID: "GTM-NZB6LT42",            // e.g. "GTM-ABC1234"
+  GTM_ID: "",            // e.g. "GTM-ABC1234"
 
   // 3) Consent gating. true = nothing loads until the visitor clicks "Accept" on the banner.
   REQUIRE_CONSENT: true,
@@ -54,7 +54,9 @@ window.CS_PRACTICE = {
 
     // --- Reference implementation runs BEFORE the tag so pre-load commands
     //     (setPIISelectors, custom vars, excludeURLforReplay...) are queued in time.
-    if (solutionsOn()) addScript(BASE + "cs-solutions.js");
+    // (The answer key listens to the site's dataLayer, so it is skipped in HARD mode.)
+    var hard = false; try { hard = localStorage.getItem("nt_dl_mode") === "off"; } catch (e) {}
+    if (solutionsOn() && !hard) addScript(BASE + "cs-solutions.js");
 
     // --- EXERCISE 1: this is the standard "main tag" pattern. Read it, then
     //     compare with the Custom HTML snippet in the Contentsquare docs.
