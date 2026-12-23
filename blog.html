@@ -148,7 +148,7 @@ window.pageInit = function () {
   NT.$$("[data-share]").forEach(function (a) { a.addEventListener("click", function () { NT.dl("share", { method: a.dataset.share, content_id: "first-multi-day-hike" }); }); });
   NT.$("#copy-link").onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject()).then(function () { NT.toast("Link copied"); }, function () { NT.toast("Copy not allowed here", "error"); }); NT.dl("share", { method: "copy_link" }); };
   NT.$("#copy-code").onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(NT.$("#code-sample").textContent) : Promise.reject()).then(function () { NT.toast("Copied"); }, function () { NT.toast("Copy not allowed here", "error"); }); NT.dl("copy_snippet", { snippet_id: "base-weight" }); };
-  document.addEventListener("copy", function () { var s = String(window.getSelection() || ""); if (s) NT.dl("text_copy", { length: s.length }); });
+
 
   // helpful
   NT.$("#helpful").onclick = function (e) { var b = e.target.closest("[data-helpful]"); if (!b) return; this.innerHTML = "<b>Thanks for the feedback!</b>"; NT.dl("content_feedback", { helpful: b.dataset.helpful }); };

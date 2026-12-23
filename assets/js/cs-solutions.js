@@ -52,7 +52,7 @@
 
   /* ---------- dataLayer -> Contentsquare mapping ---------- */
   var firstVirtualView = true;
-  var importantModals = { "popin": 1, "quick-view": 1, "nps": 1, "chat-modal": 1 };
+  var importantModals = { "popin": 1, "quick-view": 1, "nps": 1, "chat-modal": 1, "size-guide": 1 };
 
   function sentTx() { return ls("cs_sent_tx") || []; }
   function markTx(id) { var l = sentTx(); l.push(id); try { localStorage.setItem("cs_sent_tx", JSON.stringify(l.slice(-50))); } catch (e) {} }
@@ -74,6 +74,20 @@
     },
     modal_close: function (e) {
       if (importantModals[e.modal_id]) cs("trackPageview", location.pathname + location.search);
+    },
+
+    /* v3 · drawers, size guide, checkout helpers */
+    mini_cart_open: function () { cs("trackPageview", location.pathname + location.search + (location.search ? "&" : "?") + "cs-popin-mini-cart"); },
+    mini_cart_close: function (e) { cs("trackPageview", location.pathname + location.search); cs("trackPageEvent", "Mini cart close - " + e.close_method); },
+    size_guide_tab: function (e) { cs("trackPageEvent", "Size guide tab - " + e.tab); },
+    size_recommendation: function (e) { cs("trackDynamicVariable", { key: "size_recommended", value: e.result === "in_range" ? e.recommended_size : e.result }); },
+    size_recommendation_apply: function () { cs("trackPageEvent", "Size guide - size applied"); },
+    address_autofill: function (e) { cs("trackDynamicVariable", { key: "zip_autofill", value: e.result }); },
+    gift_option_select: function (e) { if (e.option === "gift_wrap" && e.value) cs("trackDynamicVariable", { key: "gift_wrap", value: "yes" }); },
+    info_tooltip_open: function (e) { cs("trackPageEvent", "Tooltip - " + e.tooltip_id); },
+    form_field_change: function (e) {
+      if (e.form_id === "co-form" && e.field === "heard" && e.value) cs("setCustomVariable", 6, "heard_about_us", clip(String(e.value), 50), "visit");
+      if (e.form_id === "co-form" && e.field === "slot") cs("trackDynamicVariable", { key: "delivery_slot", value: e.value });
     },
 
     /* EX 5 · Page events (keep names low-cardinality!) */

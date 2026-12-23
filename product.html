@@ -5,6 +5,13 @@
 <title>Product — Nordtrail</title>
 <script src="assets/js/cs-loader.js"></script>
 <link rel="stylesheet" href="assets/css/style.css">
+<style>
+  /* size-required feedback (kept in this file so only product.html changes) */
+  #sizes.needs-size .chip:not(.oos){border-color:var(--danger);box-shadow:0 0 0 2px rgba(192,57,43,.15)}
+  #sizes.needs-size{animation:nt-shake .35s}
+  @keyframes nt-shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+  #size-err{font-weight:600}
+</style>
 </head>
 <body>
 <main class="container">
@@ -23,7 +30,7 @@
       <p class="muted small">SKU <span id="p-sku"></span> · Ships in 2–4 days</p>
 
       <div class="opt-group"><b>Colour: <span id="color-label"></span></b><div class="chips" id="colors" style="margin-top:8px"></div></div>
-      <div class="opt-group"><b>Size</b> <button class="link-btn small" id="size-guide-btn">Size guide</button><div class="chips" id="sizes" style="margin-top:8px"></div><div class="err field-error" id="size-err" role="alert"></div></div>
+      <div class="opt-group"><b>Size</b> <button class="link-btn small" id="size-guide-btn" data-action="size-guide-open">Size guide</button><div class="chips" id="sizes" style="margin-top:8px"></div><div class="err field-error" id="size-err" role="alert"></div></div>
       <div class="opt-group row">
         <div class="qty"><button id="qty-minus" aria-label="Decrease">−</button><input id="qty" value="1" inputmode="numeric" aria-label="Quantity"><button id="qty-plus" aria-label="Increase">+</button></div>
         <button class="btn accent" id="atc" style="flex:1" data-action="add-to-cart" data-location="pdp-main">Add to cart</button>
@@ -84,6 +91,7 @@
 
 <script src="assets/js/products.js"></script>
 <script src="assets/js/core.js"></script>
+<script src="assets/js/size-guide.js"></script>
 <script>
 window.pageInit = function () {
   var p = CATALOG.get(NT.qs("id")) || CATALOG.products[0];
@@ -134,10 +142,12 @@ window.pageInit = function () {
     NT.$("#sizes").innerHTML = p.sizes.map(function (s) { var oos = p.oos.indexOf(s) > -1; return '<button class="chip ' + (s === sel.size ? "on " : "") + (oos ? "oos" : "") + '" data-size="' + s + '" data-oos="' + oos + '" data-action="variant-size">' + s + '</button>'; }).join("");
     var isOos = sel.size && p.oos.indexOf(sel.size) > -1;
     NT.$("#oos-msg").classList.toggle("hidden", !isOos);
-    NT.$("#atc").disabled = !!isOos; NT.$("#atc").textContent = isOos ? "Out of stock" : "Add to cart";
+    var label = isOos ? "Out of stock" : (sel.size ? "Add to cart" : "Select a size");
+    NT.$("#atc").disabled = !!isOos; NT.$("#atc").textContent = label; NT.$("#s-atc").textContent = label;
+    NT.$("#atc").setAttribute("data-size-selected", sel.size ? "true" : "false");
   }
   NT.$("#colors").onclick = function (e) { var b = e.target.closest("[data-color]"); if (!b) return; sel.color = b.dataset.color; chips(); NT.dl("variant_select", { variant_type: "color", variant_value: sel.color }); };
-  NT.$("#sizes").onclick = function (e) { var b = e.target.closest("[data-size]"); if (!b) return; sel.size = b.dataset.size; NT.$("#size-err").textContent = ""; chips(); NT.dl("variant_select", { variant_type: "size", variant_value: sel.size, in_stock: b.dataset.oos !== "true" }); };
+  NT.$("#sizes").onclick = function (e) { var b = e.target.closest("[data-size]"); if (!b) return; sel.size = b.dataset.size; NT.$("#size-err").textContent = ""; NT.$("#sizes").classList.remove("needs-size"); chips(); NT.dl("variant_select", { variant_type: "size", variant_value: sel.size, in_stock: b.dataset.oos !== "true" }); };
   NT.$("#notify-me").onclick = function () { NT.toast("We'll email you (not really)"); NT.dl("back_in_stock_request", { item_id: p.sku, size: sel.size }); };
 
   // qty
@@ -149,6 +159,8 @@ window.pageInit = function () {
   function addToCart(source) {
     if (!sel.size) {
       NT.$("#size-err").textContent = "Please select a size.";
+      var sz = NT.$("#sizes"); sz.classList.remove("needs-size"); void sz.offsetWidth; sz.classList.add("needs-size");
+      NT.toast("Please select a size first", "error");
       NT.dl("form_error", { form_id: "pdp-atc", field: "size", error_message: "size_required" });
       NT.$("#sizes").scrollIntoView({ behavior: "smooth", block: "center" });
       return;
@@ -192,7 +204,7 @@ window.pageInit = function () {
   };
 
   // size guide modal
-  NT.$("#size-guide-btn").onclick = function () { NT.openModal("size-guide", "Size guide"); };
+  NT.sizeGuide(p, function (size) { sel.size = size; NT.$("#size-err").textContent = ""; NT.$("#sizes").classList.remove("needs-size"); chips(); NT.dl("variant_select", { variant_type: "size", variant_value: size, in_stock: true, source: "size_guide" }); });
 
   // delivery checker: simulates an API with validation + service errors
   NT.$("#delivery-form").onsubmit = function (e) {

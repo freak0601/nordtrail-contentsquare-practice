@@ -1,6 +1,6 @@
 # Nordtrail — Contentsquare practice store
 
-A realistic, fully working fictional outdoor-gear store (product photos, 26 pages) built to practise every part of a Contentsquare implementation:
+A realistic, fully working fictional outdoor-gear store (product photos, 27 pages) built to practise every part of a Contentsquare implementation:
 pageviews (natural, artificial, SPA, hash steps, modals), custom vars, dynamic vars, page events,
 ecommerce (cart adds, transactions, reload dedupe), errors (JS, API, custom), consent, masking,
 iframes, shadow DOM, frustration signals and Web Vitals.
@@ -36,6 +36,16 @@ No backend, no build step. Plain HTML/CSS/JS.
 **Content & legal:** `journal.html` · `article.html?slug=` · `blog.html` (feature-rich lab article: iframes, shadow DOM, pop-in) · `about.html` · `privacy.html` (cookie table) · `terms.html` · `404.html`
 
 **Practice:** `lab.html` (exercises, modes, answer key, resets) · `bug-lab.html` (errors, frustration, Web Vitals) · `iframe-widget.html`
+
+## Bring your own GTM container (no code changes)
+Anyone can test their own implementation on the live site:
+- **Lab page → "Your setup"**: paste a GTM ID (and optionally a Contentsquare tag ID). Saved in that browser only; it replaces the default container so two containers never fire together.
+- **Or by URL**: `index.html?gtm_id=GTM-XXXXXXX`, `?cs_tag_id=abc123…`, `?gtm_id=none` (switch off), `?gtm_id=reset` (back to default).
+- Your Contentsquare project must list `freak0601.github.io` as a tracked domain.
+- Then open **`checker.html`** — the Implementation Checker grades the `_uxa` commands you sent against what happened on the site (PII masking, custom vars, artificial pageviews, popins, mini-cart close, page events, dynamic vars, cart adds, transaction dedupe, errors, consent, UI interactions). It records across pages in both modes; export the log as JSON.
+
+## Real-world UI events (v3)
+Mini cart close (close button / overlay / Escape), mobile menu close, mega menu, nav / breadcrumb / footer / logo / social clicks, search focus / submit / clear, back to top, ⓘ info tooltips, every select / radio / checkbox change (`form_field_change`), a catch-all `element_click` for every `[data-action]`, PDP **size guide** (chart with cm/in, compare two sizes, find-my-size → apply), checkout **country → region dropdown, ZIP autofill** (try 10001, 94105, 560038, 492001, 00000, SW1A 1AA, 10115), address type, delivery time slot, "how did you hear", gift wrap + message, order notes, expiry month/year selects. Every event is listed in the Lab's event dictionary and practised in **Module I**.
 
 ## Two tracking modes (switch on `lab.html`)
 - **dataLayer mode** (default): the site pushes GA4-style events — practise mapping them to Contentsquare in GTM.

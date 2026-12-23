@@ -122,9 +122,18 @@
       consent: (function () { try { return localStorage.getItem("nt_consent") || "unknown"; } catch (e) { return "unknown"; } })()
     };
   };
+  /* Implementation-checker log (localStorage): every site event + every _uxa command, across pages */
+  NT.checkLog = function (kind, data) {
+    try {
+      var l = JSON.parse(localStorage.getItem("nt_check_log") || "[]");
+      l.push({ k: kind, ts: Date.now(), pg: location.pathname.split("/").pop() || "index.html", d: data });
+      localStorage.setItem("nt_check_log", JSON.stringify(l.slice(-800)));
+    } catch (e) {}
+  };
   NT.dl = function (event, params) {
     var obj = { event: event };
     for (var k in (params || {})) obj[k] = params[k];
+    NT.checkLog("site", obj); // recorded in both modes, so the checker can compare expected vs. sent
     if (!NT.dlEnabled) return obj; // HARD MODE: the site pushes nothing
     if (params && params.ecommerce) window.dataLayer.push({ ecommerce: null });
     window.dataLayer.push(obj);
@@ -143,13 +152,23 @@
     m.classList.add("show"); NT.$("#overlay").classList.add("show"); document.body.classList.add("no-scroll");
     NT.dl("modal_open", { modal_id: id, modal_name: label || id });
   };
-  NT.closeModal = function (id) {
+  NT.closeModal = function (id, method) {
     var m = document.getElementById(id); if (!m || !m.classList.contains("show")) return;
     m.classList.remove("show"); NT.$("#overlay").classList.remove("show"); document.body.classList.remove("no-scroll");
-    NT.dl("modal_close", { modal_id: id });
+    NT.dl("modal_close", { modal_id: id, close_method: method || "programmatic" });
   };
   NT.openMiniCart = function () { NT.renderMiniCart(); NT.$("#mini-cart").classList.add("show"); NT.$("#overlay").classList.add("show"); NT.dl("mini_cart_open", {}); };
-  NT.closeMiniCart = function () { var m = NT.$("#mini-cart"); if (m) m.classList.remove("show"); if (!NT.$(".modal.show") && !NT.$("#mobile-menu.show")) NT.$("#overlay").classList.remove("show"); };
+  NT.closeMiniCart = function (method) {
+    var m = NT.$("#mini-cart"), wasOpen = m && m.classList.contains("show");
+    if (m) m.classList.remove("show");
+    if (!NT.$(".modal.show") && !NT.$("#mobile-menu.show")) NT.$("#overlay").classList.remove("show");
+    if (wasOpen) NT.dl("mini_cart_close", { close_method: method || "programmatic", cart_items: NT.cart.count(), cart_value: Number(NT.cart.subtotal().toFixed(2)) });
+  };
+  NT.closeMobileMenu = function (method) {
+    var mm = NT.$("#mobile-menu"); if (!mm || !mm.classList.contains("show")) return;
+    mm.classList.remove("show"); if (!NT.$(".modal.show") && !NT.$("#mini-cart.show")) NT.$("#overlay").classList.remove("show");
+    NT.dl("mobile_menu_close", { close_method: method || "programmatic" });
+  };
 
   /* ---------------- product card ---------------- */
   NT.productCard = function (p, list, index) {
@@ -229,7 +248,7 @@
       '<b class="muted small" style="display:block;margin-top:20px">SHOP</b>' + CATALOG.visibleCategories().map(function (c) { return '<a href="shop.html?cat=' + c + '" data-action="mobile-nav" data-category="' + c + '">' + CATALOG.categories[c].label + '</a>'; }).join("") +
       '<a href="shop.html?sale=1" data-action="mobile-nav">Sale</a><a href="gift-cards.html" data-action="mobile-nav">Gift cards</a>' +
       '<b class="muted small" style="display:block;margin-top:20px">MORE</b><a href="journal.html">Journal</a><a href="stores.html">Stores</a><a href="help.html">Help centre</a><a href="track-order.html">Track an order</a><a href="account.html">' + (u ? "My account" : "Sign in / Register") + '</a><a href="app.html">My Hub</a>' +
-      '<b class="muted small" style="display:block;margin-top:20px">PRACTICE</b><a href="lab.html">Lab Guide</a><a href="bug-lab.html">Bug Lab</a><a href="forms.html">Forms lab</a></nav>';
+      '<b class="muted small" style="display:block;margin-top:20px">PRACTICE</b><a href="lab.html">Lab Guide</a><a href="checker.html">Implementation Checker</a><a href="bug-lab.html">Bug Lab</a><a href="forms.html">Forms lab</a></nav>';
   }
   function footer() {
     var cats = CATALOG.visibleCategories().map(function (c) { return '<li><a href="shop.html?cat=' + c + '">' + CATALOG.categories[c].label + '</a></li>'; }).join("");
@@ -241,7 +260,7 @@
       '<div><a class="logo" href="index.html" style="color:#fff">Nord<span>trail</span></a><p class="small" style="margin-top:10px">Outdoor gear built for the long way round. Designed in Oslo, tested everywhere.</p><div class="row social"><a href="https://www.instagram.com/" target="_blank" rel="noopener" data-action="social-click" data-network="instagram">Instagram</a><a href="https://www.youtube.com/" target="_blank" rel="noopener" data-action="social-click" data-network="youtube">YouTube</a><a href="https://www.linkedin.com/" target="_blank" rel="noopener" data-action="social-click" data-network="linkedin">LinkedIn</a></div></div>' +
       '<div><h4>Shop</h4><ul>' + cats + '<li><a href="shop.html?sale=1">Sale</a></li><li><a href="gift-cards.html">Gift cards</a></li></ul></div>' +
       '<div><h4>Help</h4><ul><li><a href="help.html">Help centre</a></li><li><a href="track-order.html">Track an order</a></li><li><a href="shipping-returns.html">Shipping &amp; returns</a></li><li><a href="downloads/size-guide.pdf" download>Size guide (PDF)</a></li><li><a href="forms.html">Contact us</a></li></ul></div>' +
-      '<div><h4>Company</h4><ul><li><a href="about.html">About us</a></li><li><a href="journal.html">Journal</a></li><li><a href="stores.html">Store locator</a></li><li><a href="app.html">My Hub</a></li><li><a href="lab.html">Lab Guide</a> · <a href="bug-lab.html">Bug Lab</a></li></ul></div>' +
+      '<div><h4>Company</h4><ul><li><a href="about.html">About us</a></li><li><a href="journal.html">Journal</a></li><li><a href="stores.html">Store locator</a></li><li><a href="app.html">My Hub</a></li><li><a href="lab.html">Lab Guide</a> · <a href="checker.html">Checker</a> · <a href="bug-lab.html">Bug Lab</a></li></ul></div>' +
       '</div><div class="legal row"><span class="small">© 2026 Nordtrail AS — a fictional store built for analytics practice. Never enter real personal or payment data.</span><span class="row small"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="privacy.html#cookies">Cookie policy</a><button class="link-btn small" style="color:#cfd6d2" id="reset-consent" data-action="cookie-preferences-open">Cookie preferences</button></span></div></div></footer>' +
       '<div class="overlay" id="overlay"></div>' +
       '<aside class="drawer" id="mini-cart" aria-label="Mini cart" data-component="mini-cart"><header><b>Your cart</b><button class="icon-btn" id="mini-close" data-action="mini-cart-close">✕</button></header><div class="ship-progress" id="mini-ship"></div><div class="items" id="mini-items"></div><footer><div class="summary-line total"><span>Subtotal</span><span id="mini-sub"></span></div><a class="btn block" href="cart.html" data-action="mini-cart-view-cart" data-track="mini_cart_view_cart">View cart</a><div style="height:8px"></div><a class="btn block accent" href="checkout.html" data-action="mini-cart-checkout" data-track="mini_cart_checkout">Checkout</a></footer></aside>' +
@@ -271,6 +290,20 @@
     NT.$("#mini-ship").innerHTML = items.length ? NT.shipProgress() : "";
   };
 
+  /* ---------------- info tooltips: <button class="info-tip" data-tip="…" data-tip-id="…"> ---------------- */
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest(".info-tip");
+    NT.$$(".tip-pop").forEach(function (p) { if (!b || p.previousElementSibling !== b) p.remove(); });
+    if (!b) return;
+    e.preventDefault();
+    var next = b.nextElementSibling;
+    if (next && next.classList.contains("tip-pop")) { next.remove(); return; }
+    var pop = document.createElement("span"); pop.className = "tip-pop"; pop.setAttribute("role", "tooltip"); pop.textContent = b.getAttribute("data-tip");
+    b.insertAdjacentElement("afterend", pop);
+    NT.dl("info_tooltip_open", { tooltip_id: b.getAttribute("data-tip-id") || "tip", page_type: NT.pageType });
+  });
+  NT.tip = function (id, text) { return '<button type="button" class="info-tip" data-action="info-tooltip" data-tip-id="' + id + '" data-tip="' + NT.esc(text) + '" aria-label="More information">i</button>'; };
+
   /* ---------------- search autocomplete ---------------- */
   function bindSearch() {
     var input = NT.$("#site-search"), box = NT.$("#suggest"), hl = -1, timer;
@@ -293,7 +326,13 @@
     });
     box.addEventListener("mousedown", function (e) { var a = e.target.closest("a[data-suggest]"); if (a) NT.dl("search_suggestion_click", { search_term: input.value, item_id: a.dataset.suggest }); });
     input.addEventListener("blur", function () { setTimeout(function () { box.classList.add("hidden"); }, 200); });
-    input.form.addEventListener("submit", function (e) { if (!input.value.trim()) { e.preventDefault(); NT.toast("Type something to search", "error"); } });
+    var focused = false;
+    input.addEventListener("focus", function () { if (!focused) { focused = true; NT.dl("search_focus", { location: "header" }); } });
+    input.addEventListener("search", function () { if (!input.value) NT.dl("search_clear", { location: "header" }); });
+    input.form.addEventListener("submit", function (e) {
+      if (!input.value.trim()) { e.preventDefault(); NT.toast("Type something to search", "error"); NT.dl("form_error", { form_id: "site-search-form", field: "q", error_message: "empty_search" }); return; }
+      NT.dl("search_submit", { search_term: input.value.trim(), location: "header" });
+    });
   }
 
   /* ---------------- consent ---------------- */
@@ -337,6 +376,48 @@
       if (/\.(pdf|csv|zip|docx?|xlsx?)$/i.test(href)) NT.dl("file_download", { file_name: href.split("/").pop(), file_extension: href.split(".").pop(), link_url: a.href });
       else if (a.hostname && a.hostname !== location.hostname) NT.dl("outbound_click", { link_url: a.href, link_domain: a.hostname });
     }, true);
+    // ---- navigation ----
+    document.addEventListener("click", function (e) {
+      if (e.target.closest("#cs-inspector")) return;
+      var a = e.target.closest("a");
+      if (a) {
+        var text = (a.innerText || a.getAttribute("aria-label") || "").trim().slice(0, 60);
+        if (a.closest(".mega")) NT.dl("nav_click", { nav_item: text, nav_location: "mega_menu", link_url: a.href });
+        else if (a.closest("nav.main")) NT.dl("nav_click", { nav_item: text, nav_location: "header", link_url: a.href });
+        else if (a.closest("#mobile-menu")) NT.dl("nav_click", { nav_item: text, nav_location: "mobile_menu", link_url: a.href });
+        else if (a.closest('nav[aria-label="Breadcrumb"]')) NT.dl("breadcrumb_click", { link_text: text, link_url: a.href });
+        else if (a.matches("[data-network]")) NT.dl("social_click", { network: a.getAttribute("data-network") });
+        else if (a.closest("footer.site")) NT.dl("footer_link_click", { link_text: text, link_url: a.href });
+        if (a.classList.contains("logo")) NT.dl("logo_click", { location: a.closest("#mobile-menu") ? "mobile_menu" : "header" });
+      }
+      // ---- catch-all: every element that carries data-action ----
+      var el = e.target.closest("[data-action]");
+      if (el) {
+        var comp = el.closest("[data-component]");
+        NT.dl("element_click", { element_action: el.getAttribute("data-action"), element_text: (el.innerText || el.value || el.getAttribute("aria-label") || "").trim().slice(0, 60), element_id: el.id || undefined, component: comp ? comp.getAttribute("data-component") : undefined, page_type: NT.pageType });
+      }
+    });
+    // ---- mega menu opened by hover / keyboard focus ----
+    NT.$$("nav.main .nav-item").forEach(function (item) {
+      var mega = item.querySelector(".mega"); if (!mega) return; var t;
+      function opened(how) { clearTimeout(t); t = setTimeout(function () { if (getComputedStyle(mega).display !== "none") NT.dl("mega_menu_open", { menu: item.querySelector("a.top").textContent.replace("▾", "").trim(), open_method: how }); }, 250); }
+      item.addEventListener("mouseenter", function () { opened("hover"); });
+      item.addEventListener("focusin", function (e) { if (e.target.matches("a.top")) opened("keyboard"); });
+      item.addEventListener("mouseleave", function () { clearTimeout(t); });
+    });
+    // ---- selects, radios, checkboxes inside forms (never free-text values) ----
+    document.addEventListener("change", function (e) {
+      var f = e.target, form = f.form || f.closest("form");
+      if (!form || !f.name || f.closest("#cs-inspector")) return;
+      if (!(f.tagName === "SELECT" || f.type === "radio" || f.type === "checkbox")) return;
+      NT.dl("form_field_change", { form_id: form.id || form.getAttribute("name") || "form", field: f.name, field_type: f.tagName === "SELECT" ? "select" : f.type, value: f.type === "checkbox" ? f.checked : String(f.value).slice(0, 60) });
+    });
+    // ---- copy, back to top ----
+    document.addEventListener("copy", function () { var s = String(window.getSelection() || ""); if (s) NT.dl("text_copy", { length: s.length, page_type: NT.pageType }); });
+    var btt = document.createElement("button"); btt.id = "back-to-top"; btt.className = "back-to-top hidden"; btt.setAttribute("aria-label", "Back to top"); btt.setAttribute("data-action", "back-to-top"); btt.textContent = "↑";
+    document.body.appendChild(btt);
+    btt.onclick = function () { window.scrollTo({ top: 0, behavior: "smooth" }); NT.dl("back_to_top_click", { scroll_y: Math.round(window.scrollY) }); };
+    window.addEventListener("scroll", function () { btt.classList.toggle("hidden", window.scrollY < 1200); }, { passive: true });
     var marks = [25, 50, 75, 90], sent = {};
     window.addEventListener("scroll", function () {
       var h = document.documentElement, pct = (h.scrollTop + innerHeight) / h.scrollHeight * 100;
@@ -372,6 +453,7 @@
     var l = Insp.load();
     var entry = { k: kind, t: new Date().toLocaleTimeString(), p: payload, pg: location.pathname.split("/").pop() || "index.html" };
     l.push(entry); Insp.save(l); Insp.renderOne(entry);
+    if (kind === "uxa") NT.checkLog("uxa", payload);
   };
   Insp.fmt = function (v) { try { return JSON.stringify(v, function (k, val) { return typeof val === "function" ? "ƒ()" : (val instanceof Element ? "<" + val.tagName.toLowerCase() + ">" : val); }); } catch (e) { return String(v); } };
   Insp.renderOne = function (e) {
@@ -442,14 +524,14 @@
     document.body.insertAdjacentHTML("beforeend", footer());
     NT.renderCartCount();
     NT.$("#cart-btn").onclick = NT.openMiniCart;
-    NT.$("#mini-close").onclick = NT.closeMiniCart;
+    NT.$("#mini-close").onclick = function () { NT.closeMiniCart("close_button"); };
     NT.$("#mini-items").addEventListener("click", function (e) { var b = e.target.closest("[data-mini-remove]"); if (b) { NT.cart.remove(b.getAttribute("data-mini-remove")); NT.renderMiniCart(); } });
     var mm = NT.$("#mobile-menu");
     NT.$("#menu-btn").onclick = function () { mm.classList.add("show"); NT.$("#overlay").classList.add("show"); NT.dl("mobile_menu_open", {}); };
-    NT.$("#menu-close").onclick = function () { mm.classList.remove("show"); NT.$("#overlay").classList.remove("show"); };
-    NT.$("#overlay").onclick = function () { NT.closeMiniCart(); mm.classList.remove("show"); NT.$$(".modal.show").forEach(function (m) { NT.closeModal(m.id); }); NT.$("#overlay").classList.remove("show"); };
-    document.addEventListener("click", function (e) { var c = e.target.closest("[data-close-modal]"); if (c) NT.closeModal(c.getAttribute("data-close-modal")); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") { NT.$$(".modal.show").forEach(function (m) { NT.closeModal(m.id); }); NT.closeMiniCart(); mm.classList.remove("show"); } });
+    NT.$("#menu-close").onclick = function () { NT.closeMobileMenu("close_button"); };
+    NT.$("#overlay").onclick = function () { NT.closeMiniCart("overlay"); NT.closeMobileMenu("overlay"); NT.$$(".modal.show").forEach(function (m) { NT.closeModal(m.id, "overlay"); }); NT.$("#overlay").classList.remove("show"); };
+    document.addEventListener("click", function (e) { var c = e.target.closest("[data-close-modal]"); if (c) NT.closeModal(c.getAttribute("data-close-modal"), c.classList.contains("close") ? "close_button" : "cancel_button"); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") { NT.$$(".modal.show").forEach(function (m) { NT.closeModal(m.id, "escape"); }); NT.closeMiniCart("escape"); NT.closeMobileMenu("escape"); } });
     NT.$("#reset-consent").onclick = openPrefs;
     NT.$("#pref-save").onclick = function () { NT.closeModal("cookie-prefs"); setConsent(NT.$("#pref-analytics").checked ? "granted" : "denied", NT.$("#pref-marketing").checked); NT.toast("Preferences saved"); };
     NT.$("#pref-all").onclick = function () { NT.closeModal("cookie-prefs"); setConsent("granted", true); NT.toast("All cookies accepted"); };

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en" data-page-type="checker">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Implementation Checker — Nordtrail</title>
+<script src="assets/js/cs-loader.js"></script>
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+  .chk td:first-child{width:28px;font-size:1.1rem}
+  .pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:.75rem;font-weight:700}
+  .pill.pass{background:#e3f1e6;color:#1f6b35}.pill.warn{background:#fdf1dc;color:#8a5a00}.pill.fail{background:#fbe4e1;color:#a3271b}.pill.na{background:#eee;color:#666}
+  .score{font-size:2.4rem;font-weight:800}
+  #timeline{max-height:420px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,monospace;background:#0f1a14;color:#d5e8dc;border-radius:10px;padding:10px}
+  #timeline .site{color:#9fd3b0}#timeline .uxa{color:#ffd28a}
+  .counts td{font-family:ui-monospace,Menlo,monospace;font-size:.85rem}
+</style>
+</head>
+<body>
+<main class="container section">
+  <h1>✅ Implementation Checker</h1>
+  <p class="muted">Grades the Contentsquare commands <b>your</b> setup sent (from GTM, the CS tag or the answer key) against what actually happened on the site, across every page you visited in <b>this browser</b>. It records in both dataLayer and HARD mode. It reads <code>_uxa</code> commands only; it can't see what reached Contentsquare's servers, so confirm the final result in the CS console or the Tracking Setup Assistant.</p>
+
+  <div class="grid grid-4" style="margin:18px 0">
+    <div class="card"><div class="small muted">Score</div><div class="score" id="score">–</div><div class="small" id="score-note"></div></div>
+    <div class="card"><div class="small muted">Recorded</div><div class="score" id="rec-count">0</div><div class="small" id="rec-span"></div></div>
+    <div class="card"><div class="small muted">This page right now</div><div class="small" id="live"></div></div>
+    <div class="card"><div class="small muted">Actions</div>
+      <div class="row" style="margin-top:6px">
+        <button class="btn sm" id="refresh" data-action="checker-refresh">Re-check</button>
+        <button class="btn sm ghost" id="export" data-action="checker-export">Export JSON</button>
+        <button class="btn sm danger" id="clear" data-action="checker-clear">Clear log</button>
+      </div>
+      <p class="small muted" style="margin-top:8px">Clear the log, do a full journey, then come back. <a href="lab.html#byo">Change your GTM / tag ID</a></p>
+    </div>
+  </div>
+
+  <div class="alert info small" id="empty-note" style="display:none">Nothing recorded yet. Browse the shop, open the size guide, add something to the cart, close the drawer, check out (try ZIP 560038 or 10001) and come back.</div>
+
+  <h2>Checks</h2>
+  <table class="t chk" id="checks"></table>
+
+  <div class="grid grid-2" style="margin-top:30px;align-items:start">
+    <div><h2>Site events seen</h2><p class="small muted">What happened on the site (what you <i>could</i> track).</p><table class="t counts" id="site-counts"></table></div>
+    <div><h2>Contentsquare commands sent</h2><p class="small muted">What your implementation pushed to <code>_uxa</code>.</p><table class="t counts" id="uxa-counts"></table></div>
+  </div>
+
+  <h2 style="margin-top:30px">Timeline</h2>
+  <div class="row" style="margin-bottom:8px">
+    <label class="small"><input type="checkbox" id="f-site" checked> site events</label>
+    <label class="small"><input type="checkbox" id="f-uxa" checked> _uxa commands</label>
+    <select id="f-page" aria-label="Filter by page"><option value="">All pages</option></select>
+  </div>
+  <div id="timeline"></div>
+</main>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+window.pageInit = function () {
+  var L = function () { try { return JSON.parse(localStorage.getItem("nt_check_log") || "[]"); } catch (e) { return []; } };
+  var nm = function (e) { return e.k === "site" ? e.d.event : (Array.isArray(e.d) ? e.d[0] : (typeof e.d === "object" && e.d ? "(object)" : String(e.d))); };
+  var NOT_ME = /^(lab_|checker|byo_)/;
+
+  function analyse(log) {
+    var site = log.filter(function (e) { return e.k === "site"; }), uxa = log.filter(function (e) { return e.k === "uxa" && Array.isArray(e.d); });
+    var se = function (n) { return site.filter(function (e) { return e.d.event === n; }); };
+    var cmd = function (n) { return uxa.filter(function (e) { return e.d[0] === n; }); };
+    var rows = [];
+    function row(area, ok, detail, fix) { rows.push({ area: area, st: ok, detail: detail, fix: fix || "" }); }
+
+    // 1 PII
+    var pii = cmd("setPIISelectors");
+    row("PII masking (setPIISelectors)", pii.length ? "pass" : (uxa.length ? "fail" : "na"),
+      pii.length ? "Sent " + pii.length + "×, selectors: <code>" + NT.esc(JSON.stringify((pii[pii.length - 1].d[1] || {}).PIISelectors || pii[pii.length - 1].d[1])) + "</code>" : "Never sent.",
+      "Push it before the tag loads (Initialization trigger) on every page: <code>.pii, .sensitive</code> mask names, emails, card fields and the gift message.");
+
+    // 2 custom vars
+    var cv = cmd("setCustomVariable"), idx = {};
+    cv.forEach(function (e) { idx[e.d[1] + ":" + e.d[2]] = 1; });
+    row("Custom variables", cv.length ? (Object.keys(idx).length >= 3 ? "pass" : "warn") : (uxa.length ? "fail" : "na"),
+      cv.length ? Object.keys(idx).length + " distinct slot:name pairs — " + Object.keys(idx).slice(0, 8).join(", ") : "None sent.",
+      "Aim for page_type, login_status, user_tier, ab variant, cart_state. Max 20 slots, names ≤ 512 chars, values not PII.");
+
+    // 3 artificial pageviews
+    var vpv = se("virtual_page_view").length, popOpen = se("modal_open").length + se("mini_cart_open").length, tpv = cmd("trackPageview");
+    var popTPV = tpv.filter(function (e) { return /popin/.test(String(e.d[1])); }).length;
+    row("Artificial pageviews (checkout steps, SPA)", !vpv ? "na" : (tpv.length - popTPV >= Math.max(1, vpv - 2) ? "pass" : (tpv.length ? "warn" : "fail")),
+      vpv + " virtual_page_view on the site · " + (tpv.length - popTPV) + " non-popin trackPageview sent",
+      "One <code>trackPageview</code> per checkout step / SPA route. The first virtual view on a page usually duplicates the natural pageview — skip it.");
+    row("Popins (modals, mini cart, size guide)", !popOpen ? "na" : (popTPV >= Math.ceil(popOpen / 2) ? "pass" : (popTPV ? "warn" : "fail")),
+      popOpen + " popup opens · " + popTPV + " trackPageview with <code>?cs-popin-…</code>",
+      "Open → <code>trackPageview(path + '?cs-popin-NAME')</code>; close → send the real path again.");
+
+    // 4 mini cart close
+    var mcc = se("mini_cart_close"), mcClosesTracked = uxa.filter(function (e) { return (e.d[0] === "trackPageEvent" && /close/i.test(e.d[1])) || (e.d[0] === "trackPageview" && !/popin/.test(String(e.d[1])) && e.ts > 0); });
+    var mccMatched = mcc.filter(function (c) { return uxa.some(function (u) { return u.ts >= c.ts && u.ts - c.ts < 1500 && (u.d[0] === "trackPageview" || u.d[0] === "trackPageEvent"); }); }).length;
+    row("Mini cart close", !mcc.length ? "na" : (mccMatched === mcc.length ? "pass" : (mccMatched ? "warn" : "fail")),
+      mcc.length + " closes (" + Object.keys(mcc.reduce(function (a, e) { a[e.d.close_method] = 1; return a; }, {})).join(", ") + ") · " + mccMatched + " followed by a CS command within 1.5 s",
+      "Trigger on <code>mini_cart_close</code> (or #mini-close / #overlay / Escape in hard mode) and send the page back / a page event.");
+
+    // 5 page events
+    var pe = cmd("trackPageEvent"), names = {};
+    pe.forEach(function (e) { names[e.d[1]] = (names[e.d[1]] || 0) + 1; });
+    row("Page events", pe.length ? (Object.keys(names).length > 25 ? "warn" : "pass") : (uxa.length ? "fail" : "na"),
+      pe.length ? Object.keys(names).length + " distinct: " + Object.keys(names).slice(0, 10).map(function (n) { return "<code>" + NT.esc(n) + "</code>"; }).join(" ") : "None sent.",
+      Object.keys(names).length > 25 ? "That many names usually means you forwarded every click (element_click). Keep names meaningful." : "Use stable, lowercase names (size_guide_open, zip_autofill_found…).");
+
+    // 6 dynamic variables
+    var dv = cmd("trackDynamicVariable"), dkeys = {};
+    dv.forEach(function (e) { var k = e.d[1] && e.d[1].key; if (k) dkeys[k] = 1; });
+    var dvExpected = se("search").length + se("address_autofill").length + se("size_recommendation").length + se("gift_option_select").length;
+    row("Dynamic variables", !dvExpected && !dv.length ? "na" : (dv.length ? "pass" : "fail"),
+      dv.length + " sent (" + Object.keys(dkeys).join(", ") + ") · " + dvExpected + " candidate site events (search, autofill, size recommendation, gift)",
+      "<code>['trackDynamicVariable', {key: 'zip_autofill', value: 'found'}]</code>. Keys ≤ 50 chars, values ≤ 255, no PII.");
+
+    // 7 cart adds
+    var atc = se("add_to_cart").length, ec = cmd("ec:cart:add").length;
+    row("Add to cart (ec:cart:add)", !atc ? "na" : (ec === atc ? "pass" : (ec ? "warn" : "fail")),
+      atc + " add_to_cart on the site · " + ec + " ec:cart:add sent" + (ec > atc ? " — <b>more than happened: duplicate trigger?</b>" : ""),
+      "One <code>ec:cart:add</code> per add (sku, price, quantity). Watch the quick view and the PDP sticky bar — both are separate buttons.");
+
+    // 8 transactions
+    var orders = {}; se("purchase").forEach(function (e) { var id = (e.d.ecommerce || {}).transaction_id || e.d.transaction_id; if (id) orders[id] = (orders[id] || 0) + 1; });
+    var nOrders = Object.keys(orders).length, sends = cmd("ec:transaction:send").length, reloads = se("purchase").length - nOrders;
+    row("Transactions (dedupe)", !nOrders ? "na" : (sends === nOrders ? "pass" : (sends > nOrders ? "fail" : (sends ? "warn" : "fail"))),
+      nOrders + " unique order(s), " + reloads + " confirmation reload(s) · " + sends + " ec:transaction:send" + (sends > nOrders ? " — <b>duplicate revenue</b>" : ""),
+      "The confirmation page pushes <code>purchase</code> on every load. Remember sent order ids (localStorage or a cookie) and send once.");
+
+    // 9 errors
+    var errExp = se("form_error").length + se("ui_error").length + se("payment_failed").length, te = cmd("trackError").length;
+    row("Errors (trackError)", !errExp ? "na" : (te ? (te <= errExp * 1.2 ? "pass" : "warn") : "fail"),
+      errExp + " visible errors on the site · " + te + " trackError sent",
+      "Send the message with categories (≤ 5, each ≤ 30 chars). Don't send PII inside the message.");
+
+    // 10 consent
+    var denied = se("consent_update").filter(function (e) { return e.d.consent_analytics === "denied" || e.d.consent_analytics === false; }).length, opt = cmd("optout").length;
+    row("Consent opt-out", !denied ? "na" : (opt ? "pass" : "fail"), denied + " 'reject' choices · " + opt + " optout sent", "When the visitor rejects analytics, push <code>['optout']</code> and stop firing tags.");
+
+    // 11 tooltips / selects / autofill coverage
+    var ui = ["info_tooltip_open", "address_autofill", "form_field_change", "size_guide_open", "size_recommendation", "gift_option_select"].filter(function (n) { return se(n).length; });
+    var covered = ui.filter(function (n) { var t0 = se(n).map(function (e) { return e.ts; }); return uxa.some(function (u) { return /^(trackPageEvent|trackDynamicVariable|trackPageview|setCustomVariable)$/.test(u.d[0]) && t0.some(function (t) { return u.ts >= t && u.ts - t < 1500; }); }); });
+    row("UI interactions (tooltips, autofill, selects, size guide)", !ui.length ? "na" : (covered.length === ui.length ? "pass" : (covered.length ? "warn" : "fail")),
+      "Happened: " + ui.join(", ") + (ui.length ? " · followed by a CS command: " + (covered.join(", ") || "none") : ""),
+      "Pick what answers a question (does the ZIP autofill help? which fields need tooltips?) and track that, not everything.");
+    return { rows: rows, site: site, uxa: uxa };
+  }
+
+  function render() {
+    var log = L(), a = analyse(log);
+    NT.$("#empty-note").style.display = log.length ? "none" : "block";
+    NT.$("#rec-count").textContent = log.length;
+    NT.$("#rec-span").textContent = log.length ? new Date(log[0].ts).toLocaleString() + " → " + new Date(log[log.length - 1].ts).toLocaleTimeString() : "";
+    var icon = { pass: "✅", warn: "⚠️", fail: "❌", na: "➖" }, lab = { pass: "PASS", warn: "CHECK", fail: "MISSING", na: "NOT TESTED" };
+    NT.$("#checks").innerHTML = "<tr><th></th><th>Area</th><th>Result</th><th>What we saw</th><th>How to fix / what good looks like</th></tr>" + a.rows.map(function (r) {
+      return '<tr data-check-status="' + r.st + '"><td>' + icon[r.st] + '</td><td><b>' + r.area + '</b></td><td><span class="pill ' + r.st + '">' + lab[r.st] + '</span></td><td class="small">' + r.detail + '</td><td class="small muted">' + r.fix + '</td></tr>';
+    }).join("");
+    var graded = a.rows.filter(function (r) { return r.st !== "na"; }), pts = graded.reduce(function (s, r) { return s + (r.st === "pass" ? 1 : r.st === "warn" ? 0.5 : 0); }, 0);
+    NT.$("#score").textContent = graded.length ? Math.round(pts / graded.length * 100) + "%" : "–";
+    NT.$("#score-note").textContent = graded.length + " of " + a.rows.length + " areas tested";
+    function counts(list, el) {
+      var c = {}; list.forEach(function (e) { var n = nm(e); if (!NOT_ME.test(n)) c[n] = (c[n] || 0) + 1; });
+      var keys = Object.keys(c).sort(function (x, y) { return c[y] - c[x]; });
+      NT.$(el).innerHTML = keys.length ? "<tr><th>Name</th><th>Count</th></tr>" + keys.map(function (k) { return "<tr><td>" + NT.esc(k) + "</td><td>" + c[k] + "</td></tr>"; }).join("") : "<tr><td class='muted'>none yet</td></tr>";
+    }
+    counts(a.site, "#site-counts"); counts(a.uxa, "#uxa-counts");
+    var pages = {}; log.forEach(function (e) { pages[e.pg] = 1; });
+    var fp = NT.$("#f-page"), cur = fp.value;
+    fp.innerHTML = '<option value="">All pages</option>' + Object.keys(pages).map(function (p) { return "<option" + (p === cur ? " selected" : "") + ">" + p + "</option>"; }).join("");
+    var showS = NT.$("#f-site").checked, showU = NT.$("#f-uxa").checked;
+    NT.$("#timeline").innerHTML = log.slice(-300).reverse().filter(function (e) { return (e.k === "site" ? showS : showU) && (!fp.value || e.pg === fp.value); }).map(function (e) {
+      return '<div class="' + e.k + '">' + new Date(e.ts).toLocaleTimeString() + " · " + e.pg + " · " + (e.k === "site" ? "site  " : "_uxa  ") + NT.esc(JSON.stringify(e.d)).slice(0, 260) + "</div>";
+    }).join("") || '<div class="muted">nothing to show</div>';
+    var cfg = window.CS_PRACTICE, gtms = window.google_tag_manager ? Object.keys(window.google_tag_manager).filter(function (k) { return /^GTM-/.test(k); }) : [];
+    NT.$("#live").innerHTML = "GTM configured: <b>" + (cfg.GTM_ID || "off") + "</b> (" + cfg.GTM_SOURCE + ")<br>GTM running: <b>" + (gtms.join(", ") || "no") + "</b><br>CS tag: <b>" + (window.CS_CONF ? "loaded" : (document.querySelector('script[src*="contentsquare.net"]') ? "requested" : "not on page")) + "</b><br>Loader: <b>" + window.__csLoaderStatus + "</b><br>Mode: <b>" + (NT.dlEnabled ? "dataLayer" : "HARD") + "</b>";
+    return a;
+  }
+  var a = render(); setTimeout(render, 2000);
+  NT.dl("checker_view", { recorded: L().length, areas_failed: a.rows.filter(function (r) { return r.st === "fail"; }).length });
+  NT.$("#refresh").onclick = render;
+  ["#f-site", "#f-uxa", "#f-page"].forEach(function (s) { NT.$(s).addEventListener("change", render); });
+  NT.$("#clear").onclick = function () { if (!confirm("Clear the recorded log for this browser?")) return; localStorage.removeItem("nt_check_log"); render(); NT.toast("Log cleared. Go do a journey!", "success"); };
+  NT.$("#export").onclick = function () {
+    var blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), config: { gtm: window.CS_PRACTICE.GTM_ID, tag: window.CS_PRACTICE.TAG_ID }, log: L() }, null, 2)], { type: "application/json" });
+    var u = URL.createObjectURL(blob), x = document.createElement("a"); x.href = u; x.download = "nordtrail-cs-check.json"; x.click(); setTimeout(function () { URL.revokeObjectURL(u); }, 500);
+  };
+};
+</script>
+</body>
+</html>

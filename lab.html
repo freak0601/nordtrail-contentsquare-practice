@@ -34,6 +34,19 @@
     </div>
   </div>
 
+  <div class="card" id="byo" style="margin-top:20px" data-component="your-setup">
+    <h3>🔧 Your setup — test <u>your own</u> GTM container or Contentsquare tag</h3>
+    <p class="small muted">Anyone can practise here without touching the code. What you save is stored in <b>this browser only</b> and replaces the site's default container, so two containers never fire together. Leave a box empty to use the site default; type <code>none</code> to switch it off.</p>
+    <form id="byo-form" class="grid grid-3" novalidate style="align-items:end">
+      <div class="field"><label for="byo-gtm">GTM container ID</label><input id="byo-gtm" name="gtm" placeholder="GTM-XXXXXXX" autocomplete="off"><div class="err field-error" role="alert"></div></div>
+      <div class="field"><label for="byo-cs">Contentsquare tag ID (optional)</label><input id="byo-cs" name="cs" placeholder="e.g. 3f2a9c1b7d4e5" autocomplete="off"><div class="err field-error" role="alert"></div></div>
+      <div class="field row"><button class="btn" type="submit" data-action="byo-save">Save &amp; reload</button><button class="btn ghost" type="button" id="byo-clear" data-action="byo-clear">Use site defaults</button></div>
+    </form>
+    <div id="byo-active" class="small"></div>
+    <p class="small muted" style="margin-top:8px">Share a ready-made link: <code id="byo-link"></code> <button class="link-btn small" type="button" id="byo-copy" data-action="byo-copy-link">Copy</button><br>
+    Use the CS tag box <b>or</b> deploy the tag through your container, not both. Your Contentsquare project must list <code>freak0601.github.io</code> as a tracked domain or no data arrives. Then open the <a href="checker.html">Implementation Checker</a> to grade your work.</p>
+  </div>
+
   <div class="alert info small" style="margin-top:20px">
     <b>Before you start:</b> the Contentsquare Free plan gives you a 15-day Growth trial that <u>starts when the tag is installed</u> — get the site hosted and read Module 0 first, so you don't burn trial days on setup.
     Some exercises (Error Analysis, Revenue/Merchandising, Product Analytics) depend on modules your plan may not include; the commands still run, but the reports may be missing. Check your plan in the console.
@@ -125,7 +138,18 @@ var MODULES = [
   { id: "H.9", t: "Purchase from the thank-you page DOM", where: "confirmation.html", task: "Read <code>#order-confirmation</code> data-order-id, data-revenue, data-currency and the JSON in data-items. Build the transaction and dedupe on order ID (cookie or localStorage) so reloads don't double count.", verify: "3 reloads → one ec:transaction:send." },
   { id: "H.10", t: "Search term from the URL", where: "search.html?q=…", task: "URL variable (component: Query, key: q) → dynamic variable. Read the result count from the page heading.", verify: "Zero-result searches can be segmented." },
   { id: "H.11", t: "Build your own dataLayer for HTML5 video", where: "product.html and blog.html videos", task: "GTM has no built-in trigger for HTML5 video. Write a Custom HTML listener that attaches play/pause/ended/timeupdate to every <code>video</code> and pushes your own dataLayer events — the same thing you'd do on a client site with no developer support.", verify: "Your custom events appear in GTM Preview and drive Contentsquare page events." },
-  { id: "H.12", t: "Outbound, downloads, scroll, timer", where: "footer social links, PDF/CSV downloads, long pages", task: "Just Links trigger (Click URL hostname ≠ Page Hostname; Click URL matches .pdf|.csv), Scroll Depth 25/50/75/90, and a 30 s Timer for an engaged-visit page event.", verify: "Each fires once per action; downloads aren't counted as outbound." }
+  { id: "H.12", t: "Outbound, downloads, scroll, timer", where: "footer social links, PDF/CSV downloads, long pages", task: "Just Links trigger (Click URL hostname ≠ Page Hostname; Click URL matches .pdf|.csv), Scroll Depth 25/50/75/90, and a 30 s Timer for an engaged-visit page event.", verify: "Each fires once per action; downloads aren't counted as outbound." },
+  { id: "H.13", t: "Mini cart close without a dataLayer", where: "header cart drawer", task: "Detect the drawer closing three ways: a Click trigger on <code>#mini-close</code>, a Click trigger on <code>#overlay</code> while <code>#mini-cart.show</code> exists, and a Custom HTML keydown listener for Escape. Send one page event per close with the method.", verify: "Each of the three methods sends exactly one page event; opening never sends a close." }
+ ]},
+ { id: "ui", title: "Module I · Real-world UI events (popups, tooltips, autofill, selects)", ex: [
+  { id: "I.1", t: "Mini cart open / close as an artificial pageview", where: "header cart, any page", task: "On <code>mini_cart_open</code> fire <code>trackPageview</code> with <code>{{Page Path}}?cs-popin-mini-cart</code>; on <code>mini_cart_close</code> send the real path back. Add a page event <code>mini_cart_close_{{close_method}}</code>.", verify: "Zoning shows the drawer as its own screen; journeys show how people leave it.", hint: "window._uxa.push(['trackPageview', location.pathname + '?cs-popin-mini-cart']);\n// on close:\nwindow._uxa.push(['trackPageview', location.pathname]);\nwindow._uxa.push(['trackPageEvent', 'mini_cart_close_' + {{DLV - close_method}}]);" },
+  { id: "I.2", t: "Size guide popin + tabs", where: "product.html (jackets, boots, Summit 65, vest, socks)", task: "Treat the size guide as a popin screen (<code>?cs-popin-size-guide</code>). Send a page event for each tab view and a dynamic variable <code>size_recommended</code> when <code>size_recommendation</code> fires.", verify: "You can segment sessions that used Find my size and compare their add-to-cart rate." },
+  { id: "I.3", t: "ZIP autofill success rate", where: "checkout.html → Shipping (try 10001, 560038, 00000, SW1A 1AA)", task: "On <code>address_autofill</code> push a dynamic variable <code>zip_autofill</code> = found / not_found. In hard mode, use Element Visibility on <code>#zip-note.ok</code> and <code>#zip-note.miss</code>.", verify: "Sessions filtered by zip_autofill = not_found show where people retyped their address." },
+  { id: "I.4", t: "Dropdowns and checkboxes", where: "checkout (country, region, address type, delivery time, how did you hear, expiry), cart shipping select", task: "Map <code>form_field_change</code> for <code>heard</code> to a visit-scoped custom variable (acquisition self-report) and <code>slot</code> to a dynamic variable. Never send free-text fields.", verify: "Custom var 'heard' appears in segments; no PII in any value." },
+  { id: "I.5", t: "Tooltips and info buttons", where: "checkout ⓘ icons, cart 'Secure checkout' info", task: "Send a page event per <code>info_tooltip_open</code> using <code>tooltip_id</code>. In hard mode: Click trigger on <code>.info-tip</code>, read <code>data-tip-id</code>.", verify: "Zoning on checkout shows which fields confuse people the most." },
+  { id: "I.6", t: "Gift options & order notes", where: "checkout → Delivery → Additional information", task: "Dynamic variable <code>gift_order</code> on <code>gift_option_select</code>. Mask the gift message (it can hold names) — it already carries <code>.pii</code>; confirm it is masked in replay.", verify: "Replay shows the gift message as masked; the dynamic var is set." },
+  { id: "I.7", t: "Catch-all clicks without over-tracking", where: "anywhere", task: "<code>element_click</code> fires for every [data-action] element. Decide which 5 actions deserve a page event and filter the rest out in GTM (RegEx table or lookup). Tracking everything is a mistake.", verify: "Your container sends ≤ 5 click page events, all named consistently." },
+  { id: "I.8", t: "Grade yourself", where: "checker.html", task: "Do a full journey (browse → size guide → add to cart → close drawer → checkout with autofill → order), then open the Implementation Checker.", verify: "Every row the checker can grade is green or explained." }
  ]},
  { id: "qa", title: "Module 12 · Job-ready: rebuild & QA", ex: [
   { id: "12.1", t: "Rebuild everything in GTM", where: "your GTM container", task: "Turn the answer key off and rebuild modules 1–8 in GTM: dataLayer variables, custom-event triggers, Contentsquare templates or Custom HTML. Respect consent.", verify: "Inspector shows the same _uxa commands as the answer key." },
@@ -162,7 +186,21 @@ var DICT = [
  ["table_sort / table_filter / infinite_scroll_load / setting_toggle / settings_save / support_ticket_submit", "app.html", "table, sort_by, setting"],
  ["page_not_found", "404.html", "requested_path, referrer"],
  ["rage_click_detected / lab_trigger / visibility_change / user_idle / hover_reveal", "bug-lab.html", "lab, element, state"],
- ["ui_click", "anything with data-track", "click_name, click_text"]
+ ["ui_click", "anything with data-track", "click_name, click_text"],
+ ["element_click", "every element with data-action (catch-all)", "element_action, element_text, element_id, component, page_type"],
+ ["mini_cart_open / mini_cart_close", "header cart, after add to cart", "close_method (close_button / overlay / escape), cart_items, cart_value"],
+ ["modal_close", "every popup", "modal_id, close_method (close_button / cancel_button / overlay / escape / apply_size)"],
+ ["mobile_menu_open / mobile_menu_close", "hamburger (≤900px)", "close_method"],
+ ["mega_menu_open / nav_click / logo_click", "header", "menu, open_method, nav_item, nav_location"],
+ ["breadcrumb_click / footer_link_click / social_click", "breadcrumbs, footer", "link_text, link_url, network"],
+ ["search_focus / search_submit / search_clear", "header search", "search_term, location"],
+ ["form_field_change", "any select, radio or checkbox in a form", "form_id, field, field_type, value"],
+ ["info_tooltip_open", "ⓘ buttons (checkout, cart)", "tooltip_id, page_type"],
+ ["address_autofill", "checkout ZIP field", "result (found / not_found), country, zip_prefix, city, region"],
+ ["gift_option_select", "checkout → Additional information", "option (is_gift / gift_wrap), value"],
+ ["size_guide_open / size_guide_tab / size_unit_toggle / size_compare", "product.html size guide", "product_id, guide_type, tab, unit, size_a, size_b"],
+ ["size_recommendation / size_recommendation_apply / size_guide_download", "product.html → Find my size", "recommended_size, fit_preference, result"],
+ ["back_to_top_click", "long pages", "scroll_y"]
 ];
 
 window.pageInit = function () {
@@ -198,6 +236,33 @@ window.pageInit = function () {
     NT.$("#status").innerHTML = "Mode: <b>" + (NT.dlEnabled ? "dataLayer" : "HARD") + "</b><br>Tag ID: <b>" + (cfg.TAG_ID || "not set") + "</b><br>GTM: <b>" + (cfg.GTM_ID || "not set") + "</b><br>Loader: <b>" + window.__csLoaderStatus + "</b><br>Consent: <b>" + c + "</b><br>A/B variant: <b>" + NT.abVariant + "</b><br>Logged in: <b>" + (NT.user.get() ? "yes" : "no") + "</b>";
   }
   status(); setTimeout(status, 1500);
+
+  // ---------- Your setup (bring your own IDs) ----------
+  var cfg = window.CS_PRACTICE, bf = NT.$("#byo-form");
+  try { bf.gtm.value = localStorage.getItem("nt_override_gtm") || ""; bf.cs.value = localStorage.getItem("nt_override_cs") || ""; } catch (e) {}
+  function byoInfo() {
+    NT.$("#byo-active").innerHTML = '<p style="margin:10px 0 0">Active now → GTM: <b>' + (cfg.GTM_ID || "off") + '</b> <span class="muted">(' + cfg.GTM_SOURCE + ')</span> · CS tag: <b>' + (cfg.TAG_ID || "off") + '</b> <span class="muted">(' + cfg.TAG_SOURCE + ')</span> · Loader: <b>' + window.__csLoaderStatus + '</b>' +
+      (window.google_tag_manager ? ' · Containers on page: <b>' + Object.keys(window.google_tag_manager).filter(function (k) { return /^GTM-/.test(k); }).join(", ") + '</b>' : '') + '</p>';
+    var link = location.href.replace(/lab\.html.*$/, "index.html") + "?gtm_id=" + (bf.gtm.value.trim().toUpperCase() || "GTM-XXXXXXX");
+    NT.$("#byo-link").textContent = link;
+  }
+  byoInfo(); setTimeout(byoInfo, 2000);
+  bf.gtm.addEventListener("input", byoInfo);
+  bf.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var g = bf.gtm.value.trim().toUpperCase(), c = bf.cs.value.trim().toLowerCase(), ok = true;
+    function chk(el, v, re, msg) { var fl = el.closest(".field"), bad = v && v !== "NONE" && v !== "none" && !re.test(v); fl.classList.toggle("invalid", bad); fl.querySelector(".err").textContent = bad ? msg : ""; if (bad) { ok = false; NT.dl("form_error", { form_id: "byo-form", field: el.name, error_message: "invalid_format" }); } }
+    chk(bf.gtm, g, cfg.VALID.gtm, "Looks like GTM-ABC1234"); chk(bf.cs, c, cfg.VALID.cs, "8–20 lowercase letters/digits");
+    if (!ok) return;
+    try {
+      if (g) localStorage.setItem("nt_override_gtm", g === "NONE" ? "none" : g); else localStorage.removeItem("nt_override_gtm");
+      if (c) localStorage.setItem("nt_override_cs", c); else localStorage.removeItem("nt_override_cs");
+    } catch (e2) {}
+    NT.dl("byo_setup_save", { gtm_custom: !!g, cs_custom: !!c });
+    location.reload();
+  });
+  NT.$("#byo-clear").onclick = function () { try { localStorage.removeItem("nt_override_gtm"); localStorage.removeItem("nt_override_cs"); } catch (e) {} NT.dl("byo_setup_reset", {}); location.reload(); };
+  NT.$("#byo-copy").onclick = function () { try { navigator.clipboard.writeText(NT.$("#byo-link").textContent); NT.toast("Link copied", "success"); } catch (e) {} };
   NT.$("#sol-toggle").onchange = function () { try { localStorage.setItem("cs_solutions", this.checked ? "on" : "off"); } catch (e) {} location.reload(); };
   NT.$("#reset-consent-btn").onclick = function () { try { localStorage.removeItem("nt_consent"); } catch (e) {} location.reload(); };
   NT.$("#reset-tx").onclick = function () { try { localStorage.removeItem("cs_sent_tx"); } catch (e) {} NT.toast("Sent-transaction memory cleared"); };

@@ -20,6 +20,39 @@ window.CS_PRACTICE = {
   SOLUTIONS_DEFAULT: false
 };
 
+/* ---------------------------------------------------------------------
+   BRING YOUR OWN IDs — anyone can test THEIR OWN container / tag without
+   editing this file:
+     • Lab page > "Your setup" card (saved in this browser), or
+     • URL:  any-page.html?gtm_id=GTM-XXXXXXX   ?cs_tag_id=abc123def456
+             use  ?gtm_id=none  to switch the default container off,
+             use  ?gtm_id=reset  /  ?cs_tag_id=reset  to go back to the defaults.
+   An override REPLACES the default ID, so two containers never fire together.
+   --------------------------------------------------------------------- */
+(function () {
+  var cfg = window.CS_PRACTICE, q = {};
+  cfg.DEFAULT_GTM_ID = cfg.GTM_ID; cfg.DEFAULT_TAG_ID = cfg.TAG_ID;
+  cfg.GTM_SOURCE = cfg.GTM_ID ? "site default" : "none"; cfg.TAG_SOURCE = cfg.TAG_ID ? "site default" : "none";
+  try { location.search.replace(/^\?/, "").split("&").forEach(function (kv) { var i = kv.indexOf("="); if (i > 0) q[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1)); }); } catch (e) {}
+  var VALID = { gtm: /^GTM-[A-Z0-9]{4,12}$/, cs: /^[a-z0-9]{8,20}$/ };
+  function apply(param, key, kind, field, srcField) {
+    var v = q[param];
+    try {
+      if (v !== undefined) {
+        v = String(v).trim(); if (kind === "gtm") v = v.toUpperCase(); else v = v.toLowerCase();
+        if (v === "reset" || v === "RESET") localStorage.removeItem(key);
+        else if (v === "none" || v === "NONE" || VALID[kind].test(v)) localStorage.setItem(key, v.toLowerCase() === "none" ? "none" : v);
+        else console.warn("[loader] ignored invalid " + param + ":", v);
+      }
+      var saved = localStorage.getItem(key);
+      if (saved) { cfg[field] = saved === "none" ? "" : saved; cfg[srcField] = saved === "none" ? "switched off" : (v !== undefined ? "URL parameter" : "your saved setting"); }
+    } catch (e) {}
+  }
+  apply("gtm_id", "nt_override_gtm", "gtm", "GTM_ID", "GTM_SOURCE");
+  apply("cs_tag_id", "nt_override_cs", "cs", "TAG_ID", "TAG_SOURCE");
+  cfg.VALID = VALID;
+})();
+
 (function () {
   var cfg = window.CS_PRACTICE;
   window._uxa = window._uxa || [];
