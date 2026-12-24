@@ -39,8 +39,8 @@ No backend, no build step. Plain HTML/CSS/JS.
 
 ## Bring your own GTM container (no code changes)
 Anyone can test their own implementation on the live site. The **Start here** box at the top of `lab.html` walks them through it: enter a container ID, allow analytics cookies, a live check that the container really loaded (with reasons if it didn't: typo, unpublished container, ad blocker), the GTM Preview address, and a **Start fresh** button for shared computers. The answer key is switched off for them, and the Checker only grades commands recorded while their own setup was active.
-- **Lab page → "Your setup"**: paste a GTM ID (and optionally a Contentsquare tag ID). Saved in that browser only; it replaces the default container so two containers never fire together.
-- **Or by URL**: `index.html?gtm_id=GTM-XXXXXXX`, `?cs_tag_id=abc123…`, `?gtm_id=none` (switch off), `?gtm_id=reset` (back to default).
+- **Lab page → "Your setup"**: paste a GTM ID (and optionally a Contentsquare tag ID). Saved in that browser only. The site ships with **no** container or tag, so nothing loads and no one's data reaches anyone else's account until each visitor adds their own IDs.
+- **Or by URL**: `index.html?gtm_id=GTM-XXXXXXX`, `?cs_tag_id=abc123…`, `?gtm_id=none` (switch off), `?gtm_id=reset` (clear the override).
 - Your Contentsquare project must list `freak0601.github.io` as a tracked domain.
 - Then open **`checker.html`** — the Implementation Checker grades the `_uxa` commands you sent against what happened on the site (PII masking, custom vars, artificial pageviews, popins, mini-cart close, page events, dynamic vars, cart adds, transaction dedupe, errors, consent, UI interactions). It records across pages in both modes; export the log as JSON.
 

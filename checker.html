@@ -65,7 +65,7 @@ window.pageInit = function () {
   function banner() {
     var a = ALL(), keyN = a.filter(function (e) { return e.key; }).length, other = a.filter(function (e) { return !e.key && !mine(e); }).length;
     var who = cfg.IS_OWN_SETUP ? "your setup: <b>" + (cfg.GTM_ID || "no GTM") + "</b>" + (cfg.TAG_ID ? " + CS tag <b>" + cfg.TAG_ID + "</b>" : "")
-      : "the site's demo container <b>" + (cfg.GTM_ID || "none") + "</b>, not yours. <a href='lab.html#byo'>Add your container on the Lab page</a> first";
+      : (cfg.GTM_ID || cfg.TAG_ID ? "the site's default setup <b>" + (cfg.GTM_ID || cfg.TAG_ID) + "</b>, not yours" : "nothing: no container or tag is set up in this browser") + ". <a href='lab.html#byo'>Add your GTM container or Contentsquare tag ID on the Lab page</a> first";
     var b = NT.$("#setup-banner"); b.className = "alert small " + (cfg.IS_OWN_SETUP ? "info" : "error");
     b.innerHTML = "Grading " + who + "." + (keyN || other ? " <span class='muted'>Not counted: " + (keyN ? keyN + " entries recorded while the answer key was on" : "") + (keyN && other ? " · " : "") + (other ? other + " from other setups" : "") + ".</span> <label style='margin-left:6px'><input type='checkbox' id='inc-all'" + (includeAll ? " checked" : "") + "> include them</label>" : "");
   }

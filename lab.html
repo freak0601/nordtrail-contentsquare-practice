@@ -19,7 +19,7 @@
         <form id="byo-form" class="row" novalidate style="margin-top:8px;align-items:flex-start">
           <div class="field" style="margin:0;min-width:220px"><input id="byo-gtm" name="gtm" placeholder="GTM-XXXXXXX" autocomplete="off" aria-label="GTM container ID"><div class="err field-error" role="alert"></div></div>
           <button class="btn" type="submit" data-action="byo-save">Save &amp; load my container</button>
-          <button class="btn ghost" type="button" id="byo-clear" data-action="byo-clear">Use site default</button>
+          <button class="btn ghost" type="button" id="byo-clear" data-action="byo-clear">Clear my setup</button>
         </form>
         <details class="small" style="margin-top:6px"><summary>Advanced: load the Contentsquare tag directly instead of through GTM</summary>
           <div class="field" style="margin:8px 0 0;max-width:320px"><label for="byo-cs">Contentsquare tag ID</label><input id="byo-cs" name="cs" form="byo-form" placeholder="e.g. 3f2a9c1b7d4e5" autocomplete="off"><div class="err field-error" role="alert"></div></div>
@@ -269,7 +269,7 @@ window.pageInit = function () {
     if (own && gid) mark(1, "ok", "Using <b>your</b> container <b>" + gid + "</b>" + (cfg.TAG_ID ? " + CS tag <b>" + cfg.TAG_ID + "</b>" : "") + ".");
     else if (own && !gid && cfg.TAG_ID) mark(1, "ok", "Using <b>your</b> Contentsquare tag <b>" + cfg.TAG_ID + "</b> without GTM.");
     else if (own) mark(1, "todo", "GTM is switched off for this browser. Enter an ID to test a container.");
-    else mark(1, "todo", gid ? "Right now the site's own demo container (<b>" + gid + "</b>) is loading. Enter yours to replace it." : "No container yet.");
+    else mark(1, "todo", gid ? "Right now the site's default container (<b>" + gid + "</b>) is loading. Enter yours to replace it." : "Nothing is set up in this browser yet. The site loads no tags until you add your own IDs.");
     // 2
     var c = consent();
     if (c === "granted") mark(2, "ok", "Analytics cookies allowed.");
