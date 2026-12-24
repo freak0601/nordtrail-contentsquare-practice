@@ -9,7 +9,7 @@ window.CS_PRACTICE = {
 
   // 2) OPTIONAL: deploy through GTM instead (practise the Contentsquare GTM templates).
   //    If you set this, leave TAG_ID empty so the tag isn't loaded twice.
-  GTM_ID: "GTM-T6B4GMWX",            // e.g. "GTM-ABC1234"
+  GTM_ID: "",                        // empty on purpose: nothing loads until a visitor adds THEIR OWN IDs (Lab > Start here)
 
   // 3) Consent gating. true = nothing loads until the visitor clicks "Accept" on the banner.
   REQUIRE_CONSENT: true,
